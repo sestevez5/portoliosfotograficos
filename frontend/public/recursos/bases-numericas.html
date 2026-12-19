@@ -1,0 +1,311 @@
+<!--
+  «Bases numéricas: del decimal al hexadecimal».
+  Fragmento de la sección «Recursos», escrito para la web. Es el paso previo al tutorial de RGB
+  (modelo-de-color-rgb): explica el sistema posicional, el binario y el hexadecimal para poder leer
+  códigos de color como #FF8000. El título y la entradilla los pone la página (indice.json). La estética
+  común está en /recursos/estilos.css; aquí solo los estilos de sus dibujos, limitados a .bases. Las figuras
+  de valor posicional y la simulación las dibuja su script.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: las casillas de los dibujos y los bits de la simulación. */
+  .bases .casilla { fill: var(--bg); stroke: var(--rule); stroke-width: 1.5; }
+  .bases .casilla-on { fill: var(--accent-soft); stroke: var(--accent); }
+  .bases .cifra { font: 600 34px var(--font-body); fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+  .bases .peso { font: 14px var(--font-body); fill: var(--text2); text-anchor: middle; }
+  .bases .parcial { font: 600 17px var(--font-body); fill: var(--accent); text-anchor: middle; }
+  .bases .suma { font: 600 19px var(--font-body); fill: var(--text); text-anchor: middle; }
+  .bases .llave { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+  .bases .flecha { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .bases .bits button { min-width: 3em; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .bases .bits button small { display: block; font-size: 0.68rem; font-weight: 400; opacity: 0.75; }
+  .bases .bits .hueco { width: 0.8em; }
+  .bases .valores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 8px 0; text-align: center; }
+  .bases .valores div { padding: 0.6em 0.4em; background: var(--bg); border: 1px solid var(--rule); }
+  .bases .valores small { display: block; font-size: 0.78rem; color: var(--text2); }
+  .bases .valores b { font: 600 1.35rem var(--font-body); font-variant-numeric: tabular-nums; color: var(--accent); }
+</style>
+
+<div class="bases">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#decimal">Contamos en base diez</a></li>
+    <li><a href="#base">Qué es una base</a></li>
+    <li><a href="#binario">Base 2: el binario</a></li>
+    <li><a href="#hexadecimal">Base 16: el hexadecimal</a></li>
+    <li><a href="#comodo">Por qué el hexadecimal es tan cómodo</a></li>
+    <li><a href="#convertir">Convertir de una base a otra</a></li>
+    <li><a href="#simulacion">Pruébalo tú</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>Si has abierto alguna vez el selector de color de Lightroom, de Photoshop o de cualquier editor, habrás visto códigos como <code>#FF8000</code> o <code>#1E90FF</code>. Parecen una contraseña, pero son simplemente números escritos de otra manera: en <strong>base hexadecimal</strong>. Cada uno describe un color con total precisión, y saber leerlos te permite entender qué color es sin necesidad de verlo, copiar exactamente un tono de una foto a otra o ajustar un color a mano.</p>
+<p>Este tutorial es la base del siguiente, dedicado al <a href="/recursos/modelo-de-color-rgb">modelo de color RGB</a>. Aquí veremos qué es una base numérica, por qué los ordenadores trabajan en binario y por qué el hexadecimal es la forma más cómoda de escribir esos números. Está pensado para cualquiera: no hace falta más que sumar y multiplicar. Si ya te manejas con el binario y el hexadecimal, puedes saltar directamente al de RGB.</p>
+
+<h2 id="decimal"><span class="n">1</span>Contamos en base diez</h2>
+<p>Usamos diez cifras, del 0 al 9, probablemente porque tenemos diez dedos. Con solo diez símbolos podemos escribir cualquier número, por grande que sea, gracias a un truco tan cotidiano que ya no lo vemos: <strong>el valor de una cifra depende de la posición que ocupa</strong>.</p>
+<p>En <code>347</code>, el 7 vale siete, pero el 4 no vale cuatro, sino cuatro decenas (40), y el 3 vale tres centenas (300). Cada posición vale diez veces más que la de su derecha: unidades, decenas, centenas, millares…</p>
+
+<figure>
+  <svg class="scene" id="fig-decimal" viewBox="0 0 760 230" role="img" aria-label="El número 347 descompuesto: 3 por 100, más 4 por 10, más 7 por 1, igual a 347"></svg>
+  <figcaption><b>Figura 1.</b> En base diez, cada posición vale diez veces más que la de su derecha. El número es la suma de cada cifra multiplicada por el valor de su posición.</figcaption>
+</figure>
+
+<div class="key"><b>Sistema posicional.</b> Un número es una fila de cifras en la que cada posición tiene un valor fijo. Para saber cuánto vale el número, se multiplica cada cifra por el valor de su posición y se suma todo.</div>
+
+<h2 id="base"><span class="n">2</span>Qué es una base</h2>
+<p>La <strong>base</strong> es el número de cifras distintas que se usan. En base diez hay diez. Cuando se agotan las cifras en una posición, esta vuelve a 0 y la posición de la izquierda sube uno: después del 9 viene el 10, y después del 99, el 100. Es lo que hace el cuentakilómetros de un coche antiguo, con sus ruedecillas numeradas.</p>
+<p>Nada obliga a que sean diez. Podríamos usar cualquier número de cifras y todo funcionaría igual; solo cambiaría el valor de las posiciones. En una base cualquiera, la posición de la derecha vale 1, la siguiente vale lo que la base, la siguiente la base multiplicada por sí misma, y así sucesivamente:</p>
+
+<table>
+  <thead>
+    <tr><th>Base</th><th>Cifras</th><th>Valor de las posiciones (de derecha a izquierda)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>10 (decimal)</td><td>0 1 2 3 4 5 6 7 8 9</td><td>1, 10, 100, 1000…</td></tr>
+    <tr><td>2 (binario)</td><td>0 1</td><td>1, 2, 4, 8, 16, 32, 64, 128…</td></tr>
+    <tr><td>16 (hexadecimal)</td><td>0 1 2 3 4 5 6 7 8 9 A B C D E F</td><td>1, 16, 256, 4096…</td></tr>
+  </tbody>
+</table>
+
+<p>Cuando hay riesgo de confusión, se indica la base con un subíndice: <code>10₁₀</code> es el diez de siempre, pero <code>10₂</code> es el dos y <code>10₁₆</code> es el dieciséis. Las mismas cifras, tres números distintos.</p>
+
+<details>
+  <summary>Para curiosos: ya usas otras bases sin darte cuenta</summary>
+  <p>Contamos el tiempo en base sesenta: 60 segundos hacen un minuto y 60 minutos una hora, igual que 10 unidades hacen una decena. La heredamos de los babilonios, hace más de cuatro mil años, y también la usamos para los ángulos (grados, minutos y segundos de arco). Y cuando compramos huevos por docenas, estamos contando en base doce.</p>
+</details>
+
+<h2 id="binario"><span class="n">3</span>Base 2: el binario</h2>
+<p>Un ordenador, una cámara o una tarjeta de memoria guardan la información en elementos que solo tienen dos estados: hay corriente o no la hay, está magnetizado o no lo está. Por eso trabajan en <strong>base 2</strong>, con solo dos cifras: 0 y 1. Cada una de esas cifras se llama <strong>bit</strong>.</p>
+<p>Se cuenta igual que en decimal, pero las cifras se agotan enseguida: 0, 1 y, como ya no hay más cifras, 10. Luego 11, 100, 101, 110, 111, 1000…</p>
+
+<table>
+  <thead>
+    <tr><th>Decimal</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Binario</td><td>0</td><td>1</td><td>10</td><td>11</td><td>100</td><td>101</td><td>110</td><td>111</td><td>1000</td></tr>
+  </tbody>
+</table>
+
+<p>Para leer un número binario se hace lo mismo que en decimal, pero las posiciones valen 1, 2, 4, 8, 16… Como cada cifra es 0 o 1, basta con sumar el valor de las posiciones donde hay un 1:</p>
+
+<figure>
+  <svg class="scene" id="fig-binario" viewBox="0 0 760 230" role="img" aria-label="El número binario 1011 descompuesto: 8 más 0 más 2 más 1, igual a 11"></svg>
+  <figcaption><b>Figura 2.</b> En binario, cada posición vale el doble que la de su derecha. 1011 en binario es 8 + 2 + 1 = 11.</figcaption>
+</figure>
+
+<h3>El byte: ocho bits</h3>
+<p>Los bits se agrupan de ocho en ocho. Ese grupo se llama <strong>byte</strong>, y es la unidad con la que se mide todo: una foto de 25 MB ocupa unos 25 millones de bytes. Con ocho bits se pueden escribir los números del <code>00000000</code> al <code>11111111</code>, es decir, del 0 al 255: <strong>256 valores distintos</strong>.</p>
+
+<div class="key"><b>Un byte guarda un número del 0 al 255.</b> Retén esta cifra: es exactamente el rango de cada canal de color en RGB, y la razón de que en los editores los valores de color vayan siempre del 0 al 255.</div>
+
+<h2 id="hexadecimal"><span class="n">4</span>Base 16: el hexadecimal</h2>
+<p>El binario es perfecto para las máquinas, pero muy incómodo para las personas: el 255 se escribe <code>11111111</code> y es facilísimo equivocarse al copiarlo. El decimal es cómodo, pero no encaja bien con los bytes. La solución es la <strong>base 16</strong>, o hexadecimal.</p>
+<p>Necesita dieciséis cifras, pero solo tenemos diez. Para las seis que faltan se usan letras: A vale 10, B vale 11, C vale 12, D vale 13, E vale 14 y F vale 15. Da igual escribirlas en mayúsculas o en minúsculas.</p>
+
+<table>
+  <thead>
+    <tr><th>Hexadecimal</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>10</th><th>11</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Decimal</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr>
+  </tbody>
+</table>
+
+<p>Las posiciones valen 1, 16, 256… Así, <code>2F</code> en hexadecimal es 2 × 16 + 15 = 47, y <code>FF</code>, el número más alto con dos cifras, es 15 × 16 + 15 = 255. ¿Te suena ese 255?</p>
+
+<figure>
+  <svg class="scene" id="fig-hexadecimal" viewBox="0 0 760 230" role="img" aria-label="El número hexadecimal 2F descompuesto: 2 por 16, más 15 por 1, igual a 47"></svg>
+  <figcaption><b>Figura 3.</b> En hexadecimal, cada posición vale dieciséis veces más que la de su derecha. La F vale 15.</figcaption>
+</figure>
+
+<h2 id="comodo"><span class="n">5</span>Por qué el hexadecimal es tan cómodo</h2>
+<p>Dieciséis es 2 × 2 × 2 × 2: con cuatro bits se escriben exactamente los dieciséis valores del 0 al 15, es decir, una cifra hexadecimal. Por eso <strong>un byte, que son ocho bits, se escribe siempre con dos cifras hexadecimales</strong>, ni una más ni una menos.</p>
+<p>Pasar de binario a hexadecimal no exige ninguna cuenta complicada: se parte el byte en dos mitades de cuatro bits y se traduce cada una por separado.</p>
+
+<figure>
+  <svg class="scene" id="fig-byte" viewBox="0 0 760 270" role="img" aria-label="El byte 10100101 partido en dos mitades: 1010, que es A, y 0101, que es 5. El byte es A5 en hexadecimal"></svg>
+  <figcaption><b>Figura 4.</b> Cada grupo de cuatro bits es una cifra hexadecimal. El byte 10100101 se escribe A5 (165 en decimal).</figcaption>
+</figure>
+
+<p>Por eso los ordenadores muestran el hexadecimal a todas horas: es una forma compacta y sin errores de escribir bytes. Y por eso los colores se escriben en hexadecimal: como veremos en el tutorial de RGB, un color son tres bytes, así que cabe en seis cifras.</p>
+
+<details>
+  <summary>Para curiosos: cómo saber que un número está en hexadecimal</summary>
+  <p>Un número como <code>25</code> puede ser veinticinco o treinta y siete (2 × 16 + 5), según la base. Para evitar dudas, se marca de distintas maneras según el contexto: <code>0x25</code> en programación, <code>25h</code> en algunos manuales y <code>#</code> delante en los colores, como en <code>#FF8000</code>.</p>
+</details>
+
+<h2 id="convertir"><span class="n">6</span>Convertir de una base a otra</h2>
+<h3>De hexadecimal a decimal</h3>
+<p>Ya lo hemos hecho: se multiplica la cifra de la izquierda por 16 y se le suma la de la derecha. <code>C8</code> es 12 × 16 + 8 = 192 + 8 = 200.</p>
+
+<h3>De decimal a hexadecimal</h3>
+<p>Se divide el número entre 16. El cociente es la cifra de la izquierda y el resto, la de la derecha (si alguna pasa de 9, se escribe con su letra). Por ejemplo, para 200:</p>
+<ol>
+  <li>200 ÷ 16 = 12, y sobran 8 (porque 12 × 16 = 192, y 200 − 192 = 8).</li>
+  <li>El 12 se escribe C y el 8 se queda como está.</li>
+  <li>Resultado: <code>C8</code>.</li>
+</ol>
+<p>Con 128, la mitad de 256: 128 ÷ 16 = 8, y no sobra nada, así que es <code>80</code>. Con 255: 255 ÷ 16 = 15, y sobran 15, así que es <code>FF</code>.</p>
+
+<p>Estos son los valores que más se repiten en los colores. Con ellos se pueden leer la mayoría de los códigos a ojo:</p>
+
+<table>
+  <thead>
+    <tr><th>Decimal</th><th>Hexadecimal</th><th>Binario</th><th>Qué es</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0</td><td><code>00</code></td><td><code>00000000</code></td><td>El mínimo de un byte</td></tr>
+    <tr><td>64</td><td><code>40</code></td><td><code>01000000</code></td><td>Una cuarta parte</td></tr>
+    <tr><td>128</td><td><code>80</code></td><td><code>10000000</code></td><td>La mitad</td></tr>
+    <tr><td>192</td><td><code>C0</code></td><td><code>11000000</code></td><td>Tres cuartas partes</td></tr>
+    <tr><td>255</td><td><code>FF</code></td><td><code>11111111</code></td><td>El máximo de un byte</td></tr>
+  </tbody>
+</table>
+
+<h2 id="simulacion"><span class="n">7</span>Pruébalo tú</h2>
+<p>Pulsa los bits para encenderlos o apagarlos, o mueve el deslizador. Verás el mismo número en las tres bases a la vez. Fíjate en cómo cada mitad del byte cambia una sola cifra hexadecimal.</p>
+
+<div class="sim" id="simulacion-bases">
+  <div class="controls">
+    <div class="row bits" id="bits" role="group" aria-label="Los ocho bits del byte"></div>
+    <div class="row">
+      <span class="name">Valor</span>
+      <input type="range" id="valor" min="0" max="255" step="1" aria-label="Valor del byte, de 0 a 255">
+    </div>
+    <div class="scale"><span>0</span><span>255</span></div>
+    <div class="row">
+      <span class="name">Probar con</span>
+      <button type="button" data-v="0">0</button><button type="button" data-v="128">128</button><button type="button" data-v="200">200</button><button type="button" data-v="255">255</button>
+    </div>
+  </div>
+  <div class="valores" aria-live="polite">
+    <div><small>Decimal</small><b id="v-dec"></b></div>
+    <div><small>Binario</small><b id="v-bin"></b></div>
+    <div><small>Hexadecimal</small><b id="v-hex"></b></div>
+  </div>
+</div>
+<p class="note">En pequeño, dentro de cada bit, está lo que vale su posición. El número decimal es la suma de los bits encendidos.</p>
+
+<h2 id="resumen"><span class="n">8</span>En resumen</h2>
+<ul>
+  <li>En un <strong>sistema posicional</strong>, cada cifra se multiplica por el valor de su posición, y el número es la suma.</li>
+  <li>La <strong>base</strong> es el número de cifras distintas. Cada posición vale la base multiplicada por la de su derecha.</li>
+  <li>Los ordenadores trabajan en <strong>binario</strong> (base 2). Un <strong>byte</strong> son ocho bits y guarda un número del 0 al 255.</li>
+  <li>El <strong>hexadecimal</strong> (base 16) usa las cifras 0–9 y las letras A–F. <strong>Un byte se escribe siempre con dos cifras hexadecimales</strong>, del <code>00</code> al <code>FF</code>.</li>
+  <li>Para pasar de hexadecimal a decimal, cifra de la izquierda × 16 + cifra de la derecha. Para volver, se divide entre 16.</li>
+</ul>
+
+<p class="pie">Siguiente paso: <a href="/recursos/modelo-de-color-rgb">el modelo de color RGB</a>, donde estos tres bytes se convierten en colores.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const VALOR = c => parseInt(c, 16);
+
+  function el(padre, tipo, atributos, texto){
+    const e = document.createElementNS(NS, tipo);
+    for (const k in atributos) e.setAttribute(k, atributos[k]);
+    if (texto !== undefined) e.textContent = texto;
+    padre.appendChild(e);
+    return e;
+  }
+
+  // Dibuja un número descompuesto por posiciones: cifra, valor de la posición, producto y suma.
+  function posicional(id, cifras, base){
+    const svg = document.getElementById(id);
+    if (!svg) return;
+    const n = cifras.length, ancho = 96, hueco = 34;
+    const total = n*ancho + (n-1)*hueco;
+    let x = (760 - total)/2;
+    const parciales = [];
+    cifras.split('').forEach((c, i) => {
+      const peso = Math.pow(base, n-1-i), v = VALOR(c), cx = x + ancho/2;
+      el(svg, 'rect', {x, y: 24, width: ancho, height: 76, rx: 6, class: v ? 'casilla casilla-on' : 'casilla'});
+      el(svg, 'text', {x: cx, y: 62, class: 'cifra'}, c);
+      el(svg, 'text', {x: cx, y: 124, class: 'peso'}, '× ' + peso.toLocaleString('es-ES'));
+      el(svg, 'line', {x1: cx, y1: 132, x2: cx, y2: 150, class: 'flecha'});
+      el(svg, 'text', {x: cx, y: 172, class: 'parcial'}, (v*peso).toLocaleString('es-ES'));
+      if (i < n-1) el(svg, 'text', {x: x + ancho + hueco/2, y: 172, class: 'parcial'}, '+');
+      parciales.push(v*peso);
+      x += ancho + hueco;
+    });
+    const suma = parciales.reduce((a, b) => a + b, 0);
+    el(svg, 'text', {x: 380, y: 214, class: 'suma'}, '= ' + suma.toLocaleString('es-ES') + ' en decimal');
+  }
+
+  posicional('fig-decimal', '347', 10);
+  posicional('fig-binario', '1011', 2);
+  posicional('fig-hexadecimal', '2F', 16);
+
+  // Figura 4: un byte partido en dos mitades, cada una una cifra hexadecimal.
+  (function(){
+    const svg = document.getElementById('fig-byte');
+    if (!svg) return;
+    const bits = '10100101', lado = 58, separa = 6, entreMitades = 40;
+    const total = 8*lado + 7*separa + entreMitades - separa;
+    let x = (760 - total)/2;
+    const centros = [];
+    bits.split('').forEach((b, i) => {
+      if (i === 4) x += entreMitades - separa;
+      el(svg, 'rect', {x, y: 20, width: lado, height: lado, rx: 5, class: b === '1' ? 'casilla casilla-on' : 'casilla'});
+      el(svg, 'text', {x: x + lado/2, y: 20 + lado/2, class: 'cifra'}, b);
+      el(svg, 'text', {x: x + lado/2, y: 100, class: 'peso'}, String(8 >> (i % 4)));
+      centros.push(x + lado/2);
+      x += lado + separa;
+    });
+    [[0, 3, 'A', '8 + 2 = 10'], [4, 7, '5', '4 + 1 = 5']].forEach(([a, b, hex, cuenta]) => {
+      const x1 = centros[a] - lado/2, x2 = centros[b] + lado/2, cx = (x1 + x2)/2;
+      el(svg, 'path', {d: `M${x1} 114 Q${x1} 126 ${x1+12} 126 L${cx-10} 126 Q${cx} 126 ${cx} 138 Q${cx} 126 ${cx+10} 126 L${x2-12} 126 Q${x2} 126 ${x2} 114`, class: 'llave'});
+      el(svg, 'text', {x: cx, y: 160, class: 'peso'}, cuenta);
+      el(svg, 'text', {x: cx, y: 192, class: 'cifra'}, hex);
+    });
+    el(svg, 'text', {x: 380, y: 252, class: 'suma'}, '10100101 en binario = A5 en hexadecimal = 165 en decimal');
+  })();
+
+  // Simulación: ocho bits, deslizador y el valor en las tres bases.
+  const caja = document.getElementById('simulacion-bases');
+  if (!caja) return;
+  const fila = document.getElementById('bits');
+  const deslizador = document.getElementById('valor');
+  const salida = {dec: document.getElementById('v-dec'), bin: document.getElementById('v-bin'), hex: document.getElementById('v-hex')};
+  const botones = [];
+  let valor = 165;
+
+  for (let i = 7; i >= 0; i--){
+    if (i === 3){ const h = document.createElement('span'); h.className = 'hueco'; fila.appendChild(h); }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = 'Bit que vale ' + (1 << i);
+    b.dataset.bit = String(i);
+    b.addEventListener('click', () => { valor ^= (1 << i); pintar(); });
+    fila.appendChild(b);
+    botones.push(b);
+  }
+
+  function pintar(){
+    deslizador.value = String(valor);
+    botones.forEach(b => {
+      const i = Number(b.dataset.bit), on = (valor >> i) & 1;
+      b.innerHTML = '<small>' + (1 << i) + '</small>' + (on ? '1' : '0');
+      b.classList.toggle('on', !!on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', 'Bit que vale ' + (1 << i) + ', ' + (on ? 'encendido' : 'apagado'));
+    });
+    const bin = valor.toString(2).padStart(8, '0');
+    salida.dec.textContent = String(valor);
+    salida.bin.textContent = bin.slice(0, 4) + ' ' + bin.slice(4);
+    salida.hex.textContent = valor.toString(16).toUpperCase().padStart(2, '0');
+  }
+
+  deslizador.addEventListener('input', () => { valor = Number(deslizador.value); pintar(); });
+  caja.querySelectorAll('button[data-v]').forEach(b => b.addEventListener('click', () => { valor = Number(b.dataset.v); pintar(); }));
+  pintar();
+})();
+</script>

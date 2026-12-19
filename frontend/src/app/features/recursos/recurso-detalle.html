@@ -1,0 +1,15 @@
+<div class="recurso-detalle">
+  <a class="recurso-detalle__volver" routerLink="/recursos">&larr; Recursos</a>
+
+  @if (pagina(); as p) {
+    <article>
+      <header class="recurso-detalle__cabecera">
+        <h1>{{ p.recurso.titulo }}</h1>
+        <p class="recurso-detalle__entradilla descripcion-artistica">{{ p.recurso.descripcion }}</p>
+      </header>
+      <div #contenido class="recurso-detalle__contenido" [innerHTML]="p.contenido" (click)="irASeccion($event)"></div>
+    </article>
+  } @else if (pagina() === null) {
+    <p class="recurso-detalle__vacio">Recurso no encontrado.</p>
+  }
+</div>

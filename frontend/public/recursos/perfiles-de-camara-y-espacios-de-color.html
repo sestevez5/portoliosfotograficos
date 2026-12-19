@@ -1,0 +1,378 @@
+<!--
+  «Del sensor a la pantalla: perfiles de cámara y espacios de color».
+  Fragmento de la sección «Recursos», escrito para la web. Sigue un mismo ejemplo (el rojo de una manzana) por
+  todo el recorrido de sus números: lo que mide el sensor, el balance de blancos, qué es un espacio de color,
+  qué es un perfil de cámara, el espacio de trabajo, el de salida y el perfil del monitor, y aclara las tres
+  cosas que se llaman «perfil». Continúa «El filtro de Bayer, paso a paso» y «Cómo genera el color una cámara
+  digital». Sin simulación, a petición del usuario (no se entra en algoritmos). Las conversiones entre
+  espacios (sRGB, Display P3, Adobe RGB) están calculadas con sus fórmulas reales; los números del sensor y
+  la tabla del perfil son un ejemplo simplificado. El título y la entradilla los pone la página
+  (indice.json). La estética común está en /recursos/estilos.css; aquí solo los estilos de sus dibujos,
+  limitados a .conversion. Los colores de las muestras son contenido, así que los pone el script como datos.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: dibujos del recorrido, de las dos cámaras, de la gama y de las muestras. */
+  .conversion .lbl { font: 15px var(--font-body); fill: var(--text2); text-anchor: middle; }
+  .conversion .lbl-t { font-weight: 600; fill: var(--text); }
+  .conversion .lbl-sm { font-size: 13px; }
+  .conversion .lbl-acento { fill: var(--accent); font-weight: 600; }
+  .conversion .lbl-inicio { text-anchor: start; }
+  .conversion .caja { fill: var(--bg); stroke: var(--rule); stroke-width: 1.5; }
+  .conversion .caja-acento { fill: var(--accent-soft); stroke: var(--accent); }
+  .conversion .flecha { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  .conversion .punta { fill: var(--muted); }
+  .conversion .llave { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+  .conversion .muestra { stroke: var(--rule); stroke-width: 1; }
+  .conversion .eje { stroke: var(--muted); stroke-width: 1; }
+  .conversion .herradura { fill: var(--accent-soft); stroke: var(--text2); stroke-width: 1.5; }
+  .conversion .gama { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+  .conversion .gama-srgb { stroke: var(--text); }
+  .conversion .gama-p3 { stroke: var(--lens); stroke-dasharray: 8 4; }
+  .conversion .gama-adobe { stroke: var(--accent); stroke-dasharray: 2 4; stroke-linecap: round; }
+  .conversion .gama-prophoto { stroke: var(--muted); stroke-dasharray: 12 5 2 5; }
+  .conversion .blanco { fill: var(--text); }
+</style>
+
+<div class="conversion">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#recorrido">El recorrido completo</a></li>
+    <li><a href="#sensor">Lo que mide el sensor</a></li>
+    <li><a href="#balance">El balance de blancos</a></li>
+    <li><a href="#espacio">Qué es un espacio de color</a></li>
+    <li><a href="#perfil">Qué es un perfil de cámara</a></li>
+    <li><a href="#trabajo">El espacio de trabajo: donde se edita</a></li>
+    <li><a href="#salida">Exportar: el espacio de salida</a></li>
+    <li><a href="#pantalla">Ver la foto: el perfil del monitor</a></li>
+    <li><a href="#perfiles">Tres cosas que se llaman «perfil»</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>«Perfil de cámara», «espacio de color», «sRGB», «Adobe RGB», «perfil ICC», «espacio de trabajo»… Son términos que aparecen en los menús de la cámara, en el programa de revelado y al exportar, y es fácil usarlos sin saber muy bien qué hacen ni en qué orden actúan. Sin embargo, de ellos depende que el rojo de una manzana se vea en tu pantalla, en una web o en una copia impresa como el rojo que viste al disparar, y no apagado, chillón o con otro tono.</p>
+<p>Este tutorial sigue los números de un único color, el rojo de una manzana, desde que la luz llega al sensor hasta que se ve en una pantalla. En cada paso verás qué números hay, qué significan y quién los transforma. Al terminar sabrás qué es exactamente un perfil de cámara, qué es un espacio de color, por qué el mismo color puede escribirse con números distintos y qué conviene elegir al exportar. Sirve para cualquier fotógrafo, dispare en JPEG o en RAW.</p>
+<p>Conviene tener claro que cada color de una foto se describe con tres números, rojo, verde y azul (lo explica el tutorial del <a href="/recursos/modelo-de-color-rgb">modelo de color RGB</a>), y viene bien haber leído <a href="/recursos/filtro-de-bayer">El filtro de Bayer, paso a paso</a>, porque este empieza donde termina aquel.</p>
+
+<h2 id="recorrido"><span class="n">1</span>El recorrido completo</h2>
+<p>Antes de entrar en cada paso, este es el camino entero. Los números son los del ejemplo que seguiremos: un píxel del rojo de una manzana, fotografiada a la luz del día.</p>
+
+<figure>
+  <svg class="scene" id="fig-recorrido" viewBox="0 0 760 250" role="img" aria-label="Recorrido de los números de un color: sensor, balance de blancos, perfil de cámara, edición en el espacio de trabajo, exportación a un espacio de salida y pantalla con el perfil del monitor. Los dos primeros pasos son números propios de la cámara; a partir del perfil, colores con un significado común"></svg>
+  <figcaption><b>Figura 1.</b> El viaje de los números de un color. Hasta el perfil de cámara son números propios de esa cámara; a partir de él, colores con un significado que entiende cualquiera.</figcaption>
+</figure>
+
+<p>La idea más importante del tutorial está en esa línea divisoria:</p>
+
+<div class="key"><b>Antes del perfil, números; después, colores.</b> Lo que da el sensor son medidas propias de esa cámara, que nadie más sabe interpretar. El perfil de cámara las traduce a un espacio de color, un «idioma» común en el que los tres números ya significan un color concreto.</div>
+
+<h2 id="sensor"><span class="n">2</span>Lo que mide el sensor</h2>
+<p>Como se explica en el tutorial del filtro de Bayer, cada fotodiodo del sensor mide cuánta luz le llega a través de su filtro rojo, verde o azul, y la interpolación completa los otros dos valores. Al final, cada píxel tiene tres números. En la cámara son números grandes (de 0 a 4095 o a 16 383, según los bits); para seguir el ejemplo con comodidad los pondremos en la escala de 0 a 255. Para nuestro píxel de la manzana:</p>
+<p class="note note--centrada">Números del sensor: (120, 90, 50)</p>
+<p>Lo importante es qué significan. <strong>Todavía no son un color.</strong> Solo dicen cuánta luz pasó por los filtros rojos, verdes y azules <strong>de esta cámara</strong>. Y cada marca y cada modelo usa filtros distintos, con tonos y solapamientos diferentes. Otra cámara, ante la misma manzana y con la misma luz, daría otros números.</p>
+<p>Es como medir con una regla de fabricación propia, sin marcas en centímetros: el número dice algo, pero solo quien conoce esa regla sabe traducirlo. Por eso a estos números se les llama a veces «RGB de cámara»: tienen tres valores, como un color RGB, pero están en un idioma particular.</p>
+<p>Además, como los filtros se solapan (el rojo deja pasar algo de verde, el verde algo de rojo y de azul…), los números del sensor salen <strong>más apagados</strong> que el color real. Si se mostraran tal cual en una pantalla, la manzana se vería de un rojo sucio y desvaído.</p>
+
+<details>
+  <summary>Para curiosos: dónde están estos números</summary>
+  <p>Son, prácticamente, lo que guarda un archivo RAW: un número por fotodiodo, tal como lo midió el sensor, sin traducir. Por eso un RAW no tiene un aspecto «correcto» por sí mismo: lo que ves al abrirlo es siempre la interpretación que hace el programa, con el perfil y los ajustes que aplica por defecto.</p>
+</details>
+
+<h2 id="balance"><span class="n">3</span>El balance de blancos</h2>
+<p>El primer ajuste sobre esos números es el <strong>balance de blancos</strong>. La luz de la escena tiene su propio color (más anaranjada con una bombilla, más azulada a la sombra), y el sensor lo registra todo. El balance de blancos multiplica cada canal por un factor para que lo que era blanco o gris en la escena quede neutro, con sus tres valores iguales.</p>
+<p>A la luz del día, para esta cámara, los factores podrían ser 1,5 para el rojo, 1 para el verde y 1,2 para el azul:</p>
+<p class="note note--centrada">(120 × 1,5; 90 × 1; 50 × 1,2) = (180, 90, 60)</p>
+<p>Los números siguen siendo de la cámara: el balance de blancos corrige el color de la luz, pero no cambia el idioma. El tutorial <a href="/recursos/como-genera-el-color-una-camara">Cómo genera el color una cámara digital</a> lo explica con más detalle.</p>
+
+<h2 id="espacio"><span class="n">4</span>Qué es un espacio de color</h2>
+<p>Antes de ver al traductor (el perfil), hay que conocer el idioma de destino. Tres números como (220, 40, 30), por sí solos, tampoco dicen qué color es. Falta saber <strong>qué rojo es el rojo «máximo»</strong>, el que corresponde a 255, y lo mismo con el verde y el azul.</p>
+<p>Un <strong>espacio de color</strong> es precisamente ese acuerdo. Define tres cosas:</p>
+<ol>
+  <li><strong>Los tres colores primarios</strong>: el rojo, el verde y el azul exactos que corresponden a (255, 0, 0), (0, 255, 0) y (0, 0, 255), medidos con instrumentos.</li>
+  <li><strong>El blanco</strong>: qué blanco sale cuando los tres valen 255.</li>
+  <li><strong>La curva</strong>: cómo se reparten los valores intermedios entre el negro y el máximo (la <em>gamma</em>).</li>
+</ol>
+<p>Con ese acuerdo, cualquier pantalla, impresora o programa sabe exactamente qué color tiene que reproducir para unos números dados. Siguiendo con la comparación, un espacio de color es como fijar que la unidad es el metro: a partir de ahí, «3» ya significa una longitud concreta.</p>
+
+<h3>Cuántos colores caben: la gama</h3>
+<p>Los espacios de color se diferencian sobre todo en lo intensos que son sus primarios. Con un rojo, un verde y un azul más saturados se pueden formar colores más saturados. El conjunto de colores que puede expresar un espacio se llama su <strong>gama</strong>. Se suele dibujar como un triángulo, cuyos vértices son los tres primarios, dentro de una figura en forma de herradura que contiene todos los colores que puede ver el ojo humano:</p>
+
+<figure>
+  <svg class="scene" id="fig-gama" viewBox="0 0 760 420" role="img" aria-label="Diagrama de cromaticidad: la herradura contiene los colores que vemos. Dentro, cuatro triángulos: sRGB, el más pequeño; Display P3 y Adobe RGB, algo mayores; ProPhoto RGB, el mayor, con vértices fuera de la herradura"></svg>
+  <figcaption><b>Figura 2.</b> La gama de cada espacio de color es un triángulo. Cuanto más grande, más colores saturados puede expresar. ProPhoto RGB es tan amplio que sus vértices caen fuera de la herradura: incluye «colores» que no existen.</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr><th>Espacio</th><th>Gama</th><th>Uso habitual</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>sRGB</strong></td><td>La más pequeña</td><td>Internet, redes sociales, la mayoría de pantallas, móviles. El estándar por defecto.</td></tr>
+    <tr><td><strong>Display P3</strong></td><td>Algo mayor, sobre todo en rojos y verdes</td><td>Pantallas modernas: móviles y ordenadores de gama alta, Apple.</td></tr>
+    <tr><td><strong>Adobe RGB</strong></td><td>Mayor, sobre todo en verdes y cianes</td><td>Impresión de calidad y monitores de fotografía.</td></tr>
+    <tr><td><strong>ProPhoto RGB</strong></td><td>Enorme: casi todos los colores visibles</td><td>Edición. Ninguna pantalla ni impresora alcanza toda su gama.</td></tr>
+  </tbody>
+</table>
+
+<h3>El mismo color, con números distintos</h3>
+<p>Como cada espacio usa primarios distintos, <strong>el mismo color se escribe con números diferentes en cada uno</strong>. El rojo de nuestra manzana:</p>
+
+<figure>
+  <svg class="scene" id="fig-mismo-color" viewBox="0 0 760 190" role="img" aria-label="Tres muestras del mismo rojo de la manzana: en sRGB son los números 220, 40, 30; en Display P3, 202, 59, 44; en Adobe RGB, 189, 44, 36"></svg>
+  <figcaption><b>Figura 3.</b> Tres muestras del mismo color, escrito en tres espacios. Los números cambian; el color, no. (Calculado con las fórmulas de cada espacio.)</figcaption>
+</figure>
+
+<p>En Adobe RGB el rojo máximo es más intenso que en sRGB, así que para llegar al mismo rojo hace falta un número menor: 189 en lugar de 220. Es como decir «3 metros» o «casi 10 pies»: la misma longitud, con números distintos según la unidad.</p>
+<p>Y al revés: <strong>los mismos números son colores distintos en cada espacio</strong>. (255, 0, 0) en Adobe RGB es un rojo más intenso que (255, 0, 0) en sRGB. Por eso una foto debe llevar anotado en qué espacio están sus números (lo veremos en la sección 7). Si alguien lee unos números de Adobe RGB creyendo que son de sRGB, ve otro color, normalmente más apagado.</p>
+
+<h3>Lo que no cabe, se recorta</h3>
+<p>Imagina ahora una flor de un rojo intensísimo, que en Adobe RGB es (230, 20, 40). Si calculamos ese mismo color en sRGB, el rojo debería valer 267, pero el máximo es 255: <strong>ese color no cabe en sRGB</strong>. Hay que conformarse con el más parecido que sí cabe, (255, 12, 36). Si en los pétalos había varios rojos así de intensos y todos acaban en 255, sus diferencias, y con ellas la textura, se pierden.</p>
+
+<div class="key"><b>Un espacio de color es el significado de los números.</b> Fija qué rojo, qué verde y qué azul son el máximo, qué blanco y qué curva. Sin saber el espacio, tres números no son un color; con él, son un color exacto. Cuanto mayor es su gama, más colores saturados puede expresar.</div>
+
+<h2 id="perfil"><span class="n">5</span>Qué es un perfil de cámara</h2>
+<p>Ya tenemos los dos extremos: los números de la cámara, en su idioma propio, y los espacios de color, los idiomas comunes. El <strong>perfil de cámara</strong> es el <strong>traductor</strong> entre ambos. Se aplica <strong>después</strong> de medir y del balance de blancos, y convierte los números de la cámara en un color dentro de un espacio de color estándar.</p>
+
+<figure>
+  <svg class="scene" id="fig-dos-camaras" viewBox="0 0 760 230" role="img" aria-label="Dos cámaras fotografían la misma manzana y dan números distintos, 180, 90, 60 y 170, 100, 55. Cada una pasa por su propio perfil, y las dos llegan al mismo color: 220, 40, 30 en sRGB"></svg>
+  <figcaption><b>Figura 4.</b> Dos cámaras miden la misma manzana con números distintos. Cada una, con su perfil, llega al mismo color.</figcaption>
+</figure>
+
+<p>Un perfil de cámara hace tres cosas:</p>
+<ol>
+  <li><strong>Traduce al idioma común.</strong> Gracias a él, dos cámaras distintas, cada una con su perfil, dan el mismo color para la misma manzana.</li>
+  <li><strong>Corrige el solapamiento de los filtros.</strong> Le quita al rojo la parte de verde y de azul que se le coló, y lo mismo con los demás canales. El color recupera su saturación real: de un rojo sucio a un rojo limpio.</li>
+  <li><strong>Puede dar un estilo.</strong> Además de traducir, un perfil puede añadir carácter: más contraste, pieles más cálidas, cielos más azules.</li>
+</ol>
+
+<h3>Cómo traduce: una tabla de mezclas</h3>
+<p>En su forma más sencilla, un perfil es una pequeña tabla de nueve números que dice cuánto de cada canal de la cámara entra en cada canal del resultado. Un ejemplo simplificado para nuestra cámara:</p>
+
+<table>
+  <thead>
+    <tr><th>Resultado</th><th>× rojo de cámara</th><th>× verde de cámara</th><th>× azul de cámara</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rojo</td><td>1,4</td><td>−0,2</td><td>−0,2</td></tr>
+    <tr><td>Verde</td><td>−0,6</td><td>1,8</td><td>−0,2</td></tr>
+    <tr><td>Azul</td><td>−0,2</td><td>−0,3</td><td>1,5</td></tr>
+  </tbody>
+</table>
+
+<p>Aplicado a los números de la manzana tras el balance de blancos, (180, 90, 60):</p>
+<ul>
+  <li>Rojo = 1,4 × 180 − 0,2 × 90 − 0,2 × 60 = 252 − 18 − 12 = <strong>222</strong></li>
+  <li>Verde = −0,6 × 180 + 1,8 × 90 − 0,2 × 60 = −108 + 162 − 12 = <strong>42</strong></li>
+  <li>Azul = −0,2 × 180 − 0,3 × 90 + 1,5 × 60 = −36 − 27 + 90 = <strong>27</strong></li>
+</ul>
+<p>El resultado, (222, 42, 27), es en números redondos el (220, 40, 30) de nuestro ejemplo: el rojo limpio de la manzana. Fíjate en dos detalles de la tabla:</p>
+<ul>
+  <li>Los <strong>números negativos</strong> son los que deshacen el solapamiento: restan de cada canal lo que pertenecía a los otros. Por eso el verde baja de 90 a 42 y el rojo sube: el color gana saturación.</li>
+  <li>Cada fila <strong>suma 1</strong> (1,4 − 0,2 − 0,2 = 1). Así, un gris que el balance de blancos ya dejó neutro, como (100, 100, 100), sigue siendo (100, 100, 100): el perfil satura los colores sin teñir los grises.</li>
+</ul>
+<p>Los nueve números son distintos para cada modelo de cámara, porque dependen de sus filtros. Por eso <strong>cada perfil está hecho para un modelo concreto</strong>: los fabricantes y los programas de revelado los obtienen fotografiando cartas de colores conocidos y calculando la tabla que mejor los traduce.</p>
+
+<details>
+  <summary>Para curiosos: lo que hay en un perfil real</summary>
+  <p>Los perfiles reales trabajan sobre los valores de luz sin la curva aplicada y suelen tener, además de la tabla, correcciones para tonos concretos (pieles, cielos, vegetación), una curva de contraste y, a veces, dos versiones para luces distintas que se mezclan según el balance de blancos. Tampoco traducen directamente a sRGB: pasan por un espacio de referencia universal basado en cómo vemos, el llamado CIE XYZ, y desde ahí se puede ir a cualquier espacio de color. El ejemplo de la tabla resume todo eso en un solo paso.</p>
+</details>
+
+<h3>Por qué hay varios perfiles para la misma cámara</h3>
+<p>En la cámara y en los programas de revelado verás opciones como «Estándar», «Neutro», «Paisaje», «Retrato», «Adobe Color», «Adobe Standard» o las simulaciones de película de Fujifilm. <strong>Todos son perfiles de la misma cámara</strong>: traductores distintos. Unos buscan la fidelidad, reproducir los colores tal como se midieron; otros buscan un aspecto, con más contraste, cielos más azules o pieles más favorecedoras.</p>
+<p>Por eso cada marca tiene «sus» colores: el perfil que aplica la cámara al hacer el JPEG lo diseña el fabricante con su propio criterio. Y por eso un mismo RAW cambia de aspecto según el perfil que elijas al revelar.</p>
+
+<div class="key"><b>Un perfil de cámara es el traductor.</b> Convierte los números propios de un modelo de cámara en colores de un espacio de color estándar, corrige el solapamiento de sus filtros y puede añadir un estilo. Se aplica después de medir y del balance de blancos.</div>
+
+<h2 id="trabajo"><span class="n">6</span>El espacio de trabajo: donde se edita</h2>
+<p>Una vez traducidos, los colores tienen que estar escritos en algún espacio mientras editas: el <strong>espacio de trabajo</strong>. Es en el que se aplican la exposición, el contraste, la saturación y el resto de ajustes.</p>
+<p>Los programas de revelado de RAW, como Lightroom, Capture One o darktable, trabajan internamente en un espacio <strong>muy amplio</strong>, parecido a ProPhoto RGB, aunque al final la foto vaya a acabar en sRGB. La razón es no perder nada por el camino: si subes la saturación de la flor, sus rojos pueden salirse de sRGB, y en un espacio pequeño se recortarían en ese mismo momento. En uno amplio se conservan, y la decisión de cómo encajarlos se toma al final, al exportar.</p>
+<p>En los editores de imagen, como Photoshop, el espacio de trabajo se elige en la configuración de color, y cada documento puede tener el suyo.</p>
+
+<h2 id="salida"><span class="n">7</span>Exportar: el espacio de salida</h2>
+<p>Al exportar la foto a un JPEG o un TIFF, los colores se <strong>convierten</strong> del espacio de trabajo al <strong>espacio de salida</strong> que elijas, y el archivo guarda una etiqueta que dice cuál es: el <strong>perfil ICC</strong> del espacio de color, incrustado en el archivo. Gracias a esa etiqueta, quien abra la foto sabe cómo interpretar sus números.</p>
+<p>Si la manzana se exporta en sRGB, el archivo guardará (220, 40, 30) y la etiqueta «sRGB». Si se exporta en Adobe RGB, guardará (189, 44, 36) y la etiqueta «Adobe RGB». Es el mismo color en los dos archivos. La flor intensa, en cambio, solo cabe entera en Adobe RGB; en sRGB se recorta.</p>
+
+<table>
+  <thead>
+    <tr><th>Destino de la foto</th><th>Espacio de salida recomendable</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Web, redes sociales, enviar por mensajería</td><td><strong>sRGB</strong>: es lo que todos esperan, y los servicios que no leen la etiqueta la interpretan como sRGB.</td></tr>
+    <tr><td>Pantallas modernas (si sabes que se verá en ellas)</td><td>Display P3</td></tr>
+    <tr><td>Impresión en un laboratorio</td><td>El que pida el laboratorio: sRGB o Adobe RGB.</td></tr>
+    <tr><td>Seguir editando en otro programa</td><td>Adobe RGB o ProPhoto RGB, en TIFF de 16 bits.</td></tr>
+  </tbody>
+</table>
+
+<h3>¿Y el ajuste «espacio de color» de la cámara?</h3>
+<p>Muchas cámaras permiten elegir en el menú entre sRGB y Adobe RGB. Ese ajuste solo afecta a los <strong>JPEG</strong> que hace la propia cámara, y a la vista previa y al histograma que muestra. Al disparar en JPEG, la cámara recorre ella misma todo el camino (balance de blancos, su perfil y la conversión al espacio elegido) y te entrega los números finales. Al disparar en <strong>RAW</strong>, ese ajuste no cambia los datos: el RAW guarda los números del sensor, sin traducir, y el perfil y el espacio de salida los eliges tú al revelar.</p>
+
+<h2 id="pantalla"><span class="n">8</span>Ver la foto: el perfil del monitor</h2>
+<p>Queda un último paso. Tu pantalla también tiene sus propios primarios, como si hablara su propio idioma: una pantalla corriente se parece a sRGB, y muchas modernas tienen una gama cercana a Display P3 o a Adobe RGB. Para que el color se vea bien, el sistema o el programa <strong>convierte una vez más</strong> los números de la foto a los de la pantalla. Para eso usa el <strong>perfil del monitor</strong>, que describe cómo reproduce los colores esa pantalla concreta.</p>
+<p>Si tu pantalla fuera exactamente Display P3, para mostrar la manzana guardada en sRGB como (220, 40, 30), el sistema le enviaría (202, 59, 44): los números del mismo rojo en el idioma de la pantalla. Esta conversión automática se llama <strong>gestión del color</strong>.</p>
+<p>Si un programa no gestiona el color y envía los números tal cual, la pantalla de gama amplia muestra (220, 40, 30) con sus primarios más intensos, y la manzana se ve <strong>más chillona</strong> de lo que es. Los navegadores y los programas de fotografía actuales gestionan el color; algunos visores sencillos, no.</p>
+
+<details>
+  <summary>Para curiosos: calibrar el monitor</summary>
+  <p>El perfil del monitor que trae el sistema es genérico, y cada pantalla se desvía algo de él. Un <strong>calibrador</strong>, un pequeño aparato que se apoya en la pantalla, mide los colores que muestra en realidad y crea un perfil a medida. Si editas fotos para imprimirlas o para entregarlas, es la forma de asegurarte de que lo que ves es lo que hay.</p>
+</details>
+
+<h2 id="perfiles"><span class="n">9</span>Tres cosas que se llaman «perfil»</h2>
+<p>Buena parte de la confusión viene de que la palabra «perfil» se usa para tres cosas distintas, en tres momentos distintos del recorrido:</p>
+
+<table>
+  <thead>
+    <tr><th>Nombre</th><th>Qué describe</th><th>Cuándo actúa</th><th>Qué hace</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Perfil de cámara</strong></td><td>Los filtros de un modelo de cámara</td><td>Al revelar (o dentro de la cámara, al hacer el JPEG)</td><td>Traduce los números del sensor a colores, y puede dar un estilo.</td></tr>
+    <tr><td><strong>Perfil del espacio de color</strong> (ICC incrustado)</td><td>Un espacio de color: sRGB, Adobe RGB…</td><td>Viaja dentro del archivo exportado</td><td>Dice cómo interpretar los números de la foto.</td></tr>
+    <tr><td><strong>Perfil del monitor</strong> (o de la impresora)</td><td>Cómo reproduce los colores un aparato concreto</td><td>Al mostrar o imprimir la foto</td><td>Convierte los colores de la foto a los números de ese aparato.</td></tr>
+  </tbody>
+</table>
+
+<p>Dicho en una frase: el perfil de cámara traduce <strong>de la cámara al idioma común</strong>; el perfil incrustado dice <strong>en qué idioma está escrita</strong> la foto, y el perfil del monitor traduce <strong>del idioma común a la pantalla</strong>.</p>
+
+<h2 id="resumen"><span class="n">10</span>En resumen</h2>
+<ul>
+  <li>El sensor da tres números por píxel que <strong>no son todavía un color</strong>: son medidas propias de esa cámara, con sus filtros. Otra cámara daría otros números.</li>
+  <li>El <strong>balance de blancos</strong> corrige el color de la luz multiplicando cada canal, pero los números siguen siendo de la cámara.</li>
+  <li>Un <strong>espacio de color</strong> es el significado de los números: fija sus tres primarios, su blanco y su curva. Su <strong>gama</strong> es el conjunto de colores que puede expresar: sRGB, la menor; Display P3 y Adobe RGB, mayores; ProPhoto RGB, enorme.</li>
+  <li>El mismo color tiene <strong>números distintos</strong> en cada espacio: la manzana es (220, 40, 30) en sRGB y (189, 44, 36) en Adobe RGB. Lo que no cabe en un espacio se <strong>recorta</strong>.</li>
+  <li>El <strong>perfil de cámara</strong> es el traductor: se aplica después de medir y del balance de blancos, convierte los números de la cámara en colores de un espacio estándar, corrige el solapamiento de los filtros y puede dar un estilo. Hay uno por modelo de cámara, y varios estilos para cada una.</li>
+  <li>Se edita en un <strong>espacio de trabajo</strong> amplio, para no perder colores, y al exportar se convierte al <strong>espacio de salida</strong>, que queda anotado en el archivo con su perfil ICC. Para la web, sRGB.</li>
+  <li>Al mostrar la foto, la <strong>gestión del color</strong> la convierte a los números de tu pantalla con el <strong>perfil del monitor</strong>.</li>
+  <li>En JPEG, la cámara hace todo el camino por ti; en RAW, el perfil y el espacio de salida los eliges tú.</li>
+</ul>
+
+<p class="pie">Los números del sensor, los factores del balance de blancos y la tabla del perfil son un ejemplo simplificado. Las conversiones entre sRGB, Display P3 y Adobe RGB están calculadas con sus fórmulas. Los colores de las muestras dependen de la pantalla en la que se vean.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const css = (r, g, b) => 'rgb(' + r + ', ' + g + ', ' + b + ')';
+  const MANZANA = css(220, 40, 30);
+
+  function el(padre, tipo, atributos, texto){
+    const e = document.createElementNS(NS, tipo);
+    for (const k in atributos) e.setAttribute(k, atributos[k]);
+    if (texto !== undefined) e.textContent = texto;
+    padre.appendChild(e);
+    return e;
+  }
+
+  function flecha(svg, x1, y1, x2, y2){
+    const ang = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(ang), s = Math.sin(ang);
+    el(svg, 'line', {x1, y1, x2: x2 - 8*c, y2: y2 - 8*s, class: 'flecha'});
+    const p = (dx, dy) => (x2 + dx*c - dy*s).toFixed(1) + ' ' + (y2 + dx*s + dy*c).toFixed(1);
+    el(svg, 'path', {d: 'M' + p(0, 0) + ' L' + p(-10, -5) + ' L' + p(-10, 5) + ' Z', class: 'punta'});
+  }
+
+  function caja(svg, x, y, ancho, alto, lineas, acento){
+    el(svg, 'rect', {x, y, width: ancho, height: alto, rx: 6, class: acento ? 'caja caja-acento' : 'caja'});
+    const y0 = y + alto/2 - (lineas.length - 1) * 9.5 + 5;
+    lineas.forEach((t, i) => el(svg, 'text', {x: x + ancho/2, y: y0 + i*19, class: 'lbl lbl-t lbl-sm'}, t));
+  }
+
+  // Figura 1: el recorrido completo.
+  (function(){
+    const svg = document.getElementById('fig-recorrido');
+    if (!svg) return;
+    const pasos = [
+      [['Sensor'], '(120, 90, 50)'],
+      [['Balance', 'de blancos'], '(180, 90, 60)'],
+      [['Perfil', 'de cámara'], 'traduce'],
+      [['Edición'], 'espacio de trabajo'],
+      [['Exportar'], 'sRGB: (220, 40, 30)'],
+      [['Pantalla'], 'con su perfil']
+    ];
+    const ancho = 104, hueco = 22, x0 = (760 - (6*ancho + 5*hueco))/2, y = 86, alto = 64;
+    const xDe = i => x0 + i*(ancho + hueco);
+    pasos.forEach(([lineas, nota], i) => {
+      caja(svg, xDe(i), y, ancho, alto, lineas, i === 2);
+      el(svg, 'text', {x: xDe(i) + ancho/2, y: y + alto + 26, class: i === 2 ? 'lbl lbl-acento lbl-sm' : 'lbl lbl-sm'}, nota);
+      if (i < pasos.length - 1) flecha(svg, xDe(i) + ancho + 2, y + alto/2, xDe(i) + ancho + hueco - 2, y + alto/2);
+    });
+    // Llaves: números de la cámara (pasos 1 y 2) y colores con significado (pasos 4 a 6).
+    const llave = (xa, xb, texto) => {
+      el(svg, 'path', {d: `M${xa} 66 L${xa} 58 L${xb} 58 L${xb} 66`, class: 'llave'});
+      el(svg, 'text', {x: (xa + xb)/2, y: 46, class: 'lbl lbl-acento lbl-sm'}, texto);
+    };
+    llave(xDe(0), xDe(1) + ancho, 'Números de la cámara');
+    llave(xDe(3), xDe(5) + ancho, 'Colores con un significado común');
+    el(svg, 'text', {x: 380, y: 222, class: 'lbl lbl-sm'}, 'El perfil de cámara es la frontera: antes, medidas propias de esa cámara; después, colores.');
+  })();
+
+  // Figura 2: la gama de cada espacio en el diagrama de cromaticidad (coordenadas x, y de la CIE).
+  (function(){
+    const svg = document.getElementById('fig-gama');
+    if (!svg) return;
+    const esc = 430, ox = 60, oy = 395;
+    const P = (x, y) => (ox + x*esc).toFixed(1) + ' ' + (oy - y*esc).toFixed(1);
+    // Contorno de los colores visibles (colores puros del espectro, de 380 a 700 nm) cerrado por la línea de los púrpuras.
+    const LOCUS = [[0.1741,0.0050],[0.1644,0.0109],[0.1566,0.0177],[0.1440,0.0297],[0.1241,0.0578],[0.1096,0.0868],[0.0913,0.1327],[0.0687,0.2007],[0.0454,0.2950],[0.0235,0.4127],[0.0082,0.5384],[0.0039,0.6548],[0.0139,0.7502],[0.0389,0.8120],[0.0743,0.8338],[0.1142,0.8262],[0.1547,0.8059],[0.2296,0.7543],[0.3016,0.6923],[0.3731,0.6245],[0.4441,0.5547],[0.5125,0.4866],[0.5752,0.4242],[0.6270,0.3725],[0.6915,0.3083],[0.7190,0.2809],[0.7347,0.2653]];
+    el(svg, 'line', {x1: ox, y1: oy, x2: ox + 0.8*esc, y2: oy, class: 'eje'});
+    el(svg, 'line', {x1: ox, y1: oy, x2: ox, y2: oy - 0.88*esc, class: 'eje'});
+    el(svg, 'path', {d: 'M' + LOCUS.map(([x, y]) => P(x, y)).join(' L') + ' Z', class: 'herradura'});
+    el(svg, 'text', {x: ox + 0.08*esc, y: oy - 0.86*esc, class: 'lbl lbl-sm lbl-inicio'}, 'verdes');
+    el(svg, 'text', {x: ox + 0.70*esc, y: oy - 0.33*esc, class: 'lbl lbl-sm lbl-inicio'}, 'rojos');
+    el(svg, 'text', {x: ox + 0.19*esc, y: oy + 17, class: 'lbl lbl-sm lbl-inicio'}, 'azules');
+    const GAMAS = [
+      ['gama-prophoto', 'ProPhoto RGB', [[0.7347, 0.2653], [0.1596, 0.8404], [0.0366, 0.0001]]],
+      ['gama-adobe', 'Adobe RGB', [[0.64, 0.33], [0.21, 0.71], [0.15, 0.06]]],
+      ['gama-p3', 'Display P3', [[0.68, 0.32], [0.265, 0.69], [0.15, 0.06]]],
+      ['gama-srgb', 'sRGB', [[0.64, 0.33], [0.30, 0.60], [0.15, 0.06]]]
+    ];
+    GAMAS.forEach(([clase, , v]) => el(svg, 'path', {d: 'M' + v.map(([x, y]) => P(x, y)).join(' L') + ' Z', class: 'gama ' + clase}));
+    el(svg, 'circle', {cx: ox + 0.3127*esc, cy: oy - 0.3290*esc, r: 4, class: 'blanco'});
+    el(svg, 'text', {x: ox + 0.3127*esc + 10, y: oy - 0.3290*esc + 18, class: 'lbl lbl-sm lbl-inicio'}, 'blanco');
+    // Leyenda, de menor a mayor gama.
+    const xl = 470;
+    el(svg, 'text', {x: xl, y: 70, class: 'lbl lbl-t lbl-inicio'}, 'Gama de cada espacio');
+    GAMAS.slice().reverse().forEach(([clase, nombre], i) => {
+      const y = 108 + i*36;
+      el(svg, 'line', {x1: xl, y1: y - 5, x2: xl + 56, y2: y - 5, class: 'gama ' + clase});
+      el(svg, 'text', {x: xl + 70, y, class: 'lbl lbl-inicio'}, nombre);
+    });
+    el(svg, 'rect', {x: xl + 8, y: 238, width: 40, height: 20, class: 'herradura'});
+    el(svg, 'text', {x: xl + 70, y: 253, class: 'lbl lbl-inicio'}, 'Colores que ve el ojo');
+    el(svg, 'text', {x: xl, y: 296, class: 'lbl lbl-sm lbl-inicio'}, 'Cada vértice es un primario:');
+    el(svg, 'text', {x: xl, y: 316, class: 'lbl lbl-sm lbl-inicio'}, 'el rojo, el verde y el azul máximos.');
+    el(svg, 'text', {x: xl, y: 346, class: 'lbl lbl-sm lbl-inicio'}, 'Fuera del triángulo: colores que');
+    el(svg, 'text', {x: xl, y: 366, class: 'lbl lbl-sm lbl-inicio'}, 'ese espacio no puede expresar.');
+  })();
+
+  // Figura 3: el mismo color en tres espacios (números calculados con las fórmulas de cada espacio).
+  (function(){
+    const svg = document.getElementById('fig-mismo-color');
+    if (!svg) return;
+    [['sRGB', '(220, 40, 30)'], ['Display P3', '(202, 59, 44)'], ['Adobe RGB', '(189, 44, 36)']].forEach(([espacio, numeros], i) => {
+      const x = 80 + i*220;
+      el(svg, 'rect', {x, y: 22, width: 160, height: 90, rx: 4, fill: MANZANA, class: 'muestra'});
+      el(svg, 'text', {x: x + 80, y: 140, class: 'lbl lbl-t'}, espacio);
+      el(svg, 'text', {x: x + 80, y: 164, class: 'lbl'}, numeros);
+    });
+  })();
+
+  // Figura 4: dos cámaras, dos perfiles, un mismo color.
+  (function(){
+    const svg = document.getElementById('fig-dos-camaras');
+    if (!svg) return;
+    [['Cámara A', '(180, 90, 60)', 'Perfil de A', 40], ['Cámara B', '(170, 100, 55)', 'Perfil de B', 140]].forEach(([camara, numeros, perfil, y]) => {
+      caja(svg, 30, y, 150, 56, [camara, numeros]);
+      flecha(svg, 184, y + 28, 254, y + 28);
+      caja(svg, 258, y, 130, 56, [perfil], true);
+      flecha(svg, 392, y + 28, 512, 115);
+    });
+    el(svg, 'rect', {x: 520, y: 70, width: 110, height: 90, rx: 4, fill: MANZANA, class: 'muestra'});
+    el(svg, 'text', {x: 575, y: 186, class: 'lbl lbl-t lbl-sm'}, 'El mismo color');
+    el(svg, 'text', {x: 575, y: 206, class: 'lbl lbl-sm'}, 'sRGB: (220, 40, 30)');
+    el(svg, 'text', {x: 105, y: 24, class: 'lbl lbl-acento lbl-sm'}, 'Idioma de cada cámara');
+    el(svg, 'text', {x: 575, y: 52, class: 'lbl lbl-acento lbl-sm'}, 'Idioma común');
+  })();
+})();
+</script>

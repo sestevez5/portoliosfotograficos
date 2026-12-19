@@ -1,0 +1,77 @@
+# Instrucciones generales del usuario sobre los recursos
+
+Registro acumulado de las indicaciones que valen para **todos** los recursos de la sección «Recursos», los actuales y los futuros. Lo lee y lo amplía la skill `recursos-contenido`.
+
+- Cada entrada lleva la fecha, lo que pide el usuario, su alcance y cómo se ha aplicado.
+- Las entradas no se borran. Si una deja de valer, se marca «Sustituida por la nº N».
+- En caso de conflicto entre entradas, manda la más reciente.
+
+---
+
+## 1. Misma estética para todos los recursos (2026-11-14)
+- **Pide**: que todo contenido que se aporte se procese para que tenga la misma estética que el tutorial «Nitidez, enfoque, profundidad de campo y círculo de confusión».
+- **Alcance**: todos los recursos, actuales y futuros.
+- **Aplicación**:
+  - Las piezas comunes están en `frontend/public/recursos/estilos.css`, que carga la página del recurso: secciones numeradas, índice, idea clave, «Para curiosos», figuras, tablas, notas, simulaciones y pie.
+  - Nunca se conserva la estética original del autor: ni fuentes, ni colores, ni fondos, ni anchos.
+  - Cada recurso solo lleva estilos propios para lo que no cubren las piezas comunes, limitados a su contenedor.
+  - Referencia: `nitidez-enfoque-profundidad-de-campo.html`.
+
+## 2. Párrafos justificados (2026-11-14)
+- **Pide**: que el recurso de nitidez y todos los que vengan tengan los párrafos justificados.
+- **Alcance**: todos los recursos.
+- **Aplicación**:
+  - En `estilos.css`, los `<p>` del contenido van con `text-align: justify` y división de palabras automática (`hyphens: auto`, la página está en español).
+  - Las notas (`.note`), los pies de figura y el pie del recurso (`.pie`) quedan alineados a la izquierda.
+
+## 3. La franja superior queda fija en la sección (2026-11-14)
+- **Pide**: que al desplazarse no desaparezca la cabecera y el desplazamiento afecte solo al contenido de la sección.
+- **Alcance**: las páginas de la sección (lista y cada recurso).
+- **Aplicación**:
+  - Las rutas de la sección llevan `data: { cabeceraFija: true }` en `app.routes.ts`.
+  - `app.ts` y `app.html` añaden la clase `barra-sesion--fija`, que en `app.scss` es `position: sticky`.
+  - En `estilos.css`, los `h2` y `h3` tienen `scroll-margin-top: 5rem`, para que el índice no deje el título de la sección debajo de la franja.
+
+## 4. La sección se llama «Recursos» (2026-11-14)
+- **Pide**: que lo que se llamaba «Aprender» se llame «Recursos», tanto en la interfaz como en el código.
+- **Alcance**: toda la sección.
+- **Aplicación**:
+  - La dirección es `/recursos` y el contenido está en `frontend/public/recursos/`, con la lista en `indice.json`.
+  - El código está en `frontend/src/app/features/recursos/` (`RecursosLista`, `RecursoDetalle`, `RecursosService`).
+  - `recursos` es un segmento reservado en el backend.
+  - La palabra «aprender» no debe volver a usarse como nombre de la sección.
+
+## 5. Las figuras tienen el mismo ancho que el texto (2026-11-14)
+- **Pide**: que los diagramas del recurso de nitidez, que a veces eran más anchos que los párrafos, tengan el mismo ancho que el texto.
+- **Alcance**: todos los recursos (la regla está en la estética común).
+- **Aplicación**:
+  - En `estilos.css`, `figure` y las imágenes sueltas (`> img`) van con `margin: var(--space-4) 0` y `max-width: 100%`. Antes tenían un margen lateral negativo para salirse de la columna.
+  - Los pies de figura (`figcaption`) ya no llevan relleno lateral y se alinean con el texto.
+  - En pantallas de 600 px o menos, los dibujos anchos siguen desplazándose de lado dentro de ese ancho, sin salirse.
+  - Las simulaciones (`.sim`) ya tenían el ancho del texto.
+
+## 6. Columna de contenido más ancha (2026-11-14)
+- **Pide**: ampliar un poco el ancho del contenido de los recursos, porque se perdía mucho espacio.
+- **Alcance**: la página de cada recurso, es decir, todos los recursos.
+- **Aplicación**:
+  - En `frontend/src/app/features/recursos/recurso-detalle.scss`, la columna (`$columna`) pasa de 42rem a 50rem.
+  - Afecta a la cabecera y al contenido. Las figuras siguen teniendo el mismo ancho que el texto (nº 5).
+
+## 7. Todo tutorial empieza con una introducción que lo justifica (2026-11-21)
+- **Pide**: que la estructura de los tutoriales empiece siempre con una introducción que justifique el tutorial; el resto de puntos dependerá de cada tema.
+- **Alcance**: todos los tutoriales, los que se redacten y los que se aporten.
+- **Aplicación**:
+  - La introducción es la primera sección del contenido, tras el índice si lo hay. Va sin número (`<h2 id="…">`, sin `<span class="n">`), y la primera sección numerada es la 1.
+  - Debe explicar por qué merece la pena el tema: qué problema resuelve, qué se gana al entenderlo y para quién es.
+  - Más allá de la introducción no hay una estructura fija: las secciones se deciden según el tema.
+  - Referencia: «Antes de empezar» en `nitidez-enfoque-profundidad-de-campo.html`, que ya cumple la regla.
+  - Si un contenido aportado no tiene introducción, no se inventa: se avisa al usuario y se le propone una para que la apruebe.
+  - Los dos recursos de prueba (`luz-natural` y `composicion-basica`) no se adaptaron porque eran de prueba; se eliminaron el 2026-11-21.
+
+## 8. Los recursos no muestran fecha (2026-11-21)
+- **Pide**: que no aparezca la fecha de cada tutorial. En la misma petición fija el orden de la lista: primero Nitidez, después el modelo RGB y en tercer lugar bases numéricas.
+- **Alcance**: todos los recursos, actuales y futuros (la fecha). El orden, solo los tres actuales.
+- **Aplicación**:
+  - La fecha ya no se muestra ni en la lista (`recursos-lista.html`) ni en la página del recurso (`recurso-detalle.html`). Se han quitado sus estilos (`.recurso__fecha`, `.recurso-detalle__fecha`), el campo `fecha` de la interfaz `Recurso` y la función `fechaLarga()` de `recursos.ts`.
+  - `indice.json` ya no lleva `fecha`: cada entrada es `{ id, titulo, descripcion }`.
+  - Como la lista ya no va por fecha, al añadir un recurso se pregunta en qué posición va si el usuario no lo dice (skill, apartado A).

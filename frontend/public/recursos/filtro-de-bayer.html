@@ -1,0 +1,365 @@
+<!--
+  «El filtro de Bayer, paso a paso».
+  Fragmento de la sección «Recursos», escrito para la web. Amplía las secciones 2 y 3 de «Cómo genera el
+  color una cámara digital» (como-genera-el-color-una-camara): el mosaico de filtros, por qué hay el doble
+  de verdes, las tres capas con huecos, qué deja pasar cada filtro y la interpolación cromática por promedio
+  con números (los cuatro casos). A petición del usuario no entra en los fallos de la interpolación ni en los
+  algoritmos reales: solo dice que lo explicado es una simplificación. Sin simulación. El título y la
+  entradilla los pone la página (indice.json). La estética común está en /recursos/estilos.css; aquí solo
+  los estilos de sus dibujos, limitados a .bayer. Los colores de los filtros y del espectro son contenido
+  (son los colores de los que habla el texto), así que los pone el script como datos.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: dibujos del mosaico, del espectro y de los cálculos. */
+  .bayer .lbl { font: 15px var(--font-body); fill: var(--text2); text-anchor: middle; }
+  .bayer .lbl-t { font-weight: 600; fill: var(--text); }
+  .bayer .lbl-sm { font-size: 13px; }
+  .bayer .lbl-acento { fill: var(--accent); font-weight: 600; }
+  .bayer .lbl-celda { font: 600 13px var(--font-body); text-anchor: middle; }
+  .bayer .marco { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .bayer .hueco { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .bayer .eje { stroke: var(--muted); stroke-width: 1.2; }
+  .bayer .borde-escena { stroke: var(--text2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .bayer .flecha { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  .bayer .punta { fill: var(--muted); }
+  .bayer .rejilla td, .bayer .rejilla th { text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+
+<div class="bayer">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#problema">Un sensor que no distingue colores</a></li>
+    <li><a href="#mosaico">El mosaico de filtros</a></li>
+    <li><a href="#verde">¿Por qué el doble de verdes?</a></li>
+    <li><a href="#capas">Tres capas con huecos</a></li>
+    <li><a href="#espectro">Qué deja pasar cada filtro</a></li>
+    <li><a href="#promedio">Rellenar los huecos: el promedio</a></li>
+    <li><a href="#simplificacion">Una simplificación de la realidad</a></li>
+    <li><a href="#practica">Lo que significa para tus fotos</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>Casi todas las cámaras digitales, desde el móvil hasta la mejor réflex o sin espejo, tienen delante del sensor una pieza que rara vez se menciona en las fichas técnicas: un mosaico de diminutos filtros de colores llamado <strong>filtro de Bayer</strong> o <strong>matriz de Bayer</strong>. Sin él, todas las fotos serían en blanco y negro. Con él, cada píxel de la foto tiene un color… pero dos terceras partes de esa información no las ha medido el sensor: las ha calculado la cámara.</p>
+<p>Entender cómo funciona explica por qué el verde tiene un papel tan importante, por qué cada marca tiene «sus» colores, por qué dos programas revelan el mismo RAW de forma algo distinta o por qué un sensor monocromo es más sensible. Este tutorial lo explica paso a paso y con números: verás cómo se reparten los filtros y cómo se calculan, en su versión más sencilla, los colores que faltan en cada píxel.</p>
+<p>Es una ampliación de las secciones sobre Bayer e interpolación del tutorial <a href="/recursos/como-genera-el-color-una-camara">Cómo genera el color una cámara digital</a>. No hace falta haberlo leído, pero sí conviene tener claro que cada color se describe con tres números, rojo, verde y azul, como se explica en el del <a href="/recursos/modelo-de-color-rgb">modelo de color RGB</a>.</p>
+
+<h2 id="problema"><span class="n">1</span>Un sensor que no distingue colores</h2>
+<p>El sensor es una cuadrícula de millones de <strong>fotodiodos</strong>, uno por cada píxel de la foto. Durante la exposición, cada fotodiodo acumula una carga eléctrica proporcional a la luz que le llega; al terminar, la cámara la mide y la convierte en un número. Ese número dice <strong>cuánta</strong> luz ha llegado, pero no <strong>de qué color</strong> era: a un fotodiodo le da igual un fotón rojo que uno azul.</p>
+<p>Para obtener color hay que separar la luz de alguna forma. Se podrían usar tres sensores, uno por color, con prismas que dividan la luz (así funcionaban algunas cámaras de vídeo profesionales), pero es caro, voluminoso y exige alinear los tres sensores con precisión. La solución que se impuso es mucho más sencilla: un solo sensor y, delante de cada fotodiodo, un filtro de color.</p>
+
+<div class="key"><b>La idea de Bayer.</b> En lugar de medir los tres colores en cada punto, se mide <strong>un color distinto en cada punto</strong>, alternándolos según un patrón. Después, el color completo de cada píxel se reconstruye mirando a sus vecinos.</div>
+
+<h2 id="mosaico"><span class="n">2</span>El mosaico de filtros</h2>
+<p>Delante de cada fotodiodo hay un filtro que solo deja pasar una parte de la luz: rojo (R), verde (G, de <em>green</em>) o azul (B, de <em>blue</em>). Se usan las iniciales en inglés porque son las que aparecen en los programas y en los metadatos. Los filtros se colocan siguiendo un bloque de 2 × 2 que se repite por todo el sensor, como las baldosas de un suelo:</p>
+
+<figure>
+  <svg class="scene" id="fig-mosaico" viewBox="0 0 760 280" role="img" aria-label="A la izquierda, el bloque básico de 2 por 2: rojo y verde arriba, verde y azul abajo. A la derecha, el mismo bloque repetido en una cuadrícula de 6 por 6"></svg>
+  <figcaption><b>Figura 1.</b> El bloque básico (rojo y verde arriba, verde y azul abajo) se repite por todo el sensor. El resultado son filas que alternan rojo y verde, y filas que alternan verde y azul.</figcaption>
+</figure>
+
+<p>El patrón lo inventó Bryce Bayer, ingeniero de Kodak, que lo patentó en 1976. Fíjate en tres cosas:</p>
+<ul>
+  <li>Hay <strong>dos tipos de fila</strong>: las que alternan rojo y verde (R G R G…) y las que alternan verde y azul (G B G B…).</li>
+  <li>Los verdes nunca están juntos en horizontal ni en vertical: siempre se tocan por las esquinas.</li>
+  <li>En cada bloque de 2 × 2 hay <strong>un rojo, dos verdes y un azul</strong>. En todo el sensor, la mitad de los filtros son verdes.</li>
+</ul>
+<p>Un sensor de 24 megapíxeles tiene, por tanto, 12 millones de fotodiodos verdes, 6 millones rojos y 6 millones azules.</p>
+
+<details>
+  <summary>Para curiosos: RGGB, BGGR, GRBG y GBRG</summary>
+  <p>Según dónde empiece el patrón en la esquina superior izquierda del sensor, el bloque se lee de cuatro formas: RGGB, BGGR, GRBG o GBRG. Es el mismo mosaico desplazado una casilla. Cada fabricante usa uno, y el archivo RAW lo indica en sus metadatos (la etiqueta <em>CFAPattern</em>, de <em>color filter array</em>) para que el programa de revelado sepa qué color tiene cada fotodiodo. Si lo interpretara mal, la foto saldría con los colores cambiados.</p>
+</details>
+
+<h2 id="verde"><span class="n">3</span>¿Por qué el doble de verdes?</h2>
+<p>Podría parecer más justo un reparto a partes iguales, pero un bloque de 2 × 2 tiene cuatro casillas y hay que repetir uno de los tres colores. Bayer eligió el verde, y no por casualidad: nuestra vista es mucho más sensible a la luz verde que a la roja o a la azul, y es sobre todo con la luminosidad (lo claro o lo oscuro) con lo que percibimos el detalle, la textura y la nitidez.</p>
+<p>La luminosidad que percibimos de un color depende sobre todo de su verde. Una fórmula habitual para calcularla a partir de los tres canales es:</p>
+<p class="note note--centrada">Luminosidad ≈ 0,21 × rojo + 0,72 × verde + 0,07 × azul</p>
+<p>El verde pesa más que el rojo y el azul juntos. Por eso Bayer llamó a sus fotodiodos verdes «sensibles a la luminancia» y a los rojos y azules «sensibles al color»: con el doble de verdes, el detalle fino se mide en la mitad de los puntos del sensor, y el color, que el ojo percibe con mucho menos detalle, se conforma con un cuarto de los puntos para cada canal.</p>
+
+<div class="key"><b>El verde lleva el detalle; el rojo y el azul, el color.</b> El reparto de la matriz de Bayer imita cómo vemos: mucha resolución donde la notamos (luminosidad) y menos donde no (color).</div>
+
+<h2 id="capas"><span class="n">4</span>Tres capas con huecos</h2>
+<p>Una forma muy útil de entender el mosaico es separarlo en tres capas, una por color, cada una del tamaño del sensor. En cada capa, las casillas donde hay un fotodiodo de ese color tienen un valor medido; las demás, un hueco.</p>
+
+<figure>
+  <svg class="scene" id="fig-capas" viewBox="0 0 760 240" role="img" aria-label="Tres cuadrículas de 6 por 6. Verde: las casillas medidas alternan con los huecos como un tablero de ajedrez, 18 de 36. Rojo: una casilla de cada bloque de 2 por 2, 9 de 36. Azul: igual que el rojo, desplazado una casilla en diagonal, 9 de 36"></svg>
+  <figcaption><b>Figura 2.</b> El mosaico separado por colores. Las casillas de color son las medidas; las vacías, los huecos que habrá que rellenar.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Capa verde</strong>: las casillas medidas y los huecos se alternan como las blancas y las negras de un tablero de ajedrez. Está medido el 50 %, y cada hueco tiene cuatro verdes medidos pegados a él: arriba, abajo, a la izquierda y a la derecha.</li>
+  <li><strong>Capa roja</strong>: solo hay rojo en una fila de cada dos y, dentro de ella, en una casilla de cada dos. Es decir, uno de cada cuatro: un rojo por cada bloque de 2 × 2. Falta el 75 %.</li>
+  <li><strong>Capa azul</strong>: igual que la roja, pero desplazada una casilla en diagonal. También falta el 75 %.</li>
+</ul>
+<p>Obtener una foto en color consiste en <strong>rellenar los huecos de las tres capas</strong>. Al final, cada posición tiene un valor en cada capa, es decir, sus tres números (R, G, B). Este proceso se llama <strong>interpolación cromática</strong> o, en inglés, <em>demosaicing</em>: deshacer el mosaico.</p>
+
+<h2 id="espectro"><span class="n">5</span>Qué deja pasar cada filtro</h2>
+<p>Los filtros no son tan selectivos como sugieren sus nombres. No hay un corte limpio entre «rojo» y «verde»: cada filtro deja pasar una franja amplia de colores, más en el centro de su franja y menos hacia los extremos, y las franjas se solapan.</p>
+
+<figure>
+  <svg class="scene" id="fig-espectro" viewBox="0 0 760 310" role="img" aria-label="Curvas de sensibilidad de los tres filtros según la longitud de onda, de 400 a 700 nanómetros. El azul tiene su máximo hacia 460, el verde hacia 535 y el rojo hacia 600. Las tres curvas se solapan"></svg>
+  <figcaption><b>Figura 3.</b> Sensibilidad aproximada de los fotodiodos con cada filtro según el color de la luz (su longitud de onda). Las curvas se solapan: una luz amarilla, por ejemplo, la registran a la vez los verdes y los rojos.</figcaption>
+</figure>
+
+<p>Este solapamiento no es un defecto: es necesario. Nuestros ojos tienen tres tipos de conos con curvas que también se solapan, y gracias a eso distinguimos un amarillo de un naranja. Si cada filtro solo viera una franja estrecha, colores muy distintos podrían dar los mismos tres números. Tiene dos consecuencias prácticas:</p>
+<ul>
+  <li><strong>Los números del sensor no son todavía un color RGB</strong>. Hay que convertirlos con una tabla de corrección propia de cada modelo de cámara, el <strong>perfil de cámara</strong>. Por eso cada marca tiene «sus» colores, y por eso un mismo RAW cambia de aspecto según el perfil que elijas al revelar.</li>
+  <li><strong>Se pierde luz</strong>. Cada filtro descarta la parte del espectro que no le corresponde, aproximadamente dos tercios de la luz que llega. Es el precio del color.</li>
+</ul>
+
+<h2 id="promedio"><span class="n">6</span>Rellenar los huecos: el promedio</h2>
+<p>La forma más sencilla de rellenar un hueco es suponer que su valor se parece al de los vecinos más cercanos que sí lo han medido, y hacer la media. Es la llamada <strong>interpolación bilineal</strong>. Vamos a hacerla con números sobre este trozo de sensor de 5 × 5, con el filtro y el valor que midió cada fotodiodo:</p>
+
+<table class="rejilla">
+  <thead>
+    <tr><th></th><th>col. 1</th><th>col. 2</th><th>col. 3</th><th>col. 4</th><th>col. 5</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>fila 1</th><td>R 100</td><td>G 80</td><td>R 104</td><td>G 82</td><td>R 102</td></tr>
+    <tr><th>fila 2</th><td>G 78</td><td>B 30</td><td>G 84</td><td>B 34</td><td>G 80</td></tr>
+    <tr><th>fila 3</th><td>R 98</td><td>G 82</td><td>R 106</td><td>G 86</td><td>R 100</td></tr>
+    <tr><th>fila 4</th><td>G 80</td><td>B 32</td><td>G 88</td><td>B 36</td><td>G 82</td></tr>
+    <tr><th>fila 5</th><td>R 96</td><td>G 84</td><td>R 102</td><td>G 84</td><td>R 98</td></tr>
+  </tbody>
+</table>
+
+<p>Como hay dos tipos de fila y tres colores de filtro, un fotodiodo puede estar en <strong>cuatro situaciones distintas</strong>, y en cada una los vecinos útiles están en sitios diferentes:</p>
+
+<figure>
+  <svg class="scene" id="fig-casos" viewBox="0 0 760 300" role="img" aria-label="Los cuatro casos de la interpolación por promedio, con los vecinos que se usan en cada uno y sus cálculos"></svg>
+  <figcaption><b>Figura 4.</b> Los cuatro casos. El recuadro marca el fotodiodo que se calcula; los vecinos que se usan van en color intenso, y los que no, apagados.</figcaption>
+</figure>
+
+<h3>Caso 1: un fotodiodo rojo (fila 3, columna 3)</h3>
+<p>Midió <strong>rojo = 106</strong>. Le faltan el verde y el azul. Los verdes están en cruz (arriba, abajo, izquierda y derecha) y los azules en las cuatro esquinas:</p>
+<ul>
+  <li>Verde = (84 + 88 + 82 + 86) ÷ 4 = 340 ÷ 4 = <strong>85</strong></li>
+  <li>Azul = (30 + 34 + 32 + 36) ÷ 4 = 132 ÷ 4 = <strong>33</strong></li>
+</ul>
+<p>El píxel queda en <strong>(106, 85, 33)</strong>.</p>
+
+<h3>Caso 2: un fotodiodo azul (fila 2, columna 2)</h3>
+<p>Es el caso simétrico. Midió <strong>azul = 30</strong>; los verdes están en cruz y los rojos en las esquinas:</p>
+<ul>
+  <li>Verde = (80 + 82 + 78 + 84) ÷ 4 = 324 ÷ 4 = <strong>81</strong></li>
+  <li>Rojo = (100 + 104 + 98 + 106) ÷ 4 = 408 ÷ 4 = <strong>102</strong></li>
+</ul>
+<p>El píxel queda en <strong>(102, 81, 30)</strong>.</p>
+
+<h3>Caso 3: un verde en una fila roja (fila 3, columna 2)</h3>
+<p>Midió <strong>verde = 82</strong>. Como está en una fila R G R G, tiene los rojos a los lados; los azules están en las filas de arriba y de abajo:</p>
+<ul>
+  <li>Rojo = (98 + 106) ÷ 2 = 204 ÷ 2 = <strong>102</strong></li>
+  <li>Azul = (30 + 32) ÷ 2 = 62 ÷ 2 = <strong>31</strong></li>
+</ul>
+<p>El píxel queda en <strong>(102, 82, 31)</strong>.</p>
+
+<h3>Caso 4: un verde en una fila azul (fila 2, columna 3)</h3>
+<p>Midió <strong>verde = 84</strong>. Ahora los papeles se cambian: los azules están a los lados y los rojos arriba y abajo:</p>
+<ul>
+  <li>Azul = (30 + 34) ÷ 2 = 64 ÷ 2 = <strong>32</strong></li>
+  <li>Rojo = (104 + 106) ÷ 2 = 210 ÷ 2 = <strong>105</strong></li>
+</ul>
+<p>El píxel queda en <strong>(105, 84, 32)</strong>.</p>
+
+<p>Repitiendo esto en cada uno de los millones de fotodiodos se rellenan las tres capas. Los cuatro píxeles calculados salen muy parecidos, con mucho rojo, algo de verde y poco azul, es decir, un marrón anaranjado: tiene sentido, porque ese trozo de sensor fotografiaba una zona lisa de ese color.</p>
+
+<table>
+  <thead>
+    <tr><th>Fotodiodo</th><th>Filtro</th><th>Medido</th><th>Estimados</th><th>Píxel (R, G, B)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>fila 3, col. 3</td><td>Rojo</td><td>R = 106</td><td>G = 85, B = 33</td><td>(106, 85, 33)</td></tr>
+    <tr><td>fila 2, col. 2</td><td>Azul</td><td>B = 30</td><td>R = 102, G = 81</td><td>(102, 81, 30)</td></tr>
+    <tr><td>fila 3, col. 2</td><td>Verde</td><td>G = 82</td><td>R = 102, B = 31</td><td>(102, 82, 31)</td></tr>
+    <tr><td>fila 2, col. 3</td><td>Verde</td><td>G = 84</td><td>R = 105, B = 32</td><td>(105, 84, 32)</td></tr>
+  </tbody>
+</table>
+
+<div class="key"><b>Un valor medido y dos estimados.</b> En cada píxel de la foto, uno de los tres números lo midió el sensor y los otros dos son medias de sus vecinos. La foto tiene tantos píxeles como fotodiodos el sensor, pero cada píxel guarda tres números en lugar de uno.</div>
+
+<h2 id="simplificacion"><span class="n">7</span>Una simplificación de la realidad</h2>
+<p>Lo explicado hasta aquí es una <strong>simplificación</strong> de lo que realmente ocurre. El promedio sirve para entender la idea, y funciona bien en las zonas lisas, pero comete errores: por ejemplo, en los <strong>bordes con mucho contraste</strong>, donde los vecinos de un lado y del otro son muy distintos, la media puede dar colores que no estaban en la escena.</p>
+<p>Por eso, las cámaras y los programas de revelado usan <strong>algoritmos más complejos</strong>, que complementan la obtención de la imagen, y <strong>cada marca elabora los suyos</strong>. Es una de las razones por las que dos cámaras, o dos programas, dan resultados algo distintos a partir de la misma luz.</p>
+
+<div class="key"><b>La interpolación siempre es una estimación.</b> Dos de los tres números de cada píxel no se han medido: se han calculado, y cada fabricante tiene su propia forma de hacerlo.</div>
+
+<h2 id="practica"><span class="n">8</span>Lo que significa para tus fotos</h2>
+
+<h3>Resolución: los megapíxeles no lo cuentan todo</h3>
+<p>Una cámara de 24 megapíxeles da fotos de 24 megapíxeles, pero solo ha medido un número por píxel. El detalle de luminosidad se acerca mucho al de un sensor sin filtros, porque el verde está muy repartido; el detalle de color es claramente menor. En la práctica, un sensor con filtro de Bayer resuelve algo menos de lo que sugiere su número de píxeles.</p>
+
+<h3>Menos luz y más ruido</h3>
+<p>Como cada filtro descarta unos dos tercios de la luz, un sensor con filtro de Bayer recibe bastante menos luz de la que llega al objetivo. Las cámaras monocromas, como las Leica Monochrom, prescinden de los filtros: solo hacen fotos en blanco y negro, pero cada fotodiodo recibe toda la luz y mide su propio valor, sin interpolar. Ganan aproximadamente un paso de sensibilidad y una nitidez que una cámara en color no alcanza al convertir a blanco y negro.</p>
+
+<h3>Alta resolución por desplazamiento del sensor</h3>
+<p>Varias cámaras con estabilizador en el sensor tienen un modo (<em>pixel shift</em>) que hace cuatro fotos seguidas moviendo el sensor exactamente un fotodiodo entre una y otra. Así, cada punto de la escena queda medido por un fotodiodo rojo, dos verdes y uno azul: ya no hay nada que interpolar. Solo sirve para escenas quietas y con trípode, porque cualquier movimiento entre las cuatro tomas estropea el resultado.</p>
+
+<h3>El tamaño del RAW</h3>
+<p>Un RAW guarda un único número por fotodiodo, sin interpolar: unos 42 MB sin comprimir para 24 megapíxeles a 14 bits. Una vez revelado, la misma foto en un TIFF de 16 bits guarda tres números por píxel y ocupa unos 144 MB. La interpolación triplica los datos, aunque no la información.</p>
+
+<details>
+  <summary>Para curiosos: otros mosaicos y sensores</summary>
+  <p>Fujifilm usa en muchas de sus cámaras la matriz <strong>X-Trans</strong>, con un patrón de 6 × 6 más irregular, en el que hay rojo, verde y azul en todas las filas y columnas. Necesita su propia forma de interpolar, y no todos los programas la revelan igual de bien. Muchos móviles usan sensores <strong>Quad Bayer</strong>, con grupos de 2 × 2 fotodiodos del mismo color, que con poca luz se suman como si fueran uno grande. Y los sensores <strong>Foveon</strong> de Sigma apilan tres capas de silicio, aprovechando que cada color penetra a una profundidad distinta, para medir los tres canales en cada punto sin mosaico.</p>
+</details>
+
+<h2 id="resumen"><span class="n">9</span>En resumen</h2>
+<ul>
+  <li>Los fotodiodos solo miden <strong>cuánta luz</strong> les llega, no su color.</li>
+  <li>El <strong>filtro de Bayer</strong> pone delante de cada uno un filtro rojo, verde o azul, en bloques de 2 × 2 con <strong>un rojo, dos verdes y un azul</strong>.</li>
+  <li>Hay el doble de verdes porque el verde lleva casi toda la <strong>luminosidad</strong>, que es donde vemos el detalle.</li>
+  <li>Separado por colores, el mosaico son <strong>tres capas con huecos</strong>: el verde medido al 50 % (como un tablero de ajedrez), el rojo y el azul al 25 %.</li>
+  <li>Los filtros se solapan: los números del sensor necesitan un <strong>perfil de cámara</strong> para convertirse en colores, y se pierden unos dos tercios de la luz.</li>
+  <li>La <strong>interpolación cromática</strong> rellena los huecos con los vecinos. En cada píxel, <strong>un valor es medido y dos son estimados</strong>, con cuatro casos según el filtro y la fila.</li>
+  <li>El promedio es una <strong>simplificación</strong>: comete errores, por ejemplo en los bordes con mucho contraste. Las cámaras y los programas usan <strong>algoritmos más complejos</strong>, y cada marca elabora los suyos.</li>
+</ul>
+
+<p class="pie">Los dibujos, las curvas y los valores son esquemas simplificados. Los colores de las figuras dependen de la pantalla en la que se vean.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const css = (r, g, b) => 'rgb(' + r + ', ' + g + ', ' + b + ')';
+  // Colores de los filtros en los dibujos (son el contenido de las figuras).
+  const FILTRO = {R: css(214, 64, 64), G: css(60, 170, 90), B: css(60, 100, 220)};
+  const BLANCO = css(255, 255, 255);
+  const NOMBRE = {R: 'rojo', G: 'verde', B: 'azul'};
+  // Patrón RGGB: filas pares R G R G…, filas impares G B G B… (contando desde 0).
+  const canalEn = (x, y) => y % 2 === 0 ? (x % 2 === 0 ? 'R' : 'G') : (x % 2 === 0 ? 'G' : 'B');
+
+  function el(padre, tipo, atributos, texto){
+    const e = document.createElementNS(NS, tipo);
+    for (const k in atributos) e.setAttribute(k, atributos[k]);
+    if (texto !== undefined) e.textContent = texto;
+    padre.appendChild(e);
+    return e;
+  }
+
+  function flecha(svg, x1, y1, x2, y2){
+    el(svg, 'line', {x1, y1, x2: x2 - 8, y2, class: 'flecha'});
+    el(svg, 'path', {d: `M${x2} ${y2} L${x2 - 10} ${y2 - 5} L${x2 - 10} ${y2 + 5} Z`, class: 'punta'});
+  }
+
+  function celda(svg, x, y, lado, canal, texto, valor, opacidad){
+    el(svg, 'rect', {x, y, width: lado - 3, height: lado - 3, fill: FILTRO[canal], 'fill-opacity': opacidad === undefined ? 1 : opacidad});
+    const centro = x + (lado - 3)/2;
+    if (valor === undefined){
+      el(svg, 'text', {x: centro, y: y + (lado - 3)/2 + 5, class: 'lbl-celda', fill: BLANCO}, texto);
+    } else {
+      el(svg, 'text', {x: centro, y: y + (lado - 3)/2 - 3, class: 'lbl-celda', fill: BLANCO}, texto);
+      el(svg, 'text', {x: centro, y: y + (lado - 3)/2 + 14, class: 'lbl-celda', fill: BLANCO}, valor);
+    }
+  }
+
+  // Figura 1: el bloque básico y el mosaico.
+  (function(){
+    const svg = document.getElementById('fig-mosaico');
+    if (!svg) return;
+    const ladoG = 74, xb = 70, yb = 66;
+    el(svg, 'text', {x: xb + ladoG, y: 44, class: 'lbl lbl-t'}, 'Bloque básico (2 × 2)');
+    [['R', 'G'], ['G', 'B']].forEach((fila, f) => fila.forEach((canal, c) => celda(svg, xb + c*ladoG, yb + f*ladoG, ladoG, canal, canal)));
+    flecha(svg, 250, 140, 330, 140);
+    el(svg, 'text', {x: 290, y: 126, class: 'lbl lbl-sm'}, 'se repite');
+    const lado = 38, x0 = 350, y0 = 26, n = 6;
+    for (let f = 0; f < n; f++) for (let c = 0; c < n; c++) celda(svg, x0 + c*lado, y0 + f*lado, lado, canalEn(c, f), canalEn(c, f));
+    el(svg, 'rect', {x: x0 - 3, y: y0 - 3, width: 2*lado + 3, height: 2*lado + 3, class: 'marco'});
+    const xt = 668;
+    el(svg, 'text', {x: xt, y: 70, class: 'lbl lbl-t'}, 'Filas R G R G…');
+    el(svg, 'text', {x: xt, y: 94, class: 'lbl lbl-t'}, 'y filas G B G B…');
+    el(svg, 'text', {x: xt, y: 146, class: 'lbl'}, 'En cada bloque:');
+    el(svg, 'text', {x: xt, y: 170, class: 'lbl'}, '1 rojo, 2 verdes');
+    el(svg, 'text', {x: xt, y: 194, class: 'lbl'}, 'y 1 azul');
+  })();
+
+  // Figura 2: las tres capas con huecos.
+  (function(){
+    const svg = document.getElementById('fig-capas');
+    if (!svg) return;
+    const lado = 30, n = 6, y0 = 44;
+    [['G', 'Verde: 18 de 36 (50 %)', 40], ['R', 'Rojo: 9 de 36 (25 %)', 290], ['B', 'Azul: 9 de 36 (25 %)', 540]].forEach(([canal, titulo, x0]) => {
+      el(svg, 'text', {x: x0 + n*lado/2, y: 26, class: 'lbl lbl-t'}, titulo);
+      for (let f = 0; f < n; f++) for (let c = 0; c < n; c++){
+        const x = x0 + c*lado, y = y0 + f*lado;
+        if (canalEn(c, f) === canal) el(svg, 'rect', {x, y, width: lado - 3, height: lado - 3, fill: FILTRO[canal]});
+        else el(svg, 'rect', {x: x + 0.5, y: y + 0.5, width: lado - 4, height: lado - 4, class: 'hueco'});
+      }
+    });
+  })();
+
+  // Figura 3: curvas de sensibilidad de los filtros.
+  (function(){
+    const svg = document.getElementById('fig-espectro');
+    if (!svg) return;
+    const x0 = 90, x1 = 700, base = 240, alto = 190, nm0 = 380, nm1 = 720;
+    const xDe = nm => x0 + (nm - nm0) * (x1 - x0) / (nm1 - nm0);
+    // Franja con los colores del espectro, bajo el eje.
+    const defs = el(svg, 'defs', {});
+    const grad = el(defs, 'linearGradient', {id: 'bayer-espectro', x1: 0, x2: 1, y1: 0, y2: 0});
+    [[380, '90,0,140'], [430, '80,0,255'], [470, '0,90,255'], [495, '0,200,230'], [525, '0,210,60'], [570, '230,230,0'], [600, '255,150,0'], [640, '255,30,0'], [720, '120,0,0']]
+      .forEach(([nm, rgb]) => el(grad, 'stop', {offset: ((nm - nm0)/(nm1 - nm0)).toFixed(3), 'stop-color': 'rgb(' + rgb + ')'}));
+    el(svg, 'rect', {x: x0, y: base + 6, width: x1 - x0, height: 10, fill: 'url(#bayer-espectro)'});
+    el(svg, 'line', {x1: x0, y1: base, x2: x1, y2: base, class: 'eje'});
+    el(svg, 'line', {x1: x0, y1: base, x2: x0, y2: base - alto - 10, class: 'eje'});
+    [400, 450, 500, 550, 600, 650, 700].forEach(nm => {
+      el(svg, 'line', {x1: xDe(nm), y1: base, x2: xDe(nm), y2: base + 4, class: 'eje'});
+      el(svg, 'text', {x: xDe(nm), y: base + 36, class: 'lbl lbl-sm'}, String(nm));
+    });
+    el(svg, 'text', {x: (x0 + x1)/2, y: base + 60, class: 'lbl lbl-sm'}, 'Longitud de onda (nanómetros): del violeta al rojo');
+    el(svg, 'text', {x: 0, y: 0, class: 'lbl lbl-sm', transform: `translate(${x0 - 22} ${base - alto/2}) rotate(-90)`}, 'Sensibilidad');
+    const curvas = [['B', 462, 28, 0.82], ['G', 535, 36, 1], ['R', 600, 32, 0.88]];
+    curvas.forEach(([canal, pico, sigma, amp]) => {
+      let d = '';
+      for (let nm = nm0; nm <= nm1; nm += 4){
+        const v = amp * Math.exp(-((nm - pico) ** 2) / (2 * sigma * sigma));
+        d += (nm === nm0 ? 'M' : 'L') + xDe(nm).toFixed(1) + ' ' + (base - v*alto).toFixed(1) + ' ';
+      }
+      el(svg, 'path', {d: d + `L${x1} ${base} L${x0} ${base} Z`, fill: FILTRO[canal], 'fill-opacity': 0.14, stroke: 'none'});
+      el(svg, 'path', {d, fill: 'none', stroke: FILTRO[canal], 'stroke-width': 3});
+      el(svg, 'text', {x: xDe(pico), y: base - amp*alto - 10, class: 'lbl lbl-t'}, NOMBRE[canal][0].toUpperCase() + NOMBRE[canal].slice(1));
+    });
+    el(svg, 'line', {x1: xDe(570), y1: 76, x2: xDe(570), y2: base, class: 'borde-escena'});
+    el(svg, 'text', {x: 660, y: 100, class: 'lbl lbl-acento lbl-sm'}, 'Luz amarilla');
+    el(svg, 'text', {x: 660, y: 118, class: 'lbl lbl-acento lbl-sm'}, '(570 nm, a trazos):');
+    el(svg, 'text', {x: 660, y: 136, class: 'lbl lbl-acento lbl-sm'}, 'la ven verde y rojo');
+  })();
+
+  // Figura 4: los cuatro casos del promedio, con los valores del trozo de sensor de 5 × 5 del texto.
+  (function(){
+    const svg = document.getElementById('fig-casos');
+    if (!svg) return;
+    const SENSOR = [
+      [100, 80, 104, 82, 102],
+      [78, 30, 84, 34, 80],
+      [98, 82, 106, 86, 100],
+      [80, 32, 88, 36, 82],
+      [96, 84, 102, 84, 98]
+    ];
+    // Cada caso: centro (fila, columna, desde 0), vecinos usados (desplazamientos) y cálculos.
+    const CASOS = [
+      {t: 'Fotodiodo rojo', f: 2, c: 2, usados: 'todos', l: ['Medido: rojo = 106', 'G = (84+88+82+86) ÷ 4 = 85', 'B = (30+34+32+36) ÷ 4 = 33', '→ (106, 85, 33)']},
+      {t: 'Fotodiodo azul', f: 1, c: 1, usados: 'todos', l: ['Medido: azul = 30', 'G = (80+82+78+84) ÷ 4 = 81', 'R = (100+104+98+106)÷4 = 102', '→ (102, 81, 30)']},
+      {t: 'Verde en fila roja', f: 2, c: 1, usados: 'cruz', l: ['Medido: verde = 82', 'R = (98 + 106) ÷ 2 = 102', 'B = (30 + 32) ÷ 2 = 31', '→ (102, 82, 31)']},
+      {t: 'Verde en fila azul', f: 1, c: 2, usados: 'cruz', l: ['Medido: verde = 84', 'B = (30 + 34) ÷ 2 = 32', 'R = (104 + 106) ÷ 2 = 105', '→ (105, 84, 32)']}
+    ];
+    const lado = 44, ancho = 3*lado;
+    CASOS.forEach((caso, i) => {
+      const x0 = 26 + i*185, y0 = 42, centro = x0 + ancho/2;
+      el(svg, 'text', {x: centro, y: 26, class: 'lbl lbl-t lbl-sm'}, caso.t);
+      for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++){
+        const f = caso.f + df, c = caso.c + dc, canal = canalEn(c, f);
+        const usado = df === 0 && dc === 0 || caso.usados === 'todos' || (df === 0 || dc === 0);
+        celda(svg, x0 + (dc + 1)*lado, y0 + (df + 1)*lado, lado, canal, canal, String(SENSOR[f][c]), usado ? 1 : 0.22);
+      }
+      el(svg, 'rect', {x: x0 + lado - 3, y: y0 + lado - 3, width: lado + 3, height: lado + 3, class: 'marco'});
+      caso.l.forEach((linea, j) => el(svg, 'text', {x: centro, y: 204 + j*23, class: j === 3 ? 'lbl lbl-t lbl-sm' : 'lbl lbl-sm'}, linea));
+    });
+  })();
+
+})();
+</script>

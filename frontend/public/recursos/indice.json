@@ -1,0 +1,32 @@
+[
+  {
+    "id": "nitidez-enfoque-profundidad-de-campo",
+    "titulo": "Nitidez, enfoque, profundidad de campo y círculo de confusión",
+    "descripcion": "Qué pasa con la luz dentro de la cámara, explicado sin fórmulas."
+  },
+  {
+    "id": "modelo-de-color-rgb",
+    "titulo": "El modelo de color RGB",
+    "descripcion": "Por qué tres luces bastan para crear cualquier color, qué significan los tres números de cada píxel y cómo leer un código como #FF8000."
+  },
+  {
+    "id": "bases-numericas",
+    "titulo": "Bases numéricas: del decimal al hexadecimal",
+    "descripcion": "Binario, bytes y hexadecimal explicados desde cero, para entender los códigos de color que usan los editores de fotografía."
+  },
+  {
+    "id": "como-genera-el-color-una-camara",
+    "titulo": "Cómo genera el color una cámara digital",
+    "descripcion": "Del fotodiodo al JPEG: la matriz de Bayer, la interpolación, el revelado, el balance de blancos y por qué un canal se quema."
+  },
+  {
+    "id": "filtro-de-bayer",
+    "titulo": "El filtro de Bayer, paso a paso",
+    "descripcion": "Cómo se reparten los filtros de color delante del sensor, por qué la mitad son verdes y cómo se calculan, con números, los dos colores que faltan en cada píxel."
+  },
+  {
+    "id": "perfiles-de-camara-y-espacios-de-color",
+    "titulo": "Del sensor a la pantalla: perfiles de cámara y espacios de color",
+    "descripcion": "Qué números da la cámara, qué es un perfil de cámara, qué es un espacio de color y cómo se transforma un color en cada paso, de la toma a la pantalla."
+  }
+]

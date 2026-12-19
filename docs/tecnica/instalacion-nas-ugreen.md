@@ -10,7 +10,7 @@ quien administra el NAS: no hace falta el código fuente ni saber programar. Se 
 
 Las dos dejan la aplicación igual y se pueden combinar: lo instalado con una se puede gestionar después con la otra.
 
-Corresponde a la versión 2.3.1 de la aplicación, a 7 de octubre de 2026. Para una instalación nueva bastan los
+Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Para una instalación nueva bastan los
 apartados "Requisitos", "Estructura de carpetas", uno de los dos de instalación y "Primer uso"; los apartados "Pasar a la carpeta contenido",
 "Pasar del volumen interno a la carpeta del NAS" y "Convertir las fotos a AVIF" son solo para instalaciones hechas
 con versiones anteriores.

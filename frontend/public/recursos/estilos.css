@@ -1,0 +1,392 @@
+/*
+  Estética común de la sección «Recursos» (frontend/src/app/features/recursos/).
+
+  La carga la página de cada recurso (recurso-detalle.ts) y da estilo al fragmento HTML de
+  public/recursos/<id>.html, que va dentro de .recurso-detalle__contenido. Los fragmentos se escriben
+  con HTML sencillo y estas piezas (ver .claude/skills/recursos-contenido/SKILL.md):
+
+    h2 con número       <h2 id="…"><span class="n">1</span>Título</h2>
+    índice              <nav class="toc"><b>Contenido</b><ol><li><a href="#…">…</a></li></ol></nav>
+    idea clave          <div class="key"><b>Concepto</b> explicación…</div>
+    para curiosos       <details><summary>Para curiosos: …</summary><p>…</p></details>
+    figura              <figure><img …> o <svg class="scene" …></svg><figcaption><b>Figura 1.</b> …</figcaption></figure>
+    dos figuras         <figure><div class="pair">…</div><figcaption>…</figcaption></figure>
+    nota                <p class="note">…</p> (centrada: class="note note--centrada")
+    simulación          <div class="sim"> con .controls, .row, .name, .scale, botones, .status y .chip
+    pie del recurso     <p class="pie">…</p>
+
+  Los colores salen siempre de estas variables, que siguen el tema de la web (oscuro, el
+  predeterminado, y claro: :root[data-tema='claro']). Los párrafos van justificados.
+*/
+
+.recurso-detalle__contenido {
+  --bg: var(--color-bg);
+  --text: var(--color-text);
+  --text2: var(--color-text-muted);
+  --muted: #5f6670;
+  --rule: var(--color-border);
+  --card: var(--color-surface);
+  --accent: #8f80ea;
+  --accent-soft: rgba(143, 128, 234, 0.14);
+  --lens: #5b8fe8;
+  --lensfill: rgba(79, 134, 230, 0.22);
+  --diaph: #6b7177;
+  --sensor: var(--color-text);
+  --ok: #4cc38a;
+  --ko: #ff7b7b;
+
+  color: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+:root[data-tema='claro'] .recurso-detalle__contenido {
+  --muted: #9aa1a9;
+  --accent: #6d5bd0;
+  --accent-soft: rgba(109, 91, 208, 0.1);
+  --lens: #4f86e6;
+  --lensfill: rgba(79, 134, 230, 0.16);
+  --diaph: #9da3a9;
+  --ok: #1a7f4e;
+  --ko: #c23b3b;
+}
+
+/* Separación entre bloques (también dentro de un contenedor propio del recurso). */
+.recurso-detalle__contenido > * + *,
+.recurso-detalle__contenido > div > * + * {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Texto ---------- */
+
+.recurso-detalle__contenido h2 {
+  margin-top: var(--space-4);
+  padding-top: 1em;
+  border-top: 1px solid var(--rule);
+  font-size: 2rem;
+  line-height: 1.15;
+  scroll-margin-top: 5rem; /* la franja superior fija (y algo de aire) */
+}
+
+.recurso-detalle__contenido h2 .n {
+  color: var(--accent);
+  margin-right: 0.35em;
+}
+
+.recurso-detalle__contenido h3 {
+  margin-top: var(--space-3);
+  font-size: 1.5rem;
+  scroll-margin-top: 5rem; /* la franja superior fija (y algo de aire) */
+}
+
+.recurso-detalle__contenido p {
+  color: var(--text);
+  line-height: inherit;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.recurso-detalle__contenido a {
+  text-underline-offset: 0.2em;
+}
+
+.recurso-detalle__contenido ul,
+.recurso-detalle__contenido ol {
+  padding-left: var(--space-3);
+}
+
+.recurso-detalle__contenido ul {
+  list-style: disc;
+}
+
+.recurso-detalle__contenido ol {
+  list-style: decimal;
+}
+
+.recurso-detalle__contenido li + li {
+  margin-top: 0.25em;
+}
+
+.recurso-detalle__contenido strong {
+  font-weight: 600;
+}
+
+.recurso-detalle__contenido blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--text2);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-style: italic;
+  color: var(--text2);
+}
+
+.recurso-detalle__contenido hr {
+  margin: var(--space-4) auto;
+  width: 30%;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.recurso-detalle__contenido code {
+  padding: 0.1em 0.35em;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  font-size: 0.9em;
+}
+
+.recurso-detalle__contenido .note {
+  font-size: 0.85rem;
+  color: var(--text2);
+  text-align: left;
+}
+
+.recurso-detalle__contenido .note--centrada {
+  text-align: center;
+}
+
+.recurso-detalle__contenido .pie {
+  margin-top: var(--space-4);
+  padding-top: 1em;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
+  color: var(--text2);
+  text-align: left;
+}
+
+/* ---------- Índice ---------- */
+
+.recurso-detalle__contenido .toc {
+  background: var(--card);
+  padding: 1em 1.3em;
+  font-size: 0.95rem;
+}
+
+.recurso-detalle__contenido .toc b {
+  display: block;
+  margin-bottom: 0.3em;
+}
+
+.recurso-detalle__contenido .toc ol {
+  margin: 0;
+  padding-left: 1.3em;
+  columns: 2;
+  column-gap: 2em;
+}
+
+.recurso-detalle__contenido .toc a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--text2);
+}
+
+/* ---------- Idea clave y «Para curiosos» ---------- */
+
+.recurso-detalle__contenido .key {
+  background: var(--accent-soft);
+  padding: 1em 1.3em;
+}
+
+.recurso-detalle__contenido .key b {
+  color: var(--accent);
+}
+
+.recurso-detalle__contenido details {
+  background: var(--card);
+  border-left: 3px solid var(--accent);
+  padding: 0.75em 1.1em;
+  font-size: 0.96rem;
+}
+
+.recurso-detalle__contenido summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+.recurso-detalle__contenido details p {
+  margin-top: 0.7em;
+}
+
+/* ---------- Figuras ---------- */
+
+/* Mismo ancho que el texto: nunca desbordan la columna de lectura. */
+.recurso-detalle__contenido figure,
+.recurso-detalle__contenido > img {
+  margin: var(--space-4) 0;
+  max-width: 100%;
+}
+
+.recurso-detalle__contenido figure img,
+.recurso-detalle__contenido > img {
+  width: 100%;
+  height: auto;
+}
+
+.recurso-detalle__contenido svg.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--card);
+}
+
+.recurso-detalle__contenido .pair {
+  display: grid;
+  gap: 12px;
+}
+
+.recurso-detalle__contenido figcaption {
+  margin-top: 0.7em;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text2);
+}
+
+.recurso-detalle__contenido figcaption b {
+  color: var(--text);
+}
+
+/* ---------- Tablas ---------- */
+
+.recurso-detalle__contenido table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.93rem;
+}
+
+.recurso-detalle__contenido th,
+.recurso-detalle__contenido td {
+  text-align: left;
+  padding: 0.55em 0.7em;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.recurso-detalle__contenido th {
+  color: var(--text2);
+  font-weight: 600;
+}
+
+/* ---------- Simulaciones ---------- */
+
+.recurso-detalle__contenido .sim {
+  background: var(--card);
+  padding: 12px 12px 16px;
+}
+
+.recurso-detalle__contenido .sim svg.scene {
+  background: transparent;
+}
+
+.recurso-detalle__contenido .controls {
+  display: grid;
+  gap: 14px;
+  padding: 6px 8px 0;
+  font-size: 0.92rem;
+}
+
+.recurso-detalle__contenido .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.recurso-detalle__contenido .row > .name {
+  font-weight: 600;
+  min-width: 9.5em;
+}
+
+.recurso-detalle__contenido input[type='range'] {
+  flex: 1;
+  min-width: 160px;
+  accent-color: var(--accent);
+}
+
+.recurso-detalle__contenido .scale {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-left: calc(9.5em + 12px);
+  font-size: 0.8rem;
+  color: var(--text2);
+}
+
+.recurso-detalle__contenido .sim button {
+  padding: 0.35em 0.8em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.recurso-detalle__contenido .sim button:hover {
+  border-color: var(--accent);
+}
+
+.recurso-detalle__contenido .sim button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.recurso-detalle__contenido output {
+  min-width: 3.5em;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.recurso-detalle__contenido .status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 8px 0;
+  font-size: 0.9rem;
+}
+
+.recurso-detalle__contenido .chip {
+  padding: 0.3em 0.75em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.recurso-detalle__contenido .chip.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.recurso-detalle__contenido .chip.ko {
+  color: var(--ko);
+  font-weight: 600;
+}
+
+/* ---------- Pantallas estrechas ---------- */
+
+@media (max-width: 600px) {
+  .recurso-detalle__contenido .toc ol {
+    columns: 1;
+  }
+
+  .recurso-detalle__contenido .scale {
+    padding-left: 0;
+  }
+
+  /* Los dibujos anchos se desplazan de lado en vez de encogerse hasta no leerse. */
+  .recurso-detalle__contenido figure,
+  .recurso-detalle__contenido .scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .recurso-detalle__contenido svg.scene,
+  .recurso-detalle__contenido .pair {
+    min-width: 640px;
+  }
+}

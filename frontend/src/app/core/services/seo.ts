@@ -107,6 +107,25 @@ export class SeoService {
     });
   }
 
+  // «Recursos» (features/recursos/).
+  recursos(): void {
+    this.aplicar({
+      titulo: `Recursos · ${NOMBRE_SITIO}`,
+      descripcion: 'Tutoriales y recursos sobre fotografía.',
+      ruta: '/recursos',
+      indexable: true,
+    });
+  }
+
+  recurso(r: { id: string; titulo: string; descripcion: string }): void {
+    this.aplicar({
+      titulo: `${r.titulo} · Recursos`,
+      descripcion: recortarDescripcion(r.descripcion),
+      ruta: `/recursos/${r.id}`,
+      indexable: true,
+    });
+  }
+
   noEncontrada(): void {
     this.aplicar({ titulo: `Página no encontrada · ${NOMBRE_SITIO}`, descripcion: DESCRIPCION_SITIO, indexable: false });
   }
