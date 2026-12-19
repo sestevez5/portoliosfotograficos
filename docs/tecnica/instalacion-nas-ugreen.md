@@ -140,15 +140,14 @@ networks:
 Es el `docker-compose.yml` del repositorio con las rutas, el puerto y las variables del backend ya escritos, en lugar
 de tomarlos del fichero `.env`, que la interfaz no siempre permite crear ni editar. Ajústalo:
 
-- **`PUBLIC_URL`** (obligatorio): cambia `<ip-del-nas>` por la IP del NAS. Tiene que ser la dirección exacta con la
+- **PUBLIC_URL** (obligatorio): cambia `<ip-del-nas>` por la IP del NAS. Tiene que ser la dirección exacta con la
   que se abre la web, sin `/` al final, y con el mismo puerto que en `ports`. Si la web se publica en Internet, pon su
-  dirección pública (p. ej. `https://fotos.midominio.es`). **No quites el bloque `environment`**: sin `PUBLIC_URL`,
+  dirección pública (p. ej. `https://fotos.midominio.es`). **No quites el bloque** `environment`: sin `PUBLIC_URL`,
   el backend usa `http://localhost:4200`, y salen mal los enlaces de los correos para recuperar la contraseña, las URL
   canónicas, el `sitemap.xml` y las vistas previas al compartir.
 - **Correo** (opcional): rellena `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` y
   `MAIL_FROM` con los valores que se explican en el paso 3 de "Instalación por SSH". Si los dejas vacíos, no se envía
   ningún correo: el enlace para recuperar la contraseña solo aparece en el registro del backend.
-
 - Si tu volumen no es `volume1` o la carpeta del proyecto se llama de otra forma, cambia las dos rutas de `volumes`:
   solo la parte de la izquierda de los dos puntos; la de la derecha (`/app/fotos` y `/app/datos`) no se toca.
 - Si el puerto 8080 está ocupado en el NAS, cambia el primer `8080` de `ports` por otro libre, y el puerto de `PUBLIC_URL`.
