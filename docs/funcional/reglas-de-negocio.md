@@ -4,16 +4,16 @@ Catálogo de todo lo que la aplicación no permite: cada regla con su código, l
 recibe el usuario y las operaciones en las que se comprueba. Para quien necesita saber qué restricciones
 aplica la aplicación, y para quien las mantiene.
 
-Corresponde a la versión 2.0.0 más los cambios en desarrollo a 30 de septiembre de 2026. Los códigos y
-los mensajes de este documento están copiados tal cual del catálogo del código.
+Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Los códigos y los mensajes de
+este documento están copiados tal cual del catálogo del código.
 
 ## Cómo están organizadas
 
 Las reglas no están repartidas por el código: se definen en un único fichero,
 `backend/src/reglas/catalogo.ts`, que contiene dos listas.
 
-- **Reglas** (38): un código y el mensaje que explica qué se ha incumplido.
-- **Operaciones** (27): un código y la descripción de lo que se intentaba hacer.
+- **Reglas** (42): un código y el mensaje que explica qué se ha incumplido.
+- **Operaciones** (31): un código y la descripción de lo que se intentaba hacer.
 
 Cuando una operación incumple una regla, no se guarda nada y el usuario recibe las dos cosas juntas:
 "No se ha podido *operación*. *Regla*." Por ejemplo: *No se ha podido crear el portfolio "Viajes" del
@@ -22,10 +22,14 @@ fotógrafo "Ana Ruiz". Ya existe otro portfolio con el mismo nombre ("Viajes") p
 Los textos entre llaves de los mensajes, como `{nombre}`, se sustituyen por el dato concreto.
 
 La comprobación de casi todas las reglas está también en un solo sitio, `backend/src/reglas/validaciones.ts`.
-Tres se comprueban junto a la operación a la que pertenecen: `PRIMER_USO_COMPLETADO` y
-`USUARIO_CONTRASENYA_REPETIDA` (en `services/administrador.service.ts`) y `USUARIO_FOTO_NO_VALIDA`
-(en `services/foto-perfil.service.ts`); `USUARIO_CREDENCIALES_INCORRECTAS` se comprueba en
-`services/sesion.service.ts` y en `services/administrador.service.ts`.
+Algunas se comprueban junto a la operación a la que pertenecen: `PRIMER_USO_COMPLETADO` (en
+`services/administrador.service.ts`); `USUARIO_CONTRASENYA_REPETIDA` (en `services/administrador.service.ts` y
+`services/sesion.service.ts`); `USUARIO_CONTRASENYA_ACTUAL_INCORRECTA` y `USUARIO_ADMINISTRADOR_NO_RENOMBRABLE`
+(en `services/sesion.service.ts`, al editar la cuenta); `RECUPERACION_ENLACE_NO_VALIDO` (en
+`services/recuperacion.service.ts`); `USUARIO_FOTO_NO_VALIDA` (en `services/foto-perfil.service.ts`);
+`FOTO_FORMATO_NO_VALIDO`, cuando la imagen no se puede convertir a AVIF (en `services/foto.service.ts`), y
+`CARPETA_EN_USO` (en `utils/carpetas.ts`, al renombrar o apartar una carpeta). `USUARIO_CREDENCIALES_INCORRECTAS`
+se comprueba en `services/sesion.service.ts` y en `services/administrador.service.ts`.
 
 ## Preguntas de confirmación
 
@@ -45,15 +49,17 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 
 | Código | Qué exige | Mensaje | Se comprueba en |
 |---|---|---|---|
-| `USUARIO_OBLIGATORIO` | Quien se registra debe indicar un nombre de usuario. | El nombre de usuario es obligatorio. | `REGISTRAR_USUARIO` |
-| `USUARIO_NO_VALIDO` | El nombre de usuario tiene de 3 a 30 caracteres, empieza por letra o número y solo usa letras sin tildes, números, `.`, `_` o `-`. Se guarda en minúsculas. | El nombre de usuario "{usuario}" no es válido: debe tener entre 3 y 30 caracteres, empezar por una letra o un número y usar solo letras sin tildes, números, ".", "_" o "-". | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO` |
-| `USUARIO_DUPLICADO` | No puede haber dos usuarios con el mismo nombre de usuario. | Ya existe otro usuario con el nombre de usuario "{usuario}". | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO` |
+| `USUARIO_OBLIGATORIO` | Quien se registra, o cambia su nombre de usuario, debe indicar uno. | El nombre de usuario es obligatorio. | `REGISTRAR_USUARIO`, `EDITAR_CUENTA` |
+| `USUARIO_NO_VALIDO` | El nombre de usuario tiene de 3 a 30 caracteres, empieza por letra o número y solo usa letras sin tildes, números, `.`, `_` o `-`. Se guarda en minúsculas. | El nombre de usuario "{usuario}" no es válido: debe tener entre 3 y 30 caracteres, empezar por una letra o un número y usar solo letras sin tildes, números, ".", "_" o "-". | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_CUENTA` |
+| `USUARIO_DUPLICADO` | No puede haber dos usuarios con el mismo nombre de usuario. | Ya existe otro usuario con el nombre de usuario "{usuario}". | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_CUENTA` |
+| `USUARIO_ADMINISTRADOR_NO_RENOMBRABLE` | El nombre de usuario del administrador (`admin`) no se puede cambiar. | El nombre de usuario del administrador ("{usuario}") no se puede cambiar. | `EDITAR_CUENTA` |
 | `USUARIO_EMAIL_OBLIGATORIO` | Quien se registra debe indicar un correo electrónico. | El correo electrónico es obligatorio. | `REGISTRAR_USUARIO`, `SOLICITAR_RECUPERACION` |
 | `USUARIO_EMAIL_NO_VALIDO` | El correo, si se indica, debe tener formato de correo. | El correo electrónico "{email}" no tiene un formato válido. | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO`, `SOLICITAR_RECUPERACION` |
 | `USUARIO_EMAIL_DUPLICADO` | No puede haber dos usuarios con el mismo correo, sin distinguir mayúsculas. | Ya existe otro usuario con el correo electrónico "{email}". | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO` |
-| `USUARIO_CONTRASENYA_OBLIGATORIA` | Quien se registra debe indicar una contraseña. | La contraseña es obligatoria. | `REGISTRAR_USUARIO`, `RESTABLECER_CONTRASENYA` |
-| `USUARIO_CONTRASENYA_CORTA` | Una contraseña, si se indica, tiene 8 caracteres o más. | La contraseña debe tener al menos {minimo} caracteres. | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO`, `COMPLETAR_PRIMER_USO`, `CAMBIAR_CONTRASENYA_ADMINISTRADOR`, `RESTABLECER_CONTRASENYA` |
-| `USUARIO_CONTRASENYA_REPETIDA` | Al cambiar la contraseña del administrador, la nueva debe ser distinta de la actual. | La contraseña nueva debe ser distinta de la actual. | `COMPLETAR_PRIMER_USO`, `CAMBIAR_CONTRASENYA_ADMINISTRADOR` |
+| `USUARIO_CONTRASENYA_OBLIGATORIA` | Quien se registra, o cambia su contraseña, debe indicar una. | La contraseña es obligatoria. | `REGISTRAR_USUARIO`, `EDITAR_CUENTA`, `RESTABLECER_CONTRASENYA` |
+| `USUARIO_CONTRASENYA_CORTA` | Una contraseña, si se indica, tiene 8 caracteres o más. | La contraseña debe tener al menos {minimo} caracteres. | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_CUENTA`, `COMPLETAR_PRIMER_USO`, `CAMBIAR_CONTRASENYA_ADMINISTRADOR`, `RESTABLECER_CONTRASENYA` |
+| `USUARIO_CONTRASENYA_ACTUAL_INCORRECTA` | Para cambiar la contraseña desde "Editar cuenta" hay que escribir bien la actual. | La contraseña actual no es correcta. | `EDITAR_CUENTA` |
+| `USUARIO_CONTRASENYA_REPETIDA` | Al cambiar la contraseña (desde "Editar cuenta" o la del administrador), la nueva debe ser distinta de la actual. | La contraseña nueva debe ser distinta de la actual. | `EDITAR_CUENTA`, `COMPLETAR_PRIMER_USO`, `CAMBIAR_CONTRASENYA_ADMINISTRADOR` |
 | `USUARIO_CREDENCIALES_INCORRECTAS` | El usuario (o correo) y la contraseña deben ser los de una cuenta. El mensaje es el mismo si el usuario no existe, no tiene contraseña o no coincide, para no revelar cuál falla. | El usuario o la contraseña no son correctos. | `INICIAR_SESION`, `COMPLETAR_PRIMER_USO`, `CAMBIAR_CONTRASENYA_ADMINISTRADOR` |
 | `USUARIO_FOTO_NO_VALIDA` | La foto de perfil es una imagen JPEG de 2 MB como máximo. | La foto de perfil debe ser una imagen JPEG de como máximo {maximo} MB. | `CAMBIAR_FOTO_PERFIL` |
 | `RECUPERACION_ENLACE_NO_VALIDO` | El enlace del correo para recuperar la contraseña debe existir, no haber caducado (dura 60 minutos) ni haberse usado ya; pedir otro anula el anterior. | El enlace para recuperar la contraseña no es válido o ha caducado (dura {minutos} minutos y solo sirve una vez). Pide otro desde "¿Has olvidado tu contraseña?". | `RESTABLECER_CONTRASENYA` |
@@ -72,7 +78,7 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 | `FOTOGRAFO_NOMBRE_OBLIGATORIO` | Todo fotógrafo tiene nombre. | El nombre del fotógrafo es obligatorio. | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO` |
 | `FOTOGRAFO_PRIMER_APELLIDO_OBLIGATORIO` | Todo fotógrafo tiene primer apellido. | El primer apellido del fotógrafo es obligatorio. | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO` |
 | `FOTOGRAFO_NOMBRE_INFORMAL_DUPLICADO` | No puede haber dos fotógrafos cuyo nombre informal dé la misma dirección ("Ana Ruiz" y "ana  ruíz" coinciden). | Ya existe otro fotógrafo con el mismo nombre informal ("{nombreInformal}" coincide con "{otro}"). | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO`, `CAMBIAR_NOMBRE_INFORMAL` |
-| `FOTOGRAFO_NOMBRE_INFORMAL_RESERVADO` | La dirección de un fotógrafo no puede coincidir con una que usa la propia aplicación: `admin`, `api`, `configuracion`, `gestion`, `perfil`, `photos`, `recuperar-contrasenya` o `registro`. | El nombre informal "{nombreInformal}" no se puede usar: su dirección coincide con una reservada por la aplicación ("{reservado}"). | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO`, `CAMBIAR_NOMBRE_INFORMAL` |
+| `FOTOGRAFO_NOMBRE_INFORMAL_RESERVADO` | La dirección de un fotógrafo no puede coincidir con una que usa la propia aplicación: `admin`, `api`, `configuracion`, `gestion`, `perfil`, `photos`, `recuperar-contrasenya`, `registro`, `robots.txt` o `sitemap.xml`. | El nombre informal "{nombreInformal}" no se puede usar: su dirección coincide con una reservada por la aplicación ("{reservado}"). | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO`, `CAMBIAR_NOMBRE_INFORMAL` |
 | `FOTOGRAFO_CARPETA_OCUPADA` | La carpeta de fotos que le corresponde al fotógrafo no puede existir ya en el disco. | Ya existe la carpeta "{carpeta}" en la carpeta de fotos; no se puede usar para el fotógrafo "{nombreInformal}". | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO`, `CAMBIAR_NOMBRE_INFORMAL` |
 | `FOTOGRAFO_ELIMINAR_CON_PORTFOLIOS` | Un fotógrafo con portfolios solo se elimina si se confirma expresamente. **Es una pregunta de confirmación.** | El usuario que intenta eliminar tiene portfolios creados. Si lo elimina, se perderán de forma permanente sus portfolios, colecciones y fotos. ¿Desea continuar? | `ELIMINAR_FOTOGRAFO` |
 
@@ -104,8 +110,8 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 | Código | Qué exige | Mensaje | Se comprueba en |
 |---|---|---|---|
 | `FOTO_NOMBRE_FICHERO_NO_VALIDO` | El nombre del fichero de una foto no está vacío, no contiene `/` ni `\`, no empieza por punto y no pasa de 200 caracteres. | El nombre de fichero "{nombreFichero}" no es válido: no puede estar vacío, contener "/" ni "\\", empezar por "." ni tener más de {maximo} caracteres. | `ANYADIR_FOTO` |
-| `FOTO_FICHERO_DUPLICADO` | Una colección no tiene dos fotos con el mismo nombre de fichero, ni en el catálogo ni en su carpeta. | Ya existe otra foto con el mismo fichero ("{nombreFichero}") en esta colección. | `ANYADIR_FOTO` |
-| `FOTO_FORMATO_NO_VALIDO` | Una foto es una imagen JPEG, PNG o WebP (por su contenido, no por su extensión) de 25 MB como máximo. | El fichero "{nombreFichero}" no es una imagen JPEG, PNG o WebP de como máximo {maximo} MB. | `ANYADIR_FOTO` |
+| `FOTO_FICHERO_DUPLICADO` | Una colección no tiene dos fotos con el mismo nombre de fichero, ni en el catálogo ni en su carpeta. Como las fotos se guardan en AVIF, se compara el nombre ya convertido ("Playa.jpg" y "Playa.png" dan los dos "Playa.avif"). | Ya existe otra foto con el mismo fichero ("{nombreFichero}") en esta colección. | `ANYADIR_FOTO` |
+| `FOTO_FORMATO_NO_VALIDO` | Una foto es una imagen JPEG, PNG o WebP (por su contenido, no por su extensión) de 25 MB como máximo, que se pueda convertir a AVIF (se guarda en ese formato). | El fichero "{nombreFichero}" no es una imagen JPEG, PNG o WebP de como máximo {maximo} MB. | `ANYADIR_FOTO` |
 | `FOTO_TITULO_DEMASIADO_LARGO` | El título de una foto, si lo tiene, no pasa de 19 caracteres. | El título de una foto debe tener menos de {limite} caracteres ("{titulo}" tiene {longitud}). | `CAMBIAR_TITULO_FOTO`, `ANYADIR_FOTO` |
 | `FOTO_ORDEN_NO_VALIDO` | Un nuevo orden nombra todas las fotos de la colección, cada una una sola vez. | El nuevo orden debe incluir exactamente las fotos de la colección "{coleccion}", cada una una sola vez (puede que otra persona la haya cambiado: recarga la página). | `ORDENAR_FOTOS` |
 
@@ -113,6 +119,7 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 
 | Código | Qué exige | Mensaje | Se comprueba en |
 |---|---|---|---|
+| `CARPETA_EN_USO` | Una carpeta de fotos solo se renombra o se aparta (al eliminar) si ningún otro programa la tiene abierta (en Windows, el explorador de archivos, un editor, el antivirus…). Se reintenta algo más de 1,5 segundos antes de rechazarlo, y la base de datos no cambia. | No se ha podido renombrar ni mover la carpeta de fotos "{carpeta}" porque otro programa la está usando (por ejemplo, el explorador de archivos o un editor con algo suyo abierto). Ciérralo y vuelve a intentarlo. | `EDITAR_FOTOGRAFO`, `CAMBIAR_NOMBRE_INFORMAL`, `ELIMINAR_FOTOGRAFO`, `EDITAR_PORTFOLIO`, `RENOMBRAR_PORTFOLIO`, `ELIMINAR_PORTFOLIO`, `EDITAR_COLECCION`, `RENOMBRAR_COLECCION`, `ELIMINAR_COLECCION`, `ELIMINAR_FOTO` |
 | `NOMBRE_NO_VALIDO` | Un nombre que da nombre a una carpeta (nombre informal del fotógrafo, nombre de portfolio o de colección) no contiene `/` ni `\` ni empieza por punto. | El nombre "{nombre}" no es válido: no puede contener "/" ni "\\" ni empezar por ".", porque da nombre a su carpeta. | `REGISTRAR_USUARIO`, `CREAR_FOTOGRAFO`, `EDITAR_FOTOGRAFO`, `CAMBIAR_NOMBRE_INFORMAL`, `CREAR_PORTFOLIO`, `EDITAR_PORTFOLIO`, `RENOMBRAR_PORTFOLIO`, `CREAR_COLECCION`, `EDITAR_COLECCION`, `RENOMBRAR_COLECCION` |
 
 ## Operaciones
@@ -128,6 +135,7 @@ instalación.
 | `REGISTRAR_USUARIO` | Registrar al usuario "{usuario}" | Web | Sí |
 | `COMPLETAR_PRIMER_USO` | Completar la configuración inicial de la aplicación | Web | Sí |
 | `CAMBIAR_CONTRASENYA_ADMINISTRADOR` | Cambiar la contraseña del administrador | Web | Sí |
+| `EDITAR_CUENTA` | Modificar la cuenta del usuario "{usuario}" | Web ("Editar cuenta") | Sí |
 | `SOLICITAR_RECUPERACION` | Pedir un enlace para recuperar la contraseña | Web | Sí |
 | `RESTABLECER_CONTRASENYA` | Cambiar la contraseña con el enlace de recuperación | Web | Sí |
 | `CREAR_FOTOGRAFO` | Dar de alta al fotógrafo "{nombreInformal}" | Web (administrador) e importación | Sí |
@@ -151,7 +159,8 @@ instalación.
 | `ANYADIR_FOTO` | Añadir la foto "{nombreFichero}" a la colección "{coleccion}" del portfolio "{portfolio}" | Web e importación | Sí |
 | `ORDENAR_FOTOS` | Cambiar el orden de las fotos de la colección "{coleccion}" del portfolio "{portfolio}" | Web | Sí |
 | `CAMBIAR_TITULO_FOTO` | Cambiar el título de la foto "{nombreFichero}" de la colección "{coleccion}" del portfolio "{portfolio}" | Web | Sí |
-| `ELIMINAR_FOTO` | Eliminar la foto "{nombreFichero}" de la colección "{coleccion}" del portfolio "{portfolio}" | Web | No, hoy ninguna |
+| `ELIMINAR_FOTO` | Eliminar la foto "{nombreFichero}" de la colección "{coleccion}" del portfolio "{portfolio}" | Web | Sí (`CARPETA_EN_USO`) |
+| `CONVERTIR_FOTO` | Convertir a AVIF la foto "{nombreFichero}" de la colección "{coleccion}" del portfolio "{portfolio}" | Comando `fotos:convertir` | No, hoy ninguna |
 
 ## Lo que no está en el catálogo
 
@@ -161,6 +170,9 @@ Otros rechazos de la aplicación no son reglas de negocio y no tienen código en
   antes de comprobar ninguna regla (en `backend/src/routes/autorizacion.ts`).
 - **Lo que no existe.** Pedir un fotógrafo, portfolio, colección o foto que no existe, o que está oculto
   para quien lo pide, responde "no encontrado".
+- **Lo bloqueado.** Entrar en un portfolio o una colección bloqueados sin ser su dueño ni el administrador
+  responde "acceso restringido" (y sus fotos, "no encontrado").
+- **Sin sesión.** "Mi perfil", "Editar cuenta" y cualquier modificación exigen haber iniciado sesión.
 - **Peticiones mal formadas.** Un dato del tipo equivocado (un número donde va un texto) se rechaza como
   petición incorrecta, no como regla.
 - **Restricciones de la base de datos.** Los valores únicos y obligatorios están también en la base de

@@ -15,6 +15,9 @@
 // Los de EN_LA_APLICACION se copian también a frontend/public/ayuda/<documento>.html, desde donde la web
 // los muestra (el manual del fotógrafo, en "Acerca de"): así van en la imagen Docker del frontend,
 // que solo se construye con la carpeta frontend/.
+//
+// Las FUSIONES (al final) juntan varios documentos en una sola página, docs/<id>.html, con una
+// introducción propia y un apartado por documento (sus títulos bajan un nivel).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,7 +75,7 @@ function convertir(id, markdown, carpeta) {
   let titulo = id;
   const apartados = [];
   const cuerpo = [];
-  const nuevoBloque = /^(#{1,3} |\||- |\d+\. |!\[|```)/;
+  const nuevoBloque = /^(#{1,4} |\||- |\d+\. |!\[|```)/;
   for (let i = 0; i < lineas.length; ) {
     const l = lineas[i];
     if (!l.trim()) {
@@ -87,6 +90,9 @@ function convertir(id, markdown, carpeta) {
       i++;
     } else if (l.startsWith('### ')) {
       cuerpo.push(`<h3>${enLinea(l.slice(4).trim())}</h3>`);
+      i++;
+    } else if (l.startsWith('#### ')) {
+      cuerpo.push(`<h4>${enLinea(l.slice(5).trim())}</h4>`);
       i++;
     } else if (l.startsWith('|')) {
       const cabecera = celdas(l);
@@ -212,7 +218,7 @@ const estilos = `  :root {
   html { scroll-padding-top: 5.5rem; }
   body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 Inter, "Segoe UI", system-ui, sans-serif; }
   a { color: inherit; }
-  h1, h2, h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; line-height: 1.15; }
+  h1, h2, h3, h4 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; line-height: 1.15; }
   figure { margin: 1.25rem 0 1.75rem; }
   figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--borde); border-radius: 4px; }
   figcaption { margin-top: 0.45rem; color: var(--apagado); font-size: 0.85rem; }
@@ -242,6 +248,7 @@ const estilos = `  :root {
   .contenido h1 { margin: 0 0 1rem; font-size: clamp(2.25rem, 4vw, 3.25rem); }
   .contenido h2 { margin: 2.75rem 0 0.75rem; padding-top: 1rem; border-top: 1px solid var(--borde); font-size: 1.8rem; }
   .contenido h3 { margin: 1.75rem 0 0.5rem; font-size: 1.35rem; }
+  .contenido h4 { margin: 1.5rem 0 0.5rem; font-size: 1.15rem; }
   .contenido p, .contenido ul, .contenido ol { max-width: 52rem; }
   .contenido p { margin: 0.75rem 0; }
   .contenido li { margin: 0.4rem 0; }
@@ -250,6 +257,16 @@ const estilos = `  :root {
   .apartados a { padding: 0.3rem 0.75rem; border: 1px solid var(--borde); color: var(--apagado); text-decoration: none; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
   .apartados a:hover { color: var(--texto); border-color: var(--apagado); }
 
+  .indice-casos { margin: 1.5rem 0 2rem; padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--borde); background: var(--superficie); }
+  .indice-casos h3 { margin-top: 0.25rem; }
+  .indice-casos > p { margin: 0 0 1rem; color: var(--apagado); font-size: 0.875rem; }
+  .indice-casos__grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.5rem 2rem; }
+  .indice-casos h4 { margin: 0.75rem 0 0.35rem; font-size: 1.1rem; }
+  .contenido .indice-casos ul { margin: 0; padding: 0; list-style: none; }
+  .contenido .indice-casos li { margin: 0.2rem 0; font-size: 0.9rem; }
+  .indice-casos a { text-decoration: none; }
+  .indice-casos a:hover { text-decoration: underline; }
+  .indice-casos li span { display: inline-block; min-width: 3.5rem; color: var(--apagado); font-variant-numeric: tabular-nums; }
   .indice__seccion p { color: var(--apagado); }
   .indice__documentos { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; margin-top: 1rem; }
   .ficha { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.1rem; border: 1px solid var(--borde); background: var(--superficie); text-decoration: none; }
@@ -265,13 +282,14 @@ const estilos = `  :root {
   tr:target td { background: var(--codigo); }
   th { color: var(--apagado); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
   .casos td:nth-child(1) { white-space: nowrap; color: var(--apagado); font-variant-numeric: tabular-nums; }
-  .casos td:nth-child(2) { min-width: 11rem; font-weight: 600; }
-  .casos td:nth-child(3) { min-width: 20rem; }
-  .casos td:nth-child(4) { min-width: 8rem; }
-  .casos td:nth-child(5) { min-width: 18rem; }
-  .codigos td:nth-child(1) { min-width: 15rem; overflow-wrap: anywhere; }
-  .codigos td:nth-child(2), .codigos td:nth-child(3) { min-width: 18rem; }
-  .codigos td:nth-child(4) { min-width: 12rem; overflow-wrap: anywhere; }
+  /* Mínimos que caben en la columna de contenido: la barra horizontal solo aparece si la ventana es estrecha. */
+  .casos td:nth-child(2) { min-width: 8rem; font-weight: 600; }
+  .casos td:nth-child(3) { min-width: 14rem; }
+  .casos td:nth-child(4) { min-width: 6rem; }
+  .casos td:nth-child(5) { min-width: 12rem; }
+  .codigos td:nth-child(1) { min-width: 11rem; overflow-wrap: anywhere; }
+  .codigos td:nth-child(2), .codigos td:nth-child(3) { min-width: 12rem; }
+  .codigos td:nth-child(4) { min-width: 9rem; overflow-wrap: anywhere; }
   .codigos code { font-size: 0.8em; }
 
   /* Con JavaScript solo se ve el documento elegido (o el índice); sin él, todos seguidos. */
@@ -363,16 +381,9 @@ for (const s of secciones) {
   console.log(`  ${s.titulo}: ${s.documentos.map((d) => d.titulo).join(', ') || '(sin documentos)'}`);
 }
 
-// Páginas sueltas: algunos documentos se publican también en su propia página (docs/<documento>.html),
-// para dárselos a quien solo necesita ese (p. ej. el manual del fotógrafo). Mismo estilo, sin menú ni
-// índice; los apartados del documento hacen de índice.
-const SUELTOS = ['manual-del-fotografo'];
-const EN_LA_APLICACION = ['manual-del-fotografo'];
-for (const id of SUELTOS) {
-  const seccion = secciones.find((s) => s.documentos.some((d) => d.id === id));
-  if (!seccion) throw new Error(`No existe el documento ${id}, que debe publicarse en su propia página.`);
-  const d = seccion.documentos.find((doc) => doc.id === id);
-  const pagina = `<!doctype html>
+// Página de un solo documento: mismo estilo, sin menú ni índice; los apartados del documento hacen de índice.
+function paginaSuelta(d) {
+  return `<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -398,6 +409,18 @@ ${estilos}
 </body>
 </html>
 `;
+}
+
+// Páginas sueltas: algunos documentos se publican también en su propia página (docs/<documento>.html),
+// para dárselos a quien solo necesita ese (p. ej. el manual del fotógrafo). Mismo estilo, sin menú ni
+// índice; los apartados del documento hacen de índice.
+const SUELTOS = ['manual-del-fotografo'];
+const EN_LA_APLICACION = ['manual-del-fotografo'];
+for (const id of SUELTOS) {
+  const seccion = secciones.find((s) => s.documentos.some((d) => d.id === id));
+  if (!seccion) throw new Error(`No existe el documento ${id}, que debe publicarse en su propia página.`);
+  const d = seccion.documentos.find((doc) => doc.id === id);
+  const pagina = paginaSuelta(d);
   writeFileSync(path.join(docs, `${id}.html`), pagina);
   console.log(`docs/${id}.html generado (página suelta de "${d.titulo}").`);
   if (EN_LA_APLICACION.includes(id)) {
@@ -406,4 +429,103 @@ ${estilos}
     writeFileSync(path.join(ayuda, `${id}.html`), pagina);
     console.log(`frontend/public/ayuda/${id}.html generado (se muestra en la aplicación).`);
   }
+}
+
+// Fusiones: varios documentos en una sola página (docs/<id>.html), con una introducción propia. Cada
+// documento es un apartado (##) con su título, y sus títulos bajan un nivel (## pasa a ###, ### a ####).
+const FUSIONES = [
+  {
+    id: 'casos-de-uso-y-reglas-de-negocio',
+    titulo: 'Casos de uso y reglas de negocio',
+    introduccion: `Este documento reúne en un solo sitio qué se puede hacer en la aplicación Portfolio fotográfico y
+qué no permite. Está pensado para quien necesita conocer su funcionamiento sin leer el código: quien la
+usa o la administra, quien decide cómo debe evolucionar y quien la mantiene.
+
+Tiene dos partes, que se complementan:
+
+- **Casos de uso**: todo lo que puede hacer cada tipo de usuario (visitante, fotógrafo y administrador),
+  con una descripción breve, quién puede hacerlo y con qué condiciones. Cada caso tiene un identificador
+  (\`CU-01\`, \`CU-02\`…).
+- **Reglas de negocio**: el catálogo de las restricciones de la aplicación. Cada regla tiene un código
+  (por ejemplo, \`PORTFOLIO_NOMBRE_DUPLICADO\`), lo que exige, el mensaje que recibe el usuario si la
+  incumple y las operaciones en las que se comprueba.
+
+Las dos partes se leen juntas. La columna «Restricciones» de cada caso de uso resume con palabras
+sencillas las reglas que se le aplican, y las operaciones de cada regla (crear un portfolio, eliminar una
+colección, añadir una foto…) son las acciones que describen los casos de uso. Cuando se intenta algo que
+incumple una regla, la aplicación no guarda nada y explica qué se intentaba hacer y por qué no se ha podido.
+
+Cada parte indica la versión de la aplicación a la que corresponde. Esta página se genera a partir de
+\`docs/funcional/casos-de-uso.md\` y \`docs/funcional/reglas-de-negocio.md\` con
+\`node docs/generar-html.mjs\`: para cambiarla, se cambian esos documentos y se vuelve a generar.`,
+    documentos: ['casos-de-uso', 'reglas-de-negocio'],
+    // Documento cuyo apartado empieza con un índice de los casos de uso (filas de las tablas "Id").
+    indiceCasos: 'casos-de-uso',
+  },
+];
+// Índice de los casos de uso de un documento: cada apartado (##) con tabla "Id" es un grupo, y cada fila
+// de esa tabla un enlace a su ancla (id--cu-01), que pone convertir().
+function indiceDeCasos(idPagina, markdown) {
+  const grupos = [];
+  let grupo = null;
+  for (const l of markdown.split(/\r?\n/)) {
+    if (l.startsWith('## ')) grupo = { titulo: l.slice(3).trim(), casos: [] };
+    else if (grupo && /^\|\s*CU-\d+/.test(l)) {
+      const [codigo, nombre] = celdas(l);
+      if (!grupo.casos.length) grupos.push(grupo);
+      grupo.casos.push({ codigo, nombre });
+    }
+  }
+  const total = grupos.reduce((n, g) => n + g.casos.length, 0);
+  return `<nav class="indice-casos" aria-label="Índice de casos de uso">
+<h3>Índice de casos de uso</h3>
+<p>${total} casos de uso, agrupados como en las tablas de abajo. Cada uno lleva a su fila.</p>
+<div class="indice-casos__grupos">
+${grupos
+  .map(
+    (g) =>
+      `<section><h4>${enLinea(g.titulo)}</h4><ul>${g.casos
+        .map((c) => `<li><a href="#${idPagina}--${ancla(c.codigo)}"><span>${esc(c.codigo)}</span>${enLinea(c.nombre)}</a></li>`)
+        .join('')}</ul></section>`,
+  )
+  .join('\n')}
+</div>
+</nav>`;
+}
+const bajarNivel = (markdown) => {
+  let enCodigo = false;
+  return markdown
+    .split(/\r?\n/)
+    .map((l) => {
+      if (l.startsWith('```')) enCodigo = !enCodigo;
+      return !enCodigo && /^#{1,3} /.test(l) ? `#${l}` : l;
+    })
+    .join('\n');
+};
+for (const fusion of FUSIONES) {
+  let carpeta = docs;
+  let indice = '';
+  let tituloIndice = '';
+  const partes = fusion.documentos.map((id) => {
+    const seccion = secciones.find((s) => s.documentos.some((d) => d.id === id));
+    if (!seccion) throw new Error(`No existe el documento ${id}, que forma parte de "${fusion.titulo}".`);
+    carpeta = path.join(docs, seccion.carpeta);
+    const original = readFileSync(path.join(carpeta, `${id}.md`), 'utf8');
+    if (fusion.indiceCasos === id) {
+      indice = indiceDeCasos(fusion.id, original);
+      tituloIndice = seccion.documentos.find((d) => d.id === id).titulo;
+    }
+    return bajarNivel(original);
+  });
+  const markdown = [`# ${fusion.titulo}`, '## Introducción', fusion.introduccion, ...partes].join('\n\n');
+  const documento = convertir(fusion.id, markdown, carpeta);
+  if (indice) {
+    // Tras el título del documento y sus párrafos de presentación, antes de su primer subapartado.
+    const inicio = documento.html.indexOf(`<h2 id="${fusion.id}--${ancla(tituloIndice)}">`);
+    const antesDe = documento.html.indexOf('<h3>', inicio);
+    if (inicio < 0 || antesDe < 0) throw new Error(`No se encuentra dónde poner el índice de casos de uso en "${fusion.titulo}".`);
+    documento.html = documento.html.slice(0, antesDe) + indice + '\n' + documento.html.slice(antesDe);
+  }
+  writeFileSync(path.join(docs, `${fusion.id}.html`), paginaSuelta(documento));
+  console.log(`docs/${fusion.id}.html generado (fusión de ${fusion.documentos.join(', ')}).`);
 }
