@@ -7,6 +7,34 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [2.9.0] - 2026-12-19
+
+### Añadido
+
+- **Sección «Recursos»** (aún deshabilitada): tutoriales y artículos sobre fotografía (modelo de color RGB, filtro
+  de Bayer, cómo genera el color una cámara, perfiles de cámara y espacios de color, nitidez, enfoque y
+  profundidad de campo…) en páginas estáticas de `frontend/public/recursos/` con su índice (`indice.json`),
+  en `/recursos` y `/recursos/:recurso`, con su título y descripción para los buscadores. De momento la opción
+  «Recursos» de la franja superior solo avisa de que aún no están disponibles (interruptor
+  `recursosDisponibles` en `app.ts`), aunque las rutas ya existen.
+- Documentación: nueva página conjunta de casos de uso y reglas de negocio
+  (`docs/casos-de-uso-y-reglas-de-negocio.html`, con introducción e índice de casos de uso), que genera
+  `docs/generar-html.mjs`.
+
+### Cambiado
+
+- `recursos` pasa a ser un segmento reservado (ningún fotógrafo puede tener esa dirección).
+- Manuales, casos de uso y reglas de negocio puestos al día con lo publicado en la 2.8.0.
+
+### Corregido
+
+- Los tests del frontend vuelven a funcionar con Node 25 o posterior, cuyo `localStorage` global tapaba al de
+  jsdom (`src/test-setup.ts`).
+
+### Notas de despliegue
+
+- No hay cambios en la base de datos ni pasos obligatorios: basta con `docker compose pull && docker compose up -d`.
+
 ## [2.8.0] - 2026-11-08
 
 ### Añadido
@@ -449,6 +477,7 @@ Primera versión estable.
 - Despliegue con Docker Compose en el NAS usando imágenes publicadas en GHCR.
 - Datos de prueba: 8 fotógrafos adicionales con colecciones y fotos de relleno.
 
+[2.9.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.9.0
 [2.8.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.8.0
 [2.7.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.7.0
 [2.6.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.6.0
