@@ -156,7 +156,7 @@
       <p>Guía paso a paso para instalar, actualizar y mantener la aplicación en un NAS UGREEN con UGOS Pro y Docker. Para quien administra el NAS: no hace falta el código fuente ni saber programar. Se puede instalar de dos formas:</p>
 <ul><li><strong>Con la interfaz de la aplicación Docker de UGOS Pro</strong> (apartado "Instalación con la aplicación Docker"): todo desde el navegador, sin escribir comandos.</li><li><strong>Por SSH</strong> (apartado "Instalación por SSH"): con algunos comandos en una terminal. Es la forma que se usa en el resto de la guía para las tareas de mantenimiento menos habituales.</li></ul>
 <p>Las dos dejan la aplicación igual y se pueden combinar: lo instalado con una se puede gestionar después con la otra.</p>
-<p>Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Para una instalación nueva bastan los apartados "Requisitos", "Estructura de carpetas", uno de los dos de instalación y "Primer uso"; los apartados "Pasar a la carpeta contenido", "Pasar del volumen interno a la carpeta del NAS" y "Convertir las fotos a AVIF" son solo para instalaciones hechas con versiones anteriores.</p>
+<p>Corresponde a la versión 2.9.0 de la aplicación, a 19 de diciembre de 2026. Para una instalación nueva bastan los apartados "Requisitos", "Estructura de carpetas", uno de los dos de instalación y "Primer uso"; los apartados "Pasar a la carpeta contenido", "Pasar del volumen interno a la carpeta del NAS" y "Convertir las fotos a AVIF" son solo para instalaciones hechas con versiones anteriores.</p>
 <p><strong>Usa la versión 2.3.1 o posterior.</strong> En la 2.3.0 la base de datos no se guardaba en la carpeta <code>contenido/datos</code> del NAS sino dentro del contenedor, y se perdía al actualizar.</p>
 <h2 id="instalacion-nas-ugreen--que-se-instala">Qué se instala</h2>
 <p>La aplicación son dos contenedores Docker que se descargan ya construidos de GitHub Container Registry (GHCR):</p>
@@ -196,6 +196,14 @@
     volumes:
       - /volume1/docker/portfolio-fotografico/contenido/fotos:/app/fotos
       - /volume1/docker/portfolio-fotografico/contenido/datos:/app/datos
+    environment:
+      PUBLIC_URL: "http://&lt;ip-del-nas&gt;:8080"
+      SMTP_HOST: ""
+      SMTP_PORT: "587"
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      MAIL_FROM: ""
     networks:
       - portfolio
     healthcheck:
@@ -218,8 +226,9 @@
 
 networks:
   portfolio:</code></pre>
-<p>Es el <code>docker-compose.yml</code> del repositorio con las rutas y el puerto ya escritos, en lugar de tomarlos del fichero <code>.env</code>, que la interfaz no siempre permite crear ni editar. Ajústalo si hace falta:</p>
-<ul><li>Si tu volumen no es <code>volume1</code> o la carpeta del proyecto se llama de otra forma, cambia las dos rutas de <code>volumes</code>: solo la parte de la izquierda de los dos puntos; la de la derecha (<code>/app/fotos</code> y <code>/app/datos</code>) no se toca.</li><li>Si el puerto 8080 está ocupado en el NAS, cambia el primer <code>8080</code> de <code>ports</code> por otro libre.</li><li>Respeta los espacios del principio de cada línea: en este formato son significativos.</li></ul>
+<p>Es el <code>docker-compose.yml</code> del repositorio con las rutas, el puerto y las variables del backend ya escritos, en lugar de tomarlos del fichero <code>.env</code>, que la interfaz no siempre permite crear ni editar. Ajústalo:</p>
+<ul><li>**<code>PUBLIC_URL</code>** (obligatorio): cambia <code>&lt;ip-del-nas&gt;</code> por la IP del NAS. Tiene que ser la dirección exacta con la que se abre la web, sin <code>/</code> al final, y con el mismo puerto que en <code>ports</code>. Si la web se publica en Internet, pon su dirección pública (p. ej. <code>https://fotos.midominio.es</code>). **No quites el bloque <code>environment</code>**: sin <code>PUBLIC_URL</code>, el backend usa <code>http://localhost:4200</code>, y salen mal los enlaces de los correos para recuperar la contraseña, las URL canónicas, el <code>sitemap.xml</code> y las vistas previas al compartir.</li><li><strong>Correo</strong> (opcional): rellena <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code> y <code>MAIL_FROM</code> con los valores que se explican en el paso 3 de "Instalación por SSH". Si los dejas vacíos, no se envía ningún correo: el enlace para recuperar la contraseña solo aparece en el registro del backend.</li></ul>
+<ul><li>Si tu volumen no es <code>volume1</code> o la carpeta del proyecto se llama de otra forma, cambia las dos rutas de <code>volumes</code>: solo la parte de la izquierda de los dos puntos; la de la derecha (<code>/app/fotos</code> y <code>/app/datos</code>) no se toca.</li><li>Si el puerto 8080 está ocupado en el NAS, cambia el primer <code>8080</code> de <code>ports</code> por otro libre, y el puerto de <code>PUBLIC_URL</code>.</li><li>Respeta los espacios del principio de cada línea: en este formato son significativos.</li></ul>
 <p>Por último, pulsa <strong>Implementar</strong> (o <strong>Aceptar</strong> y después <strong>Iniciar</strong>). La aplicación Docker descarga las dos imágenes y crea y arranca los contenedores; la primera vez tarda unos minutos.</p>
 <h3>4. Comprobar que está en marcha</h3>
 <ol><li>En <strong>Proyecto</strong>, <code>portfolio-fotografico</code> debe aparecer en ejecución.</li><li>En <strong>Contenedor</strong> aparecen sus dos contenedores (<code>portfolio-fotografico-backend-1</code> y <code>portfolio-fotografico-frontend-1</code>), los dos en marcha. Si alguno se para o se reinicia una y otra vez, ábrelo y mira su registro (ver "Problemas frecuentes").</li></ol>
@@ -273,6 +282,7 @@ networks:
 <p><strong>Con la aplicación Docker</strong>: en <strong>Proyecto</strong>, detén <code>portfolio-fotografico</code>; en <strong>Imagen</strong>, descarga de nuevo las dos imágenes con la etiqueta <code>latest</code> (o usa la opción de actualizar la imagen, si la tiene), y vuelve a implementar o iniciar el proyecto. Si tu versión ofrece <strong>Reconstruir</strong> en el proyecto, hace las tres cosas de una vez. Comprueba en <strong>Contenedor</strong> que los contenedores se han creado de nuevo (su fecha de creación es la de ahora): si no, siguen con la versión anterior.</p>
 <p>Los datos se conservan: están en las carpetas del NAS, no en los contenedores. Si la versión cambia el esquema de la base de datos, la migración se aplica sola al arrancar el <code>backend</code>.</p>
 <p>Si una versión trae cambios en <code>docker-compose.yml</code> o en las variables de <code>.env</code>, sus notas de despliegue lo dicen: copia el <code>docker-compose.yml</code> nuevo antes de <code>pull</code>. Si instalaste con la aplicación Docker, edita la configuración de Compose del proyecto con esos cambios antes de volver a implementarlo, conservando tus rutas y tu puerto.</p>
+<p><strong>Si instalaste con la aplicación Docker con una versión anterior de esta guía</strong>, la configuración de Compose que pegaste no tenía el bloque <code>environment</code> del <code>backend</code>, y la aplicación usa <code>http://localhost:4200</code> como dirección pública. Antes de volver a implementar el proyecto, edita su configuración de Compose y añade ese bloque (con tu <code>PUBLIC_URL</code> y, si quieres, el correo) entre <code>volumes</code> y <code>networks</code> del <code>backend</code>, como en "3. Crear el proyecto". Por SSH con <code>.env</code> no hace falta: el <code>docker-compose.yml</code> del repositorio ya lo toma de ahí.</p>
 <h2 id="instalacion-nas-ugreen--convertir-las-fotos-a-avif-desde-la-version-con-fotos-en-avif">Convertir las fotos a AVIF (desde la versión con fotos en AVIF)</h2>
 <p>Desde esa versión las fotos se guardan en AVIF de alta resolución y la original no se conserva. Las fotos subidas antes siguen en su formato hasta que se convierten. La conversión <strong>borra las originales</strong>, así que primero haz una copia de seguridad (ver abajo) y después, en la carpeta del proyecto:</p>
 <ol><li><code>sudo docker compose exec backend node dist/scripts/convertir-fotos.js</code></li></ol>
@@ -302,6 +312,7 @@ networks:
 <tr><td data-col="Síntoma">El puerto ya está en uso</td><td data-col="Causa probable y solución">Otro servicio del NAS usa <code>FRONTEND_PORT</code>: cambia el valor en <code>.env</code> y repite <code>sudo docker compose up -d</code> (con la aplicación Docker, cambia el puerto en la configuración de Compose y vuelve a implementar el proyecto).</td></tr>
 <tr><td data-col="Síntoma">El <code>backend</code> no llega a <code>healthy</code></td><td data-col="Causa probable y solución">Mira su registro: <code>sudo docker compose logs backend</code> (o su registro en la aplicación Docker). Si dice que la base de datos es de otra versión, se ha cargado una BD anterior a la versión 15 del esquema o de una versión más nueva de la aplicación.</td></tr>
 <tr><td data-col="Síntoma">La web carga pero las fotos no se ven</td><td data-col="Causa probable y solución">Las carpetas de <code>fotos/</code> no coinciden con los nombres de la base de datos (fotógrafo, portfolio y colección normalizados). Al arrancar, el registro del backend avisa de los fotógrafos sin carpeta.</td></tr>
+<tr><td data-col="Síntoma">Los enlaces de los correos, el <code>sitemap.xml</code> o las vistas previas al compartir llevan <code>localhost:4200</code></td><td data-col="Causa probable y solución">Falta <code>PUBLIC_URL</code>: en <code>.env</code> (por SSH) o en el bloque <code>environment</code> del <code>backend</code> de la configuración de Compose (con la aplicación Docker). Corrígelo y vuelve a crear los contenedores (<code>sudo docker compose up -d</code>, o volver a implementar el proyecto).</td></tr>
 <tr><td data-col="Síntoma">Error al subir fotos o al crear portfolios</td><td data-col="Causa probable y solución">La carpeta de fotos no se puede escribir desde el contenedor: revisa sus permisos en UGOS Pro.</td></tr>
 </tbody></table></div>
 <h2 id="instalacion-nas-ugreen--seguridad">Seguridad</h2>

@@ -10,7 +10,7 @@ quien administra el NAS: no hace falta el código fuente ni saber programar. Se 
 
 Las dos dejan la aplicación igual y se pueden combinar: lo instalado con una se puede gestionar después con la otra.
 
-Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Para una instalación nueva bastan los
+Corresponde a la versión 2.9.0 de la aplicación, a 19 de diciembre de 2026. Para una instalación nueva bastan los
 apartados "Requisitos", "Estructura de carpetas", uno de los dos de instalación y "Primer uso"; los apartados "Pasar a la carpeta contenido",
 "Pasar del volumen interno a la carpeta del NAS" y "Convertir las fotos a AVIF" son solo para instalaciones hechas
 con versiones anteriores.
@@ -105,6 +105,14 @@ services:
     volumes:
       - /volume1/docker/portfolio-fotografico/contenido/fotos:/app/fotos
       - /volume1/docker/portfolio-fotografico/contenido/datos:/app/datos
+    environment:
+      PUBLIC_URL: "http://<ip-del-nas>:8080"
+      SMTP_HOST: ""
+      SMTP_PORT: "587"
+      SMTP_SECURE: "false"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      MAIL_FROM: ""
     networks:
       - portfolio
     healthcheck:
@@ -129,12 +137,21 @@ networks:
   portfolio:
 ```
 
-Es el `docker-compose.yml` del repositorio con las rutas y el puerto ya escritos, en lugar de tomarlos del fichero
-`.env`, que la interfaz no siempre permite crear ni editar. Ajústalo si hace falta:
+Es el `docker-compose.yml` del repositorio con las rutas, el puerto y las variables del backend ya escritos, en lugar
+de tomarlos del fichero `.env`, que la interfaz no siempre permite crear ni editar. Ajústalo:
+
+- **`PUBLIC_URL`** (obligatorio): cambia `<ip-del-nas>` por la IP del NAS. Tiene que ser la dirección exacta con la
+  que se abre la web, sin `/` al final, y con el mismo puerto que en `ports`. Si la web se publica en Internet, pon su
+  dirección pública (p. ej. `https://fotos.midominio.es`). **No quites el bloque `environment`**: sin `PUBLIC_URL`,
+  el backend usa `http://localhost:4200`, y salen mal los enlaces de los correos para recuperar la contraseña, las URL
+  canónicas, el `sitemap.xml` y las vistas previas al compartir.
+- **Correo** (opcional): rellena `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` y
+  `MAIL_FROM` con los valores que se explican en el paso 3 de "Instalación por SSH". Si los dejas vacíos, no se envía
+  ningún correo: el enlace para recuperar la contraseña solo aparece en el registro del backend.
 
 - Si tu volumen no es `volume1` o la carpeta del proyecto se llama de otra forma, cambia las dos rutas de `volumes`:
   solo la parte de la izquierda de los dos puntos; la de la derecha (`/app/fotos` y `/app/datos`) no se toca.
-- Si el puerto 8080 está ocupado en el NAS, cambia el primer `8080` de `ports` por otro libre.
+- Si el puerto 8080 está ocupado en el NAS, cambia el primer `8080` de `ports` por otro libre, y el puerto de `PUBLIC_URL`.
 - Respeta los espacios del principio de cada línea: en este formato son significativos.
 
 Por último, pulsa **Implementar** (o **Aceptar** y después **Iniciar**). La aplicación Docker descarga las dos
@@ -261,6 +278,12 @@ Si una versión trae cambios en `docker-compose.yml` o en las variables de `.env
 copia el `docker-compose.yml` nuevo antes de `pull`. Si instalaste con la aplicación Docker, edita la configuración
 de Compose del proyecto con esos cambios antes de volver a implementarlo, conservando tus rutas y tu puerto.
 
+**Si instalaste con la aplicación Docker con una versión anterior de esta guía**, la configuración de Compose que
+pegaste no tenía el bloque `environment` del `backend`, y la aplicación usa `http://localhost:4200` como dirección
+pública. Antes de volver a implementar el proyecto, edita su configuración de Compose y añade ese bloque (con tu
+`PUBLIC_URL` y, si quieres, el correo) entre `volumes` y `networks` del `backend`, como en "3. Crear el proyecto".
+Por SSH con `.env` no hace falta: el `docker-compose.yml` del repositorio ya lo toma de ahí.
+
 ## Convertir las fotos a AVIF (desde la versión con fotos en AVIF)
 
 Desde esa versión las fotos se guardan en AVIF de alta resolución y la original no se conserva. Las fotos subidas antes
@@ -345,6 +368,7 @@ proyecto; `sudo docker volume ls` lo muestra).
 | El puerto ya está en uso | Otro servicio del NAS usa `FRONTEND_PORT`: cambia el valor en `.env` y repite `sudo docker compose up -d` (con la aplicación Docker, cambia el puerto en la configuración de Compose y vuelve a implementar el proyecto). |
 | El `backend` no llega a `healthy` | Mira su registro: `sudo docker compose logs backend` (o su registro en la aplicación Docker). Si dice que la base de datos es de otra versión, se ha cargado una BD anterior a la versión 15 del esquema o de una versión más nueva de la aplicación. |
 | La web carga pero las fotos no se ven | Las carpetas de `fotos/` no coinciden con los nombres de la base de datos (fotógrafo, portfolio y colección normalizados). Al arrancar, el registro del backend avisa de los fotógrafos sin carpeta. |
+| Los enlaces de los correos, el `sitemap.xml` o las vistas previas al compartir llevan `localhost:4200` | Falta `PUBLIC_URL`: en `.env` (por SSH) o en el bloque `environment` del `backend` de la configuración de Compose (con la aplicación Docker). Corrígelo y vuelve a crear los contenedores (`sudo docker compose up -d`, o volver a implementar el proyecto). |
 | Error al subir fotos o al crear portfolios | La carpeta de fotos no se puede escribir desde el contenedor: revisa sus permisos en UGOS Pro. |
 
 ## Seguridad
