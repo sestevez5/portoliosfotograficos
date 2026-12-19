@@ -39,6 +39,8 @@ export const SEGMENTOS_RESERVADOS = [
   'gestion',
   'perfil',
   'photos',
+  // Sección «Recursos» de la web (frontend: features/recursos/).
+  'recursos',
   'recuperar-contrasenya',
   'registro',
   // Ficheros de la raíz de la web para los buscadores (ver services/seo.service.ts).

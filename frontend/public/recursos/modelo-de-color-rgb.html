@@ -1,0 +1,309 @@
+<!--
+  «El modelo de color RGB».
+  Fragmento de la sección «Recursos», escrito para la web. Se apoya en el de bases numéricas
+  (bases-numericas) para leer los códigos hexadecimales. El título y la entradilla los pone la página
+  (indice.json). La estética común está en /recursos/estilos.css; aquí solo los estilos de sus dibujos y
+  muestras de color, limitados a .rgb. Cómo obtiene la cámara esos valores se explica aparte
+  (como-genera-el-color-una-camara). Los colores de las muestras y de la mezcla de luces son contenido (son los colores de los que habla el texto), así que los pone el script como datos.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: muestras de color, mezcla de luces, mosaico y simulación. */
+  .rgb .muestra { display: inline-block; width: 2.6em; height: 1.3em; border: 1px solid var(--rule); vertical-align: middle; }
+  .rgb .luz { mix-blend-mode: screen; }
+  .rgb .lbl { font: 15px var(--font-body); fill: var(--text2); text-anchor: middle; }
+  .rgb .lbl-t { font-weight: 600; fill: var(--text); }
+  .rgb .lbl-mezcla { font: 600 13px var(--font-body); text-anchor: middle; }
+  .rgb .linea { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+  .rgb .resultado { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: 12px; padding: 14px 8px 0; }
+  .rgb .resultado .color { min-height: 9rem; border: 1px solid var(--rule); }
+  .rgb .resultado .datos { display: grid; gap: 8px; align-content: start; }
+  .rgb .resultado .datos div { padding: 0.5em 0.8em; background: var(--bg); border: 1px solid var(--rule); }
+  .rgb .resultado small { display: block; font-size: 0.78rem; color: var(--text2); }
+  .rgb .resultado b { font: 600 1.25rem var(--font-body); font-variant-numeric: tabular-nums; color: var(--accent); }
+  .rgb .resultado input { width: 7.5em; padding: 0.2em 0.4em; border: 1px solid var(--rule); background: var(--card); color: var(--text); font: 600 1.15rem var(--font-body); }
+  .rgb .resultado input[aria-invalid='true'] { border-color: var(--ko); }
+  @media (max-width: 600px) { .rgb .resultado { grid-template-columns: 1fr; } .rgb .resultado .color { min-height: 5rem; } }
+</style>
+
+<div class="rgb">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#ojo">Tres tipos de sensores en el ojo</a></li>
+    <li><a href="#mezcla">Mezclar luces: la síntesis aditiva</a></li>
+    <li><a href="#numeros">Tres números por píxel</a></li>
+    <li><a href="#hexadecimal">El código hexadecimal</a></li>
+    <li><a href="#leer">Leer un color sin verlo</a></li>
+    <li><a href="#espacio">Los números no bastan: el espacio de color</a></li>
+    <li><a href="#simulacion">Pruébalo tú</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>Una fotografía digital es un mosaico de millones de puntos, los <strong>píxeles</strong>, y cada uno tiene un color. Para guardarla, la cámara tiene que describir cada uno de esos colores con números. La forma más extendida de hacerlo es el modelo <strong>RGB</strong>: con él trabajan el sensor de tu cámara, la pantalla en la que editas, el JPEG que entregas y la web en la que lo publicas.</p>
+<p>Entenderlo no es solo curiosidad técnica. Te ayuda a leer los histogramas por canales, a copiar un color exacto con el cuentagotas del editor o a entender por qué la misma foto se ve distinta en otra pantalla. En este tutorial veremos de dónde sale la idea de describir un color con tres números, qué significan esos números y cómo se escriben en hexadecimal. Está pensado para cualquier fotógrafo, sin conocimientos previos; para la parte del código hexadecimal viene bien haber leído antes el de <a href="/recursos/bases-numericas">bases numéricas</a>. Cómo obtiene la cámara esos tres números a partir de la luz lo contamos en otro tutorial: <a href="/recursos/como-genera-el-color-una-camara">cómo genera el color una cámara digital</a>.</p>
+
+<h2 id="ojo"><span class="n">1</span>Tres tipos de sensores en el ojo</h2>
+<p>La luz visible es una mezcla de ondas de distintas longitudes, y cada longitud la percibimos como un color: de las más largas (rojos) a las más cortas (violetas). Pero el ojo no mide cada longitud de onda por separado. En la retina tenemos tres tipos de células sensibles al color, los <strong>conos</strong>: unos responden sobre todo a las longitudes largas, otros a las medias y otros a las cortas. De forma simplificada, conos «rojos», «verdes» y «azules».</p>
+<p>El cerebro no recibe el espectro de la luz, sino tres señales: cuánto se ha estimulado cada tipo de cono. Con esas tres cantidades construye la sensación de color. La consecuencia es enorme: <strong>si conseguimos estimular los tres conos en la misma proporción que lo haría un color, veremos ese color</strong>, aunque la luz que llega sea completamente distinta.</p>
+
+<div class="key"><b>La visión es tricromática.</b> Cualquier color que percibimos se puede imitar mezclando tres luces bien elegidas en las proporciones adecuadas. En esa idea se basan las pantallas, los sensores y el modelo RGB.</div>
+
+<details>
+  <summary>Para curiosos: los conos no son exactamente rojos, verdes y azules</summary>
+  <p>Las curvas de sensibilidad de los conos se solapan mucho: los «rojos» y los «verdes» responden a casi las mismas longitudes de onda, con el máximo algo desplazado. Por eso dos luces de espectros muy diferentes pueden verse exactamente del mismo color, un fenómeno llamado <em>metamerismo</em>. Es lo que pasa cuando una prenda parece de un color en la tienda y de otro a la luz del día: con otra iluminación, los conos dejan de recibir la misma proporción.</p>
+</details>
+
+<h2 id="mezcla"><span class="n">2</span>Mezclar luces: la síntesis aditiva</h2>
+<p><strong>RGB</strong> son las iniciales en inglés de rojo (<em>red</em>), verde (<em>green</em>) y azul (<em>blue</em>). Son los tres colores primarios de la luz. Si en una habitación a oscuras proyectas las tres luces sobre una pared y las haces coincidir en parte, verás esto:</p>
+
+<figure>
+  <svg class="scene" id="fig-mezcla" viewBox="0 0 760 400" role="img" aria-label="Tres círculos de luz roja, verde y azul que se solapan sobre fondo negro. Rojo y verde dan amarillo, verde y azul dan cian, rojo y azul dan magenta, y los tres juntos dan blanco"></svg>
+  <figcaption><b>Figura 1.</b> Síntesis aditiva: cada luz suma a las demás. Dos primarios dan un color secundario más claro, los tres dan blanco y ninguno da negro.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Rojo + verde = amarillo.</strong> Sorprende, porque con pinturas no pasa, pero con luz es así.</li>
+  <li><strong>Verde + azul = cian</strong> y <strong>rojo + azul = magenta</strong>.</li>
+  <li><strong>Los tres a la vez = blanco</strong>, y <strong>ninguno = negro</strong>: el negro es simplemente ausencia de luz.</li>
+</ul>
+<p>Se llama síntesis <strong>aditiva</strong> porque cada luz añade algo: cuanta más luz, más claro es el resultado. Es exactamente lo que hace tu pantalla. Si la miras con una lupa, verás que cada píxel está formado por tres puntitos, uno rojo, uno verde y uno azul, cuyo brillo se controla por separado. Desde la distancia normal, el ojo los funde en un único color.</p>
+
+<details>
+  <summary>Para curiosos: ¿y la mezcla de pinturas? La síntesis sustractiva</summary>
+  <p>Una pintura o una tinta no emite luz: absorbe parte de la que recibe y refleja el resto. Cada tinta que añades resta colores, y el resultado es cada vez más oscuro. Por eso la impresión usa otros primarios, cian, magenta y amarillo, más el negro: el modelo <strong>CMYK</strong>. Cuando exportas una foto para imprenta, el programa traduce los valores RGB a proporciones de tinta, y algunos colores muy saturados de la pantalla no se pueden reproducir en papel.</p>
+</details>
+
+<h2 id="numeros"><span class="n">3</span>Tres números por píxel</h2>
+<p>Si un color es una mezcla de tres luces, basta con decir <strong>cuánta luz hay de cada una</strong>. Cada una de esas tres cantidades se llama <strong>canal</strong>. En la forma más habitual, cada canal se guarda en un byte, que, como vimos en el tutorial de <a href="/recursos/bases-numericas">bases numéricas</a>, es un número del <strong>0 al 255</strong>: 0 es que ese color no emite nada y 255 es que emite al máximo.</p>
+<p>Un color se escribe entonces como tres números entre paréntesis, siempre en el orden rojo, verde y azul: <code>(R, G, B)</code>.</p>
+
+<table>
+  <thead>
+    <tr><th>Muestra</th><th>R, G, B</th><th>Color</th><th>Por qué</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="muestra" data-color="255,0,0"></span></td><td><code>255, 0, 0</code></td><td>Rojo puro</td><td>Solo la luz roja, al máximo</td></tr>
+    <tr><td><span class="muestra" data-color="0,255,0"></span></td><td><code>0, 255, 0</code></td><td>Verde puro</td><td>Solo la luz verde</td></tr>
+    <tr><td><span class="muestra" data-color="0,0,255"></span></td><td><code>0, 0, 255</code></td><td>Azul puro</td><td>Solo la luz azul</td></tr>
+    <tr><td><span class="muestra" data-color="255,255,0"></span></td><td><code>255, 255, 0</code></td><td>Amarillo</td><td>Rojo + verde</td></tr>
+    <tr><td><span class="muestra" data-color="255,128,0"></span></td><td><code>255, 128, 0</code></td><td>Naranja</td><td>Rojo al máximo y verde a la mitad</td></tr>
+    <tr><td><span class="muestra" data-color="0,0,0"></span></td><td><code>0, 0, 0</code></td><td>Negro</td><td>Ninguna luz</td></tr>
+    <tr><td><span class="muestra" data-color="255,255,255"></span></td><td><code>255, 255, 255</code></td><td>Blanco</td><td>Las tres al máximo</td></tr>
+    <tr><td><span class="muestra" data-color="128,128,128"></span></td><td><code>128, 128, 128</code></td><td>Gris medio</td><td>Las tres iguales, a media potencia</td></tr>
+  </tbody>
+</table>
+
+<p>Con 256 posibilidades por canal, las combinaciones son 256 × 256 × 256 = <strong>16 777 216 colores</strong>. Es más de lo que el ojo distingue en la mayoría de las situaciones, y por eso a esta forma de guardar el color, 8 bits por canal (24 bits en total), se la llama a veces «color verdadero».</p>
+
+<div class="key"><b>Un color RGB son tres bytes.</b> Uno por canal, en el orden rojo, verde y azul, cada uno del 0 al 255.</div>
+
+<h2 id="hexadecimal"><span class="n">4</span>El código hexadecimal</h2>
+<p>Escribir tres números separados por comas es claro, pero largo. Como cada canal es un byte, y un byte se escribe siempre con dos cifras hexadecimales, un color cabe en <strong>seis cifras</strong>: dos para el rojo, dos para el verde y dos para el azul. Delante se pone una almohadilla para indicar que es un color: <code>#RRGGBB</code>.</p>
+<p>Por ejemplo, el naranja de la tabla anterior, <code>(255, 128, 0)</code>, se escribe <code>#FF8000</code>: <code>FF</code> es 255, <code>80</code> es 128 y <code>00</code> es 0.</p>
+
+<table>
+  <thead>
+    <tr><th>Muestra</th><th>Hexadecimal</th><th>Rojo</th><th>Verde</th><th>Azul</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="muestra" data-color="255,128,0"></span></td><td><code>#FF8000</code></td><td><code>FF</code> = 255</td><td><code>80</code> = 128</td><td><code>00</code> = 0</td></tr>
+    <tr><td><span class="muestra" data-color="30,144,255"></span></td><td><code>#1E90FF</code></td><td><code>1E</code> = 30</td><td><code>90</code> = 144</td><td><code>FF</code> = 255</td></tr>
+    <tr><td><span class="muestra" data-color="192,192,192"></span></td><td><code>#C0C0C0</code></td><td><code>C0</code> = 192</td><td><code>C0</code> = 192</td><td><code>C0</code> = 192</td></tr>
+    <tr><td><span class="muestra" data-color="128,0,64"></span></td><td><code>#800040</code></td><td><code>80</code> = 128</td><td><code>00</code> = 0</td><td><code>40</code> = 64</td></tr>
+  </tbody>
+</table>
+
+<p>Es el formato que verás en el selector de color de Photoshop, de Lightroom o de cualquier programa de diseño, y el que se usa en la web. Copiarlo es la forma más fiable de llevar un color exacto de un sitio a otro.</p>
+
+<details>
+  <summary>Para curiosos: los códigos de tres cifras</summary>
+  <p>A veces verás códigos como <code>#F80</code>. Es una abreviatura en la que cada cifra se repite: <code>#F80</code> es <code>#FF8800</code>. Solo sirve para los colores cuyos canales tienen las dos cifras iguales, así que es más una comodidad que un formato distinto.</p>
+</details>
+
+<h2 id="leer"><span class="n">5</span>Leer un color sin verlo</h2>
+<p>Con un poco de práctica, los tres números dicen mucho del color sin necesidad de verlo. Estas pistas funcionan casi siempre:</p>
+<ul>
+  <li><strong>El canal más alto marca el tono.</strong> En <code>(200, 120, 60)</code> domina el rojo, seguido del verde: es un tono anaranjado, como una piel bronceada o una madera.</li>
+  <li><strong>Si los tres son iguales, es un gris.</strong> Cuanto más altos, más claro: <code>(40, 40, 40)</code> es casi negro y <code>(220, 220, 220)</code> casi blanco. En hexadecimal se reconocen enseguida: <code>#404040</code>, <code>#DCDCDC</code>.</li>
+  <li><strong>La diferencia entre el más alto y el más bajo indica la saturación.</strong> <code>(255, 0, 0)</code> es un rojo intensísimo; <code>(160, 120, 120)</code> también tira a rojo, pero muy apagado, casi gris.</li>
+  <li><strong>Cuanto más altos son los tres, más claro es el color.</strong> <code>(255, 200, 200)</code> es un rosa pálido; <code>(100, 0, 0)</code>, un granate oscuro.</li>
+</ul>
+
+<details>
+  <summary>Para curiosos: no todos los canales iluminan igual</summary>
+  <p>El ojo es mucho más sensible al verde que al rojo, y bastante menos al azul. Por eso un verde puro <code>(0, 255, 0)</code> parece mucho más luminoso que un azul puro <code>(0, 0, 255)</code>, aunque los dos tengan un canal al máximo. Al calcular la luminosidad de un color, el verde pesa casi diez veces más que el azul, y el rojo, unas tres veces. Es lo que hacen los programas al convertir una foto a blanco y negro: un cielo azul intenso se queda oscuro y la vegetación, clara.</p>
+</details>
+
+<h2 id="espacio"><span class="n">6</span>Los números no bastan: el espacio de color</h2>
+<p><code>(255, 0, 0)</code> significa «el rojo más intenso posible», pero ¿cuál? Depende del <strong>espacio de color</strong>: la definición exacta de qué rojo, qué verde y qué azul son los primarios. El mismo <code>(255, 0, 0)</code> es un rojo más saturado en <strong>Adobe RGB</strong> o <strong>Display P3</strong> que en <strong>sRGB</strong>, el estándar de la web. Por eso es importante incrustar el perfil de color al exportar: sin él, otro programa podría interpretar los mismos números con otros primarios y la foto se vería con colores distintos.</p>
+
+<div class="key"><b>Un color RGB son tres números y un espacio de color.</b> Los números dicen cuánto hay de cada primario; el espacio de color dice qué primarios son.</div>
+
+<details>
+  <summary>Para curiosos: 128 no es la mitad de la luz</summary>
+  <p>Los valores no son proporcionales a la cantidad de luz. En sRGB, un canal a 128 no emite la mitad de luz que a 255, sino alrededor de una quinta parte. Esta curva, llamada <em>gamma</em>, reparte los 256 niveles de forma parecida a como percibimos la luminosidad: el ojo distingue mucho mejor las diferencias en las sombras que en las luces, y así no se desperdician niveles donde no se notarían.</p>
+</details>
+
+<h2 id="simulacion"><span class="n">7</span>Pruébalo tú</h2>
+<p>Mueve los tres canales y observa el color resultante, su código en decimal y en hexadecimal. También puedes escribir un código hexadecimal y ver qué cantidades de rojo, verde y azul tiene. Prueba a igualar los tres canales, a subir uno solo o a ir quitando luz poco a poco.</p>
+
+<div class="sim" id="simulacion-rgb">
+  <div class="controls">
+    <div class="row">
+      <span class="name">Rojo (R)</span>
+      <input type="range" id="canal-r" min="0" max="255" step="1" aria-label="Canal rojo, de 0 a 255">
+      <output id="out-r"></output>
+    </div>
+    <div class="row">
+      <span class="name">Verde (G)</span>
+      <input type="range" id="canal-g" min="0" max="255" step="1" aria-label="Canal verde, de 0 a 255">
+      <output id="out-g"></output>
+    </div>
+    <div class="row">
+      <span class="name">Azul (B)</span>
+      <input type="range" id="canal-b" min="0" max="255" step="1" aria-label="Canal azul, de 0 a 255">
+      <output id="out-b"></output>
+    </div>
+    <div class="row">
+      <span class="name">Probar con</span>
+      <button type="button" data-hex="FF8000">Naranja</button><button type="button" data-hex="1E90FF">Azul cielo</button><button type="button" data-hex="808080">Gris medio</button><button type="button" data-hex="FFFF00">Amarillo</button><button type="button" data-hex="FFFFFF">Blanco</button><button type="button" data-hex="000000">Negro</button>
+    </div>
+  </div>
+  <div class="resultado">
+    <div class="color" id="color-muestra" role="img" aria-label="Color resultante"></div>
+    <div class="datos">
+      <div><small>Decimal (R, G, B)</small><b id="v-decimal" aria-live="polite"></b></div>
+      <div><label><small>Hexadecimal (escríbelo si quieres)</small><input type="text" id="v-hex" maxlength="7" spellcheck="false" autocomplete="off"></label></div>
+    </div>
+  </div>
+  <div class="status" id="estado-rgb" aria-live="polite"></div>
+</div>
+<p class="note">Los colores se ven según tu pantalla y su ajuste. Los valores son los mismos en cualquier pantalla, pero el color exacto que producen puede variar.</p>
+
+<h2 id="resumen"><span class="n">8</span>En resumen</h2>
+<ul>
+  <li>El ojo tiene <strong>tres tipos de conos</strong>, así que cualquier color se puede imitar mezclando tres luces: <strong>rojo, verde y azul</strong>.</li>
+  <li>La mezcla de luces es <strong>aditiva</strong>: rojo + verde = amarillo, los tres = blanco y ninguno = negro.</li>
+  <li>Un color RGB son <strong>tres números del 0 al 255</strong>, uno por canal, en el orden R, G, B. Si los tres son iguales, es un gris.</li>
+  <li>En <strong>hexadecimal</strong> se escribe <code>#RRGGBB</code>, con dos cifras por canal: <code>#FF8000</code> = <code>(255, 128, 0)</code>.</li>
+  <li>Los números solo describen un color exacto dentro de un <strong>espacio de color</strong> (sRGB, Adobe RGB, Display P3).</li>
+</ul>
+
+<p class="pie">Siguiente paso: <a href="/recursos/como-genera-el-color-una-camara">cómo genera el color una cámara digital</a>. Los dibujos son esquemas simplificados y los colores de las muestras dependen de la pantalla en la que se vean.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function el(padre, tipo, atributos, texto){
+    const e = document.createElementNS(NS, tipo);
+    for (const k in atributos) e.setAttribute(k, atributos[k]);
+    if (texto !== undefined) e.textContent = texto;
+    padre.appendChild(e);
+    return e;
+  }
+
+  const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
+  const css = (r, g, b) => 'rgb(' + r + ', ' + g + ', ' + b + ')';
+
+  // Muestras de las tablas: el color es el dato que explica la fila.
+  document.querySelectorAll('.rgb .muestra[data-color]').forEach(m => {
+    const [r, g, b] = m.dataset.color.split(',').map(Number);
+    m.style.background = css(r, g, b);
+    m.title = '#' + hex2(r) + hex2(g) + hex2(b);
+  });
+
+  // Figura 1: tres luces que se suman sobre fondo negro.
+  (function(){
+    const svg = document.getElementById('fig-mezcla');
+    if (!svg) return;
+    el(svg, 'rect', {x: 180, y: 10, width: 400, height: 380, rx: 8, fill: css(0, 0, 0)});
+    const radio = 105, cx = 380, cy = 210, d = 62;
+    const luces = [
+      {nombre: 'Rojo', color: css(255, 0, 0), x: cx - d, y: cy - d*0.58},
+      {nombre: 'Verde', color: css(0, 255, 0), x: cx + d, y: cy - d*0.58},
+      {nombre: 'Azul', color: css(0, 0, 255), x: cx, y: cy + d*1.15}
+    ];
+    const g = el(svg, 'g', {});
+    luces.forEach(l => el(g, 'circle', {cx: l.x, cy: l.y, r: radio, fill: l.color, class: 'luz'}));
+    el(svg, 'text', {x: 120, y: 150, class: 'lbl lbl-t'}, 'Rojo');
+    el(svg, 'text', {x: 120, y: 172, class: 'lbl'}, '(255, 0, 0)');
+    el(svg, 'text', {x: 640, y: 150, class: 'lbl lbl-t'}, 'Verde');
+    el(svg, 'text', {x: 640, y: 172, class: 'lbl'}, '(0, 255, 0)');
+    el(svg, 'text', {x: 650, y: 340, class: 'lbl lbl-t'}, 'Azul');
+    el(svg, 'text', {x: 650, y: 362, class: 'lbl'}, '(0, 0, 255)');
+    el(svg, 'line', {x1: 150, y1: 160, x2: 250, y2: 170, class: 'linea'});
+    el(svg, 'line', {x1: 610, y1: 160, x2: 510, y2: 170, class: 'linea'});
+    el(svg, 'line', {x1: 615, y1: 350, x2: 470, y2: 320, class: 'linea'});
+    const tinta = css(0, 0, 0);
+    [['Amarillo', cx, cy - d*1.35], ['Cian', cx + d*1.05, cy + d*0.8], ['Magenta', cx - d*1.05, cy + d*0.8], ['Blanco', cx, cy + 2]]
+      .forEach(([t, x, y]) => el(svg, 'text', {x, y, class: 'lbl-mezcla', fill: tinta}, t));
+  })();
+
+  // Simulación: tres canales, color resultante, decimal y hexadecimal.
+  const caja = document.getElementById('simulacion-rgb');
+  if (!caja) return;
+  const canales = ['r', 'g', 'b'].map(k => ({k, rango: document.getElementById('canal-' + k), salida: document.getElementById('out-' + k)}));
+  const muestra = document.getElementById('color-muestra');
+  const decimal = document.getElementById('v-decimal');
+  const campoHex = document.getElementById('v-hex');
+  const estado = document.getElementById('estado-rgb');
+  let color = [255, 128, 0];
+
+  function chip(texto, tipo){
+    const c = document.createElement('span');
+    c.className = 'chip' + (tipo ? ' ' + tipo : '');
+    c.textContent = texto;
+    estado.appendChild(c);
+  }
+
+  function pintar(escribiendo){
+    const [r, g, b] = color;
+    canales.forEach((c, i) => { c.rango.value = String(color[i]); c.salida.textContent = String(color[i]); });
+    muestra.style.background = css(r, g, b);
+    decimal.textContent = r + ', ' + g + ', ' + b;
+    if (!escribiendo){ campoHex.value = '#' + hex2(r) + hex2(g) + hex2(b); campoHex.setAttribute('aria-invalid', 'false'); }
+    estado.textContent = '';
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max === 0) chip('Negro: ninguna luz');
+    else if (min === 255) chip('Blanco: las tres luces al máximo');
+    else if (max === min) chip('Gris: los tres canales iguales', 'ok');
+    else {
+      const nombres = ['rojo', 'verde', 'azul'];
+      const dominantes = nombres.filter((n, i) => color[i] === max);
+      chip('Domina: ' + dominantes.join(' y '));
+      chip(max - min > 150 ? 'Muy saturado' : max - min > 60 ? 'Saturación media' : 'Poco saturado, casi gris');
+    }
+    const quemados = ['R', 'G', 'B'].filter((n, i) => color[i] === 255);
+    if (quemados.length && min < 255) chip('Al máximo: ' + quemados.join(', ') + ' (en una foto, ese canal estaría quemado)', 'ko');
+  }
+
+  canales.forEach((c, i) => c.rango.addEventListener('input', () => { color[i] = Number(c.rango.value); pintar(false); }));
+
+  campoHex.addEventListener('input', () => {
+    let t = campoHex.value.trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(t)) t = t.split('').map(x => x + x).join('');
+    if (/^[0-9a-f]{6}$/i.test(t)){
+      color = [0, 2, 4].map(i => parseInt(t.slice(i, i + 2), 16));
+      campoHex.setAttribute('aria-invalid', 'false');
+      pintar(true);
+    } else {
+      campoHex.setAttribute('aria-invalid', t.length >= 6 ? 'true' : 'false');
+    }
+  });
+  campoHex.addEventListener('blur', () => pintar(false));
+
+  caja.querySelectorAll('button[data-hex]').forEach(bt => bt.addEventListener('click', () => {
+    const t = bt.dataset.hex;
+    color = [0, 2, 4].map(i => parseInt(t.slice(i, i + 2), 16));
+    pintar(false);
+  }));
+
+  pintar(false);
+})();
+</script>

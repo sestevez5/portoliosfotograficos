@@ -2,7 +2,7 @@
 
 Cómo se hace, paso a paso, cada gestión de la aplicación que está al alcance de un fotógrafo: ver el catálogo, su cuenta y sus datos, y el mantenimiento de sus portfolios, colecciones y fotos. Para fotógrafos.
 
-Corresponde a la versión 2.3.1 de la aplicación y a los cambios posteriores, a 10 de octubre de 2026. Las capturas de pantalla están hechas con datos inventados. Este manual se puede abrir también desde la propia aplicación (ver "Acerca de la aplicación").
+Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Las capturas de pantalla están hechas con datos inventados. Este manual se puede abrir también desde la propia aplicación (ver "Acerca de la aplicación").
 
 ## Quién puede hacer qué
 
@@ -62,7 +62,7 @@ En cualquier otra página (la portada, los formularios…), `?limpia=true` no ca
 3. Pulsa el icono de copiar, a la derecha del enlace. Aparece "Enlace copiado." y ya puedes pegarlo donde quieras. Si el navegador no permite copiarlo, el enlace queda seleccionado para que lo copies a mano.
 4. Pulsa "Cerrar" (o la tecla Escape).
 
-En la vista limpia el icono de compartir no aparece.
+Al pegar el enlace en WhatsApp, Facebook, LinkedIn u otras redes, aparece con el título, la descripción y la foto de portada de la página (salvo que esté bloqueada u oculta). En la vista limpia el icono de compartir no aparece.
 
 ### Cómo ver las fotos a pantalla completa
 
@@ -128,7 +128,7 @@ Si has iniciado sesión y tienes un tema preferido en tu cuenta (ver "Cómo edit
 
 ![El formulario "Crear cuenta", con los datos de acceso y los de fotógrafo](imagenes/manual-de-usuario/registro.webp)
 
-El registro se rechaza, con el aviso "No se ha podido crear la cuenta", si el usuario o el correo ya los usa otra persona, si el correo no tiene un formato válido, si la contraseña es demasiado corta, o si el nombre informal coincide con el de otro fotógrafo o con una dirección reservada de la aplicación (`admin`, `api`, `configuracion`, `gestion`, `perfil`, `photos`, `recuperar-contrasenya` o `registro`).
+El registro se rechaza, con el aviso "No se ha podido crear la cuenta", si el usuario o el correo ya los usa otra persona, si el correo no tiene un formato válido, si la contraseña es demasiado corta, o si el nombre informal coincide con el de otro fotógrafo o con una dirección reservada de la aplicación (`admin`, `api`, `configuracion`, `gestion`, `perfil`, `photos`, `recuperar-contrasenya`, `registro`, `robots.txt` o `sitemap.xml`).
 
 ### Cómo iniciar sesión
 
@@ -401,7 +401,7 @@ Escape cancela el arrastre. No se puede reordenar mientras se suben o se elimina
 
 ## Acerca de la aplicación
 
-1. Pulsa el botón "?" de la franja superior. Se abre "Acerca de", con la versión de la aplicación y la de su base de datos (cada una con su fecha) y su autor.
+1. Pulsa el botón "?" de la franja superior. Se abre "Acerca de", con la versión de la aplicación y la de su base de datos (cada una con su fecha), su autor y sus colaboradores.
 2. Pulsa "Manual del fotógrafo" para abrir este manual sin salir de la aplicación. Ciérralo con "×" o con la tecla Escape para volver a donde estabas.
 3. Cierra "Acerca de" con "Cerrar" o con la tecla Escape.
 

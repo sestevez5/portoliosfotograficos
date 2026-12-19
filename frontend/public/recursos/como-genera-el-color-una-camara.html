@@ -1,0 +1,325 @@
+<!--
+  «Cómo genera el color una cámara digital».
+  Fragmento de la sección «Recursos», escrito para la web. Continúa el del modelo de color RGB
+  (modelo-de-color-rgb): explica cómo el sensor obtiene los tres valores RGB de cada píxel (matriz de
+  Bayer, interpolación, profundidad de bits, revelado, balance de blancos y canales quemados). El título
+  y la entradilla los pone la página (indice.json). La estética común está en /recursos/estilos.css; aquí
+  solo los estilos de sus dibujos y de la simulación, limitados a .camara. Los colores de los filtros y de
+  las muestras son contenido (son los colores de los que habla el texto), así que los pone el script como datos.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: dibujos del sensor, del revelado y simulación del balance de blancos. */
+  .camara .lbl { font: 15px var(--font-body); fill: var(--text2); text-anchor: middle; }
+  .camara .lbl-t { font-weight: 600; fill: var(--text); }
+  .camara .lbl-sm { font-size: 13px; }
+  .camara .lbl-acento { fill: var(--accent); font-weight: 600; }
+  .camara .lbl-inicio { text-anchor: start; }
+  .camara .lbl-fin { text-anchor: end; }
+  .camara .lbl-celda { font: 600 13px var(--font-body); text-anchor: middle; }
+  .camara .marco { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .camara .caja { fill: var(--bg); stroke: var(--rule); stroke-width: 1.5; }
+  .camara .caja-raw { fill: var(--accent-soft); stroke: var(--accent); }
+  .camara .flecha { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  .camara .punta { fill: var(--muted); }
+  .camara .muestras { display: grid; grid-template-columns: 9.5em repeat(4, 1fr); gap: 6px 8px; align-items: center; padding: 14px 8px 0; font-size: 0.85rem; }
+  .camara .muestras .titulo { font-weight: 600; }
+  .camara .muestras .cab { color: var(--text2); text-align: center; }
+  .camara .muestras .celda { height: 3.2rem; border: 1px solid var(--rule); }
+  .camara .muestras .valor { text-align: center; color: var(--text2); font-variant-numeric: tabular-nums; font-size: 0.78rem; }
+  @media (max-width: 600px) { .camara .muestras { grid-template-columns: repeat(4, 1fr); } .camara .muestras .titulo { grid-column: 1 / -1; } .camara .muestras .vacio { display: none; } }
+</style>
+
+<div class="camara">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#ciego">Un sensor ciego al color</a></li>
+    <li><a href="#bayer">Filtros de colores: la matriz de Bayer</a></li>
+    <li><a href="#interpolacion">Reconstruir el color que falta</a></li>
+    <li><a href="#bits">Cuántos niveles: 8, 12 o 14 bits</a></li>
+    <li><a href="#revelado">Del RAW al JPEG: el revelado</a></li>
+    <li><a href="#balance">El balance de blancos</a></li>
+    <li><a href="#quemados">Canales quemados y el histograma</a></li>
+    <li><a href="#simulacion">Pruébalo tú</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>Solemos pensar que la cámara «captura» los colores de la escena, como si los copiara. No es así. El sensor ni siquiera ve colores: solo cuenta luz. El color de cada píxel de tu foto es el resultado de un ingenioso sistema de filtros y de una larga serie de cálculos, y en varios de ellos la cámara, o el programa de revelado, toma decisiones por ti.</p>
+<p>Conocer ese proceso explica muchas cosas que vemos a diario: por qué un RAW da tanto margen y un JPEG tan poco, qué hace realmente el balance de blancos y por qué en un RAW se puede cambiar sin perder nada, por qué cada marca tiene «sus» colores o por qué un cielo puede quemarse sin llegar a verse blanco. Este tutorial es para cualquier fotógrafo con curiosidad por lo que pasa dentro de la cámara. No hacen falta matemáticas, pero viene bien haber leído antes el del <a href="/recursos/modelo-de-color-rgb">modelo de color RGB</a>, porque partimos de la idea de que cada color se describe con tres números: rojo, verde y azul.</p>
+
+<h2 id="ciego"><span class="n">1</span>Un sensor ciego al color</h2>
+<p>El sensor de una cámara es una cuadrícula de millones de diminutos elementos sensibles a la luz, los <strong>fotodiodos</strong> (también llamados fotositos). Durante la exposición, cada uno acumula una carga eléctrica proporcional a la cantidad de luz que le llega, como un cubo que se va llenando bajo la lluvia. Al terminar, la cámara mide la carga de cada cubo y la convierte en un número.</p>
+<p>Ese número dice <strong>cuánta</strong> luz ha llegado, pero no <strong>de qué color</strong> era. A un fotodiodo le da igual que la luz sea roja, verde o azul: solo cuenta fotones. Si la cámara se quedara ahí, todas las fotos serían en blanco y negro.</p>
+
+<div class="key"><b>El sensor solo mide intensidad.</b> Cada fotodiodo da un único número: la cantidad de luz que ha recibido. El color hay que conseguirlo de otra manera.</div>
+
+<h2 id="bayer"><span class="n">2</span>Filtros de colores: la matriz de Bayer</h2>
+<p>La solución más extendida es poner delante de cada fotodiodo un pequeño filtro de color que solo deja pasar una parte de la luz: rojo, verde o azul. Así, cada fotodiodo mide cuánta luz roja, verde o azul le llega, según su filtro. Los filtros se disponen en un mosaico que se repite por todo el sensor, llamado <strong>matriz de Bayer</strong> en honor a Bryce Bayer, el ingeniero de Kodak que lo patentó en 1976.</p>
+
+<figure>
+  <svg class="scene" id="fig-bayer" viewBox="0 0 760 300" role="img" aria-label="Mosaico de Bayer: una cuadrícula de filtros rojos, verdes y azules en la que la mitad son verdes. Cada píxel final recibe los otros dos canales de sus vecinos"></svg>
+  <figcaption><b>Figura 1.</b> Matriz de Bayer: cada fotodiodo tiene delante un filtro de un solo color. En el recuadro, un fotodiodo verde rodeado de vecinos rojos y azules.</figcaption>
+</figure>
+
+<p>El mosaico tiene <strong>el doble de filtros verdes que rojos o azules</strong>. No es un capricho: el ojo es mucho más sensible al verde, y es en ese canal donde percibimos la mayor parte del detalle y la luminosidad. Dedicarle más fotodiodos da imágenes más nítidas y con menos ruido aparente.</p>
+
+<details>
+  <summary>Para curiosos: no todas las cámaras usan Bayer</summary>
+  <p>Fujifilm usa en muchas de sus cámaras la matriz <strong>X-Trans</strong>, con un patrón de 6 × 6 más irregular. Los sensores <strong>Foveon</strong> de Sigma apilan tres capas de silicio, aprovechando que cada color penetra a una profundidad distinta, y miden los tres canales en cada punto. Y algunas cámaras, como las Leica Monochrom, prescinden de los filtros: solo hacen fotos en blanco y negro, pero cada fotodiodo recibe toda la luz y no hay nada que interpolar, así que ganan sensibilidad y nitidez.</p>
+</details>
+
+<h2 id="interpolacion"><span class="n">3</span>Reconstruir el color que falta</h2>
+<p>Con la matriz de Bayer, cada fotodiodo conoce <strong>uno</strong> de los tres canales. Pero cada píxel de la foto final necesita los tres. Los dos que faltan se estiman a partir de los fotodiodos vecinos, que sí los han medido. Este proceso se llama <strong>interpolación cromática</strong> o, en inglés, <em>demosaicing</em>: deshacer el mosaico.</p>
+<p>En su versión más sencilla, basta con promediar. Un fotodiodo verde tiene vecinos rojos a izquierda y derecha, y vecinos azules arriba y abajo. Su rojo será la media de los rojos vecinos, y su azul, la media de los azules:</p>
+
+<figure>
+  <svg class="scene" id="fig-interpolacion" viewBox="0 0 760 270" role="img" aria-label="Un fotodiodo verde que mide 150, con vecinos rojos de 120 y 130 y vecinos azules de 60 y 70. El píxel resultante es rojo 125, verde 150 y azul 65"></svg>
+  <figcaption><b>Figura 2.</b> Interpolación por promedio: el verde lo mide el propio fotodiodo; el rojo y el azul se estiman con la media de sus vecinos. El píxel final es (125, 150, 65).</figcaption>
+</figure>
+
+<p>Las cámaras y los programas de revelado usan algoritmos mucho más elaborados: detectan bordes para no promediar a través de ellos y aprovechan que los tres canales suelen variar juntos. Aun así, es una estimación, y por eso <strong>dos programas pueden revelar el mismo RAW con detalles ligeramente distintos</strong>.</p>
+
+<h2 id="bits"><span class="n">4</span>Cuántos niveles: 8, 12 o 14 bits</h2>
+<p>Al convertir la carga de cada fotodiodo en un número, la cámara tiene un número limitado de escalones para hacerlo. Un JPEG guarda cada canal en un byte (8 bits): <strong>256 niveles</strong>, del 0 al 255. Un archivo RAW guarda normalmente <strong>12 o 14 bits</strong> por fotodiodo, es decir, muchos más escalones:</p>
+
+<table>
+  <thead>
+    <tr><th>Bits</th><th>Niveles</th><th>Dónde</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>8</td><td>256</td><td>JPEG, la mayoría de pantallas y la web</td></tr>
+    <tr><td>12</td><td>4096</td><td>RAW de muchas cámaras</td></tr>
+    <tr><td>14</td><td>16 384</td><td>RAW de la mayoría de cámaras actuales</td></tr>
+    <tr><td>16</td><td>65 536</td><td>TIFF o PSD de 16 bits, para editar sin pérdidas</td></tr>
+  </tbody>
+</table>
+
+<p>Esa reserva de niveles es la que permite levantar las sombras o recuperar las luces en el revelado sin que aparezcan saltos bruscos en los degradados, el temido <strong>bandeado</strong> de los cielos. Con solo 256 niveles, al estirar una zona los escalones se separan y se hacen visibles.</p>
+
+<h2 id="revelado"><span class="n">5</span>Del RAW al JPEG: el revelado</h2>
+<p>Lo que sale del sensor todavía no es una foto: es una cuadrícula de valores sueltos, uno por fotodiodo, con un tinte verdoso y muy poco contraste. Convertirlo en una imagen es el <strong>revelado</strong>, un nombre heredado del laboratorio químico. Lo hace la propia cámara cuando dispara en JPEG, o tu programa (Lightroom, Capture One, darktable…) cuando abres un RAW.</p>
+
+<figure>
+  <svg class="scene" id="fig-revelado" viewBox="0 0 760 250" role="img" aria-label="Cadena de revelado: datos del sensor, interpolación, balance de blancos, espacio de color, curva y ajustes, y JPEG de 8 bits. El RAW guarda los datos del sensor antes de todos estos pasos"></svg>
+  <figcaption><b>Figura 3.</b> El revelado, paso a paso. El RAW guarda los datos del principio de la cadena; el JPEG, el resultado del final.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Interpolación cromática</strong>: de un canal por fotodiodo a tres canales por píxel.</li>
+  <li><strong>Balance de blancos</strong>: corrige el color de la luz de la escena (lo vemos enseguida).</li>
+  <li><strong>Conversión a un espacio de color</strong>: los filtros del sensor no tienen exactamente los colores de los primarios de sRGB o de Adobe RGB. Un <strong>perfil de cámara</strong> traduce los valores del sensor a ese espacio. Es aquí donde cada marca, y cada programa, imprime su carácter: por eso hablamos de «los colores de Canon» o de «los tonos de piel de Fujifilm».</li>
+  <li><strong>Curva tonal y ajustes</strong>: la gamma, el contraste, la saturación, el enfoque, la reducción de ruido… En la cámara, todo esto lo deciden el estilo de imagen o la simulación de película que tengas elegidos.</li>
+  <li><strong>Reducción a 8 bits y compresión</strong>: si el resultado es un JPEG, se queda con 256 niveles por canal y se comprime, descartando información para que ocupe menos.</li>
+</ol>
+
+<div class="key"><b>Un RAW son los datos; un JPEG, una interpretación.</b> El RAW conserva lo que midió el sensor antes de tomar ninguna decisión. El JPEG ya lleva aplicadas todas, y lo que descartó no se puede recuperar.</div>
+
+<h2 id="balance"><span class="n">6</span>El balance de blancos</h2>
+<p>La luz no tiene siempre el mismo color. La de una bombilla incandescente es muy anaranjada; la del mediodía, neutra; la de la sombra en un día despejado, azulada, porque solo la ilumina el cielo. Nuestro cerebro se adapta y seguimos viendo blanca una hoja de papel bajo cualquiera de ellas, pero el sensor no: registra lo que le llega. Bajo una bombilla, la hoja refleja mucha más luz roja que azul, y el sensor la mide anaranjada.</p>
+<p>El <strong>balance de blancos</strong> lo corrige <strong>multiplicando cada canal por un factor distinto</strong>, de forma que lo que debería ser neutro quede con los tres canales iguales. Si una tarjeta gris se ha registrado como <code>(200, 150, 90)</code>, basta con multiplicar el rojo por 0,75 y el azul por 1,67 para obtener <code>(150, 150, 150)</code>: un gris neutro. Esos mismos factores se aplican a toda la foto. Cuando usas el cuentagotas del balance de blancos sobre algo que sabes que es gris, el programa calcula justamente esos factores.</p>
+<p>En un JPEG, el balance de blancos ya está aplicado: corregirlo después es volver a multiplicar sobre valores redondeados y recortados, y se pierde calidad. En un RAW, en cambio, solo es una anotación junto a los datos del sensor, y puedes cambiarlo cuantas veces quieras sin perder nada.</p>
+
+<details>
+  <summary>Para curiosos: grados Kelvin</summary>
+  <p>El color de la luz se suele expresar como <strong>temperatura de color</strong>, en grados Kelvin: unos 2700 K para una bombilla incandescente, unos 5500 K para la luz del día y 7000 K o más para la sombra. Los números van al revés de la intuición: cuanto más alta la temperatura, más azulada la luz. Cuando eliges 3200 K en la cámara, le estás diciendo cuál es el color de la luz de la escena, y ella aplica los factores que la neutralizan.</p>
+</details>
+
+<h2 id="quemados"><span class="n">7</span>Canales quemados y el histograma</h2>
+<p>Cada fotodiodo tiene un límite: cuando su cubo se llena, ya no puede contar más luz. Toda la luz que llegue a partir de ahí se pierde, y el valor se queda en el máximo (4095 o 16 383 en el RAW, 255 en el JPEG). Ese canal está <strong>quemado</strong>.</p>
+<p>No hace falta que los tres canales lleguen al máximo para perder información. Un cielo azul muy luminoso puede tener el azul al máximo y los otros dos por debajo: se ve azul, no blanco, pero todas las nubes y los degradados de esa zona han quedado con el mismo valor de azul, y ese detalle ya no se puede recuperar. Algo parecido pasa con las flores rojas muy saturadas, que pierden toda su textura con el rojo al máximo.</p>
+<p>Por eso es tan útil el <strong>histograma por canales</strong>: muestra cuántos píxeles hay en cada nivel para el rojo, el verde y el azul por separado, y revela un canal pegado al borde derecho aunque el histograma de luminosidad parezca correcto.</p>
+
+<details>
+  <summary>Para curiosos: el histograma de la cámara miente un poco</summary>
+  <p>El histograma que muestra la cámara no se calcula con el RAW, sino con el JPEG de vista previa que genera con tus ajustes de estilo, contraste y balance de blancos. Por eso suele avisar de luces quemadas antes de que el RAW lo esté de verdad: a menudo queda algo de margen que se puede recuperar al revelar.</p>
+</details>
+
+<h2 id="simulacion"><span class="n">8</span>Pruébalo tú</h2>
+<p>Elige con qué luz se ilumina la escena y qué balance de blancos aplica la cámara. Verás cómo registra el sensor cuatro objetos y cómo quedan después de corregir. Prueba a acertar con el balance y a equivocarte a propósito: con la luz de una bombilla y el balance de «luz de día», todo queda anaranjado.</p>
+
+<div class="sim" id="simulacion-balance">
+  <div class="controls">
+    <div class="row" id="luces">
+      <span class="name">Luz de la escena</span>
+      <button type="button" data-luz="bombilla">Bombilla</button><button type="button" data-luz="fluorescente">Fluorescente</button><button type="button" data-luz="dia">Luz de día</button><button type="button" data-luz="sombra">Sombra</button>
+    </div>
+    <div class="row" id="balances">
+      <span class="name">Balance de blancos</span>
+      <button type="button" data-balance="bombilla">Bombilla</button><button type="button" data-balance="fluorescente">Fluorescente</button><button type="button" data-balance="dia">Luz de día</button><button type="button" data-balance="sombra">Sombra</button>
+    </div>
+  </div>
+  <div class="muestras" id="muestras" aria-live="polite"></div>
+  <div class="status" id="estado-balance" aria-live="polite"></div>
+</div>
+<p class="note">Valores simplificados para que se aprecie el efecto. Un sensor real no da directamente estos colores: aquí se muestran ya interpolados y con la curva aplicada.</p>
+
+<h2 id="resumen"><span class="n">9</span>En resumen</h2>
+<ul>
+  <li>Los <strong>fotodiodos</strong> solo miden cuánta luz les llega, no su color.</li>
+  <li>La <strong>matriz de Bayer</strong> pone un filtro rojo, verde o azul delante de cada uno, con el doble de verdes.</li>
+  <li>La <strong>interpolación cromática</strong> estima los dos canales que faltan en cada píxel a partir de los vecinos.</li>
+  <li>Un RAW guarda <strong>12 o 14 bits</strong> por fotodiodo (4096 o 16 384 niveles); un JPEG, 8 bits por canal (256 niveles).</li>
+  <li>El <strong>revelado</strong> interpola, aplica el balance de blancos, convierte a un espacio de color con un perfil de cámara y aplica la curva y los ajustes. <strong>El RAW son los datos; el JPEG, una interpretación.</strong></li>
+  <li>El <strong>balance de blancos</strong> multiplica cada canal por un factor para que lo neutro quede neutro. En un RAW se puede cambiar sin perder nada.</li>
+  <li>Un canal al máximo está <strong>quemado</strong> aunque los otros no lo estén. El <strong>histograma por canales</strong> lo delata.</li>
+</ul>
+
+<p class="pie">Los dibujos y los valores son esquemas simplificados. Los colores de las muestras dependen de la pantalla en la que se vean.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const css = (r, g, b) => 'rgb(' + r + ', ' + g + ', ' + b + ')';
+  // Colores de los filtros en los dibujos (son el contenido de las figuras).
+  const FILTRO = {R: css(214, 64, 64), G: css(60, 170, 90), B: css(60, 100, 220)};
+  const BLANCO = css(255, 255, 255);
+
+  function el(padre, tipo, atributos, texto){
+    const e = document.createElementNS(NS, tipo);
+    for (const k in atributos) e.setAttribute(k, atributos[k]);
+    if (texto !== undefined) e.textContent = texto;
+    padre.appendChild(e);
+    return e;
+  }
+
+  function flecha(svg, x1, y1, x2, y2){
+    el(svg, 'line', {x1, y1, x2: x2 - 8, y2, class: 'flecha'});
+    el(svg, 'path', {d: `M${x2} ${y2} L${x2 - 10} ${y2 - 5} L${x2 - 10} ${y2 + 5} Z`, class: 'punta'});
+  }
+
+  // Figura 1: mosaico de Bayer (filas RGRG… y GBGB…) y un fotodiodo verde con sus vecinos.
+  (function(){
+    const svg = document.getElementById('fig-bayer');
+    if (!svg) return;
+    const lado = 34, filas = 8, cols = 12, x0 = 40, y0 = 14;
+    for (let f = 0; f < filas; f++){
+      for (let c = 0; c < cols; c++){
+        const canal = f % 2 === 0 ? (c % 2 === 0 ? 'R' : 'G') : (c % 2 === 0 ? 'G' : 'B');
+        el(svg, 'rect', {x: x0 + c*lado, y: y0 + f*lado, width: lado - 2, height: lado - 2, fill: FILTRO[canal]});
+        el(svg, 'text', {x: x0 + c*lado + (lado - 2)/2, y: y0 + f*lado + 21, class: 'lbl-celda', fill: BLANCO}, canal);
+      }
+    }
+    // Recuadro 3 × 3 centrado en el verde de la fila 2, columna 3 (contando desde 0): rojos a los lados, azules arriba y abajo.
+    el(svg, 'rect', {x: x0 + 2*lado - 3, y: y0 + lado - 3, width: 3*lado + 4, height: 3*lado + 4, class: 'marco'});
+    const xt = x0 + cols*lado + 150;
+    el(svg, 'text', {x: xt, y: 70, class: 'lbl lbl-t'}, 'Mitad de los filtros: verdes');
+    el(svg, 'text', {x: xt, y: 94, class: 'lbl'}, 'Una cuarta parte: rojos');
+    el(svg, 'text', {x: xt, y: 118, class: 'lbl'}, 'Una cuarta parte: azules');
+    el(svg, 'text', {x: xt, y: 176, class: 'lbl lbl-t'}, 'En el recuadro:');
+    el(svg, 'text', {x: xt, y: 200, class: 'lbl'}, 'un fotodiodo verde,');
+    el(svg, 'text', {x: xt, y: 224, class: 'lbl'}, 'con rojos a los lados');
+    el(svg, 'text', {x: xt, y: 248, class: 'lbl'}, 'y azules arriba y abajo');
+  })();
+
+  // Figura 2: interpolación por promedio de un fotodiodo verde.
+  (function(){
+    const svg = document.getElementById('fig-interpolacion');
+    if (!svg) return;
+    const lado = 70, x0 = 60, y0 = 25;
+    const vecindad = [
+      [['G', ''], ['B', '60'], ['G', '']],
+      [['R', '120'], ['G', '150'], ['R', '130']],
+      [['G', ''], ['B', '70'], ['G', '']]
+    ];
+    vecindad.forEach((fila, f) => fila.forEach(([canal, valor], c) => {
+      const x = x0 + c*lado, y = y0 + f*lado, usada = valor !== '';
+      el(svg, 'rect', {x, y, width: lado - 4, height: lado - 4, fill: FILTRO[canal], 'fill-opacity': usada ? 1 : 0.3});
+      el(svg, 'text', {x: x + (lado - 4)/2, y: y + 26, class: 'lbl-celda', fill: BLANCO}, canal);
+      if (usada) el(svg, 'text', {x: x + (lado - 4)/2, y: y + 48, class: 'lbl-celda', fill: BLANCO}, valor);
+    }));
+    el(svg, 'rect', {x: x0 + lado - 4, y: y0 + lado - 4, width: lado + 4, height: lado + 4, class: 'marco'});
+    flecha(svg, 290, 128, 360, 128);
+    const xt = 545;
+    el(svg, 'text', {x: xt, y: 62, class: 'lbl'}, 'Rojo = (120 + 130) ÷ 2 = 125');
+    el(svg, 'text', {x: xt, y: 92, class: 'lbl'}, 'Verde = 150 (medido)');
+    el(svg, 'text', {x: xt, y: 122, class: 'lbl'}, 'Azul = (60 + 70) ÷ 2 = 65');
+    el(svg, 'rect', {x: xt - 60, y: 150, width: 120, height: 56, rx: 4, fill: css(125, 150, 65)});
+    el(svg, 'text', {x: xt, y: 232, class: 'lbl lbl-t'}, 'Píxel final: (125, 150, 65)');
+  })();
+
+  // Figura 3: la cadena de revelado.
+  (function(){
+    const svg = document.getElementById('fig-revelado');
+    if (!svg) return;
+    const pasos = [['Datos del', 'sensor'], ['Interpolación', 'cromática'], ['Balance', 'de blancos'], ['Espacio', 'de color'], ['Curva', 'y ajustes'], ['JPEG', '8 bits']];
+    const ancho = 104, hueco = 22, x0 = (760 - (6*ancho + 5*hueco))/2, y = 70, alto = 72;
+    pasos.forEach(([a, b], i) => {
+      const x = x0 + i*(ancho + hueco);
+      el(svg, 'rect', {x, y, width: ancho, height: alto, rx: 6, class: i === 0 ? 'caja caja-raw' : 'caja'});
+      el(svg, 'text', {x: x + ancho/2, y: y + 31, class: 'lbl lbl-t lbl-sm'}, a);
+      el(svg, 'text', {x: x + ancho/2, y: y + 50, class: 'lbl lbl-t lbl-sm'}, b);
+      if (i < pasos.length - 1) flecha(svg, x + ancho + 2, y + alto/2, x + ancho + hueco - 2, y + alto/2);
+    });
+    el(svg, 'text', {x: x0, y: 40, class: 'lbl lbl-acento lbl-inicio'}, 'El RAW guarda esto');
+    el(svg, 'text', {x: x0 + 5*(ancho + hueco) + ancho, y: 40, class: 'lbl lbl-acento lbl-fin'}, 'El JPEG guarda esto');
+    el(svg, 'text', {x: 380, y: 190, class: 'lbl lbl-sm'}, 'Con un RAW, todos los pasos intermedios los decides tú al revelar;');
+    el(svg, 'text', {x: 380, y: 212, class: 'lbl lbl-sm'}, 'con un JPEG, ya los ha decidido la cámara.');
+  })();
+
+  // Simulación: color de la luz × balance de blancos.
+  const caja = document.getElementById('simulacion-balance');
+  if (!caja) return;
+  // Cómo registra el sensor un gris medio (160, 160, 160 a la luz del día) con cada luz.
+  const LUZ = {
+    bombilla: {nombre: 'bombilla', gris: [230, 160, 85]},
+    fluorescente: {nombre: 'fluorescente', gris: [150, 172, 135]},
+    dia: {nombre: 'luz de día', gris: [160, 160, 160]},
+    sombra: {nombre: 'sombra', gris: [128, 160, 205]}
+  };
+  // Los objetos, con el color que tienen a la luz del día.
+  const OBJETOS = [['Tarjeta gris', [160, 160, 160]], ['Papel blanco', [235, 235, 235]], ['Piel', [224, 172, 140]], ['Camiseta azul', [70, 110, 190]]];
+  const muestras = document.getElementById('muestras');
+  const estado = document.getElementById('estado-balance');
+  let luz = 'bombilla', balance = 'dia';
+
+  const limitar = v => Math.max(0, Math.min(255, Math.round(v)));
+  const bajoLuz = (color, l) => color.map((v, i) => limitar(v * LUZ[l].gris[i] / 160));
+  const corregir = (color, b) => color.map((v, i) => limitar(v * 160 / LUZ[b].gris[i]));
+
+  function fila(titulo, colores){
+    const t = document.createElement('div'); t.className = 'titulo'; t.textContent = titulo; muestras.appendChild(t);
+    colores.forEach(c => {
+      const d = document.createElement('div');
+      const celda = document.createElement('div'); celda.className = 'celda'; celda.style.background = css(...c);
+      const v = document.createElement('div'); v.className = 'valor'; v.textContent = c.join(', ');
+      d.append(celda, v); muestras.appendChild(d);
+    });
+  }
+
+  function pintar(){
+    caja.querySelectorAll('[data-luz]').forEach(b => { const on = b.dataset.luz === luz; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    caja.querySelectorAll('[data-balance]').forEach(b => { const on = b.dataset.balance === balance; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    muestras.textContent = '';
+    const vacio = document.createElement('div'); vacio.className = 'vacio'; muestras.appendChild(vacio);
+    OBJETOS.forEach(([nombre]) => { const c = document.createElement('div'); c.className = 'cab'; c.textContent = nombre; muestras.appendChild(c); });
+    const registrados = OBJETOS.map(([, c]) => bajoLuz(c, luz));
+    const corregidos = registrados.map(c => corregir(c, balance));
+    fila('Lo que registra el sensor', registrados);
+    fila('Tras el balance de blancos', corregidos);
+
+    estado.textContent = '';
+    const [r, g, b] = corregidos[0];
+    const chip = document.createElement('span');
+    const verde = g - (r + b)/2;
+    chip.className = 'chip ko';
+    if (Math.abs(r - b) <= 4 && Math.abs(verde) <= 4){ chip.className = 'chip ok'; chip.textContent = 'La tarjeta gris queda neutra: balance correcto'; }
+    else if (verde > 8 && Math.abs(r - b) < verde){ chip.textContent = 'Dominante verdosa: típica de los fluorescentes sin corregir'; }
+    else if (verde < -8 && Math.abs(r - b) < -verde){ chip.textContent = 'Dominante magenta: se ha corregido un verde que no había'; }
+    else if (r > b){ chip.textContent = 'Dominante cálida: la luz era más anaranjada de lo que cree la cámara'; }
+    else { chip.textContent = 'Dominante fría: la luz era más azulada de lo que cree la cámara'; }
+    estado.appendChild(chip);
+    const info = document.createElement('span'); info.className = 'chip';
+    info.textContent = 'Tarjeta gris corregida: (' + r + ', ' + g + ', ' + b + ')';
+    estado.appendChild(info);
+  }
+
+  caja.querySelectorAll('[data-luz]').forEach(b => b.addEventListener('click', () => { luz = b.dataset.luz; pintar(); }));
+  caja.querySelectorAll('[data-balance]').forEach(b => b.addEventListener('click', () => { balance = b.dataset.balance; pintar(); }));
+  pintar();
+})();
+</script>

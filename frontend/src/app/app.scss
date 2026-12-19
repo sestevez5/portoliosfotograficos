@@ -21,10 +21,40 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+// En las páginas con data.cabeceraFija («Recursos») la franja queda fija arriba: solo se desplaza el
+// contenido. Con fondo opaco para que el texto no se vea por debajo.
+.barra-sesion--fija {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-bg);
+}
+
 .barra-sesion__derecha {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+// Enlace a «Recursos», el primero de los controles de la derecha.
+.barra-sesion__enlace {
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--transition);
+  // Mientras «Recursos» no está disponible es un <button>: sin su aspecto de botón.
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &--activo {
+    color: var(--color-text);
+  }
 }
 
 .brand {
