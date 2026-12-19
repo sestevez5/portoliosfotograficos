@@ -1,0 +1,71 @@
+.hero {
+  padding: var(--space-4) 0 var(--space-4);
+  max-width: 46rem; // el mismo ancho que la lista
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    margin-bottom: var(--space-2);
+  }
+}
+
+.hero__entradilla {
+  font-size: 1.25rem;
+}
+
+// Por qué existe la sección: un párrafo del autor bajo la entradilla.
+.hero__motivacion {
+  margin-top: var(--space-3);
+  font-family: var(--font-display); // su cursiva está cargada; la de Inter no
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+// Advertencia sobre el rigor de los tutoriales: más sobria y discreta que la motivación.
+.hero__aviso {
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--color-border);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+// Una lista sobria, de lectura: cada recurso separado del siguiente por una línea fina.
+.recursos {
+  max-width: 46rem;
+  padding-bottom: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.recurso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+
+  h2 {
+    font-size: 1.75rem;
+    transition: color var(--transition);
+  }
+
+  &:hover h2,
+  &:focus-visible h2 {
+    color: var(--color-text-muted);
+  }
+}
+
+.empty-state {
+  padding: var(--space-4) 0;
+  color: var(--color-text-muted);
+}

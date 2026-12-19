@@ -38,6 +38,19 @@ export const routes: Routes = [
         path: 'recuperar-contrasenya/nueva',
         loadComponent: () => import('./features/nueva-contrasenya/nueva-contrasenya').then((m) => m.NuevaContrasenya),
       },
+      // «Recursos»: recursos estáticos sobre fotografía, para cualquiera (ver features/recursos/recursos.ts).
+      // Antes que las rutas de parámetros; "recursos" está reservado igual que "admin".
+      // data.cabeceraFija: la franja superior queda fija arriba y solo se desplaza el contenido.
+      {
+        path: 'recursos',
+        data: { cabeceraFija: true },
+        loadComponent: () => import('./features/recursos/recursos-lista').then((m) => m.RecursosLista),
+      },
+      {
+        path: 'recursos/:recurso',
+        data: { cabeceraFija: true },
+        loadComponent: () => import('./features/recursos/recurso-detalle').then((m) => m.RecursoDetalle),
+      },
       // Páginas del usuario con la sesión iniciada (menú del usuario). Sin sesión, a la portada.
       // "perfil" está reservado igual que "admin".
       {

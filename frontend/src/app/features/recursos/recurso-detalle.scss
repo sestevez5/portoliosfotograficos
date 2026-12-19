@@ -1,0 +1,47 @@
+// Sin encapsulación (ver recurso-detalle.ts): todo cuelga de .recurso-detalle.
+// Columna de lectura estrecha; las imágenes y las figuras tienen el mismo ancho que el texto.
+$columna: 50rem;
+
+.recurso-detalle {
+  max-width: $columna;
+  margin: 0 auto;
+  padding-bottom: var(--space-5);
+}
+
+.recurso-detalle__volver {
+  display: inline-block;
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color var(--transition);
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.recurso-detalle__cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    line-height: 1.05;
+  }
+}
+
+.recurso-detalle__entradilla {
+  font-size: 1.25rem;
+}
+
+.recurso-detalle__vacio {
+  padding: var(--space-4) 0;
+}
+
+// El contenido de cada recurso (public/recursos/<id>.html, dentro de .recurso-detalle__contenido)
+// tiene su estética común en public/recursos/estilos.css, que carga recurso-detalle.ts.

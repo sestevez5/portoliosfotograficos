@@ -2,9 +2,16 @@
   <!-- Franja superior estrecha: la marca a la izquierda; el tema y la sesión del usuario a la derecha.
        No se muestra en la vista limpia. -->
   @if (!vistaLimpia()) {
-    <div class="barra-sesion">
+    <div class="barra-sesion" [class.barra-sesion--fija]="cabeceraFija()">
       <a class="brand" routerLink="/">Portfolios fotográficos<span>.</span></a>
       <div class="barra-sesion__derecha">
+        <!-- «Recursos» aún no está disponible: mientras recursosDisponibles sea false, en lugar del enlace hay
+             un botón que lo avisa (las rutas y las páginas de /recursos siguen ahí). -->
+        @if (recursosDisponibles) {
+          <a class="barra-sesion__enlace" routerLink="/recursos" routerLinkActive="barra-sesion__enlace--activo">Recursos</a>
+        } @else {
+          <button type="button" class="barra-sesion__enlace" (click)="avisoRecursos.set(true)">Recursos</button>
+        }
         <app-selector-tema />
         <!-- El marco de las fotos solo tiene sentido en la página de una colección. -->
         @if (enColeccion()) {
@@ -35,4 +42,11 @@
   <main class="site-main">
     <router-outlet />
   </main>
+
+  <app-notificacion
+    [abierto]="avisoRecursos()"
+    titulo="Recursos"
+    mensaje="Los recursos aún no están disponibles."
+    (cerrado)="avisoRecursos.set(false)"
+  />
 </div>

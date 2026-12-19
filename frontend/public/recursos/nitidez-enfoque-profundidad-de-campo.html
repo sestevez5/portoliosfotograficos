@@ -1,0 +1,459 @@
+<!--
+  «Nitidez, enfoque, profundidad de campo y círculo de confusión».
+  Fragmento de la sección «Recursos» (ver frontend/src/app/features/recursos/recursos.ts): el título y
+  la entradilla los pone la página (indice.json). La estética común está en /recursos/estilos.css; aquí solo los
+  estilos de sus dibujos, limitados a .nitidez.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: los dibujos de lentes que genera su script. Lo común (índice,
+     ideas clave, «Para curiosos», figuras, tablas, simulación…) está en /recursos/estilos.css. */
+  .nitidez .axis { stroke: var(--muted); stroke-dasharray: 3 5; stroke-width: 1; }
+  .nitidez .lens { fill: var(--lensfill); stroke: var(--lens); stroke-width: 1.6; }
+  .nitidez .diaph { fill: var(--diaph); }
+  .nitidez .sensor { stroke: var(--sensor); stroke-width: 3.5; }
+  .nitidez .ghost { stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 6 5; }
+  .nitidez .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  .nitidez .arrowhead { fill: var(--muted); }
+  .nitidez .lbl { font: 15px var(--font-body); fill: var(--text2); }
+  .nitidez .lbl-t { font-weight: 600; fill: var(--text); }
+  .nitidez .lbl-sm { font-size: 13px; }
+  .nitidez .lbl-band { fill: var(--accent); font-weight: 600; }
+  .nitidez .band { fill: var(--accent); fill-opacity: .13; }
+  .nitidez .bandedge { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .nitidez .focusline { stroke: var(--accent); stroke-width: 2; }
+  .nitidez .tol { stroke: var(--accent); stroke-width: 5; }
+  .nitidez .tolcap { stroke: var(--accent); stroke-width: 1.5; }
+  .nitidez .ok { fill: var(--ok); font-weight: 700; }
+  .nitidez .ko { fill: var(--ko); font-weight: 700; }
+  .nitidez .dots { display: block; margin-left: auto; margin-right: auto; max-width: 100%; background: var(--card); }
+  .nitidez .dot { fill: var(--text); }
+</style>
+
+<div class="nitidez">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#nitidez">Nitidez</a></li>
+    <li><a href="#enfoque">Enfoque</a></li>
+    <li><a href="#dos-puntos">Dos puntos a la misma distancia</a></li>
+    <li><a href="#distancias">Dos puntos a distinta distancia</a></li>
+    <li><a href="#ojos">Nuestros ojos tienen un límite</a></li>
+    <li><a href="#circulo">El círculo de confusión</a></li>
+    <li><a href="#pdc">La profundidad de campo</a></li>
+    <li><a href="#factores">¿De qué depende?</a></li>
+    <li><a href="#simulacion">Pruébalo tú</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>Seguro que has oído hablar de nitidez, enfoque y profundidad de campo, y que tienes una idea intuitiva bastante acertada de lo que significan. Este tutorial es para quien quiere entender un poco mejor qué hay detrás.</p>
+<p>La fotografía es, ante todo, arte, y hay grandes fotógrafos que nunca han necesitado meterse en estos detalles. Es un camino perfectamente válido. Pero detrás de cada foto hay también un mundo fascinante de ciencia e ingeniería, y conocerlo ayuda a decidir mejor. Leonardo da Vinci, que fue a la vez pintor e ingeniero, no habría elegido entre uno y otro: se complementan.</p>
+<p>No hacen falta matemáticas. Los dibujos son esquemas simplificados y, en algún momento, sacrificaré precisión a cambio de claridad. Si te pica la curiosidad, abre los recuadros <em>«Para curiosos»</em>: amplían la explicación, pero puedes saltártelos sin perder el hilo.</p>
+
+<h3>Una idea de partida: una foto es un montón de puntos</h3>
+<p>Al hacer una foto capturamos luz. Simplificando mucho, esa luz tiene dos características: <strong>intensidad</strong> (cuánta luz hay) y <strong>color</strong>. Podemos imaginar cualquier imagen como un enorme mosaico de puntos, cada uno con su intensidad y su color. Guarda esta idea, porque todo lo que sigue gira a su alrededor: <em>qué le pasa a cada punto de la escena en su viaje hasta el sensor</em>.</p>
+
+<h2 id="nitidez"><span class="n">1</span>Nitidez</h2>
+<p>Para hablar de nitidez ni siquiera necesitamos una cámara: basta con mirar. Decimos que algo se ve nítido cuando:</p>
+<ul>
+  <li>distinguimos con claridad los detalles pequeños, aunque estén muy juntos, y</li>
+  <li>los bordes de las cosas aparecen bien definidos, sin halos ni contornos difusos.</li>
+</ul>
+<p>La nitidez es, por tanto, una <strong>impresión</strong>: depende en parte de quién mira, desde dónde y en qué condiciones. Lo tendremos muy presente más adelante.</p>
+<details>
+  <summary>Para curiosos: dos ingredientes de la nitidez</summary>
+  <p>En fotografía, esas dos ideas tienen nombre propio. La <strong>resolución</strong> es la capacidad de separar detalles muy próximos. La <strong>acutancia</strong> es lo marcado que resulta el paso de una zona a otra en un borde. Una foto puede tener mucha resolución y poca acutancia (y parecer «blanda»), o al revés.</p>
+</details>
+
+<h2 id="enfoque"><span class="n">2</span>Enfoque</h2>
+<p>Ahora sí, entramos en la cámara. Una de las primeras cosas que hacemos al fotografiar es enfocar. Pero ¿qué significa exactamente?</p>
+<p>Pensemos en un único punto de la escena, por ejemplo un pequeño brillo sobre un objeto. Ese punto lanza luz en todas direcciones, pero el objetivo solo recoge la que entra por su abertura: un <strong>cono de rayos</strong> que se abre desde el punto hasta la lente.</p>
+<p>La lente desvía esos rayos para que vuelvan a juntarse al otro lado. Al lugar donde se reúnen lo llamaremos <strong>punto imagen</strong>.</p>
+<div class="key"><b>Un punto está enfocado</b> cuando sus rayos se reúnen justo sobre el sensor. Así, un punto de la escena se convierte en un punto en la foto.</div>
+
+<figure>
+  <svg class="scene" id="fig1" role="img" aria-label="Un punto de la escena enfocado: sus rayos se reúnen justo en el sensor"></svg>
+  <figcaption><b>Figura 1.</b> Punto enfocado. El cono de luz que sale del punto atraviesa la lente y se cierra exactamente sobre el sensor.</figcaption>
+</figure>
+
+<p>¿Y si el sensor no está justo ahí? Entonces los rayos llegan a él repartidos en una pequeña mancha redonda: o ya se han cruzado y vuelven a separarse, o todavía no han terminado de juntarse. El punto ya no es un punto, es un <strong>círculo borroso</strong>. Decimos que está desenfocado.</p>
+
+<figure>
+  <div class="pair">
+    <svg class="scene" id="fig2a" role="img" aria-label="Sensor demasiado lejos: el punto se convierte en una mancha"></svg>
+    <svg class="scene" id="fig2b" role="img" aria-label="Sensor demasiado cerca: el punto se convierte en una mancha"></svg>
+  </div>
+  <figcaption><b>Figura 2.</b> Punto desenfocado. Arriba, el sensor está demasiado lejos de la lente: los rayos se han cruzado antes de llegar. Abajo, está demasiado cerca: los rayos aún no se han juntado (la línea discontinua indica dónde lo harían). En los dos casos el punto se convierte en una mancha.</figcaption>
+</figure>
+
+<p>Enfocar, por tanto, consiste en <strong>ajustar la distancia entre la lente y el sensor</strong> hasta que los rayos se reúnan justo encima de él. En los dibujos muevo el sensor porque se ve más claro; en una cámara real lo que se desplaza es el objetivo (o algunas de sus lentes). El efecto es el mismo.</p>
+
+<details>
+  <summary>Para curiosos: la forma de la mancha</summary>
+  <p>La mancha no es un anillo, sino un círculo relleno de luz. Y tiene la forma de la abertura del diafragma: si el diafragma tiene seis láminas, las luces desenfocadas aparecerán como pequeños hexágonos. Es la base de lo que los fotógrafos llaman <em>bokeh</em>.</p>
+</details>
+
+<h3>Enfocado no es lo mismo que nítido</h3>
+<p>Si algo está desenfocado, no se verá nítido. Pero lo contrario no siempre es cierto: podemos enfocar perfectamente y obtener una foto borrosa. Basta con que el sujeto se mueva, o con que nos tiemble el pulso, mientras el obturador está abierto: cada punto deja un rastro en lugar de un punto. El enfoque es una condición para la nitidez, pero no la única.</p>
+
+<details>
+  <summary>Para curiosos: el punto perfecto no existe</summary>
+  <p>Ni siquiera con un enfoque perfecto llega un punto de la escena al sensor como un punto matemático. La luz, al pasar por la abertura, se abre ligeramente (es la <strong>difracción</strong>), y ninguna lente es perfecta (tiene <strong>aberraciones</strong>). El resultado es siempre una mancha diminuta. Los dibujos de este tutorial son, por tanto, una idealización. Y por eso, como veremos, cerrar el diafragma al máximo no siempre mejora la nitidez.</p>
+</details>
+
+<h2 id="dos-puntos"><span class="n">3</span>Dos puntos a la misma distancia</h2>
+<p>Compliquemos un poco el dibujo con dos puntos, A y B, a la misma distancia de la cámara. Si están desenfocados, cada uno forma su mancha en el sensor y, como están cerca, las manchas se solapan: ya no sabemos dónde acaba uno y empieza el otro. Esa es, precisamente, la sensación de falta de nitidez.</p>
+
+<figure>
+  <svg class="scene" id="fig3" role="img" aria-label="Dos puntos desenfocados cuyas manchas se solapan en el sensor"></svg>
+  <figcaption><b>Figura 3.</b> A y B desenfocados. Sus manchas se mezclan en el sensor y no podemos separarlos.</figcaption>
+</figure>
+
+<p>Si enfocamos, los rayos de cada punto se reúnen justo en el sensor y cada punto de la escena vuelve a ser un punto en la foto, bien separado de su vecino.</p>
+
+<figure>
+  <svg class="scene" id="fig4" role="img" aria-label="Dos puntos enfocados: cada uno llega al sensor como un punto"></svg>
+  <figcaption><b>Figura 4.</b> A y B enfocados. Cada uno llega al sensor como un punto. Curiosidad: la imagen sale invertida (A queda abajo y B arriba); la cámara se encarga de darle la vuelta.</figcaption>
+</figure>
+
+<h2 id="distancias"><span class="n">4</span>Dos puntos a distinta distancia</h2>
+<p>Hasta ahora he hecho un poco de trampa: los dos puntos estaban a la misma distancia. Pongamos ahora A más lejos y B más cerca. Aquí aparece el problema: los rayos de cada punto se reúnen a distinta distancia detrás de la lente. <strong>Los puntos lejanos se reúnen más cerca de la lente y los cercanos, más lejos.</strong></p>
+<p>Si colocamos el sensor donde se reúnen los rayos de B, B queda enfocado y A se convierte en una mancha.</p>
+
+<figure>
+  <svg class="scene" id="fig5" role="img" aria-label="Enfocando B, el punto A queda desenfocado"></svg>
+  <figcaption><b>Figura 5.</b> Enfocamos B (el cercano). Los rayos de A se cruzan antes de llegar al sensor y forman una mancha.</figcaption>
+</figure>
+
+<p>Para enfocar A, sin tocar la escena, tenemos que acercar el sensor a la lente. Ahora A se ve como un punto… y B se ha convertido en una mancha.</p>
+
+<figure>
+  <svg class="scene" id="fig6" role="img" aria-label="Enfocando A, el punto B queda desenfocado"></svg>
+  <figcaption><b>Figura 6.</b> Misma escena, enfocando A (el lejano). Solo hemos movido el sensor (la línea discontinua marca dónde estaba). Ahora es B el que llega como mancha: sus rayos todavía no se han juntado.</figcaption>
+</figure>
+
+<p>Moviendo el sensor podemos enfocar uno u otro, pero no los dos a la vez. Y esto nos lleva a una conclusión que puede sorprender:</p>
+<div class="key"><b>En sentido estricto, solo hay un plano enfocado:</b> el de los puntos que están exactamente a la distancia a la que hemos enfocado. Todo lo que está más cerca o más lejos está, en mayor o menor medida, desenfocado.</div>
+<p>Entonces, ¿qué es esa «profundidad de campo», esa zona de la foto que vemos enfocada aunque tenga cierto fondo? Para entenderlo hay que salir un momento de la física y entrar en el terreno de la percepción.</p>
+
+<h2 id="ojos"><span class="n">5</span>Nuestros ojos tienen un límite</h2>
+<p>Afortunadamente, nuestra vista es imperfecta. Si una mancha es lo bastante pequeña, no somos capaces de distinguirla de un punto. Compruébalo: todos los dibujos de abajo son círculos de distinto tamaño. Míralos de cerca y luego aléjate dos o tres metros de la pantalla.</p>
+
+<svg class="dots" width="480" height="80" viewBox="0 0 480 80" role="img" aria-label="Círculos de tamaño creciente">
+  <circle class="dot" cx="45"  cy="40" r="0.6"/>
+  <circle class="dot" cx="120" cy="40" r="1"/>
+  <circle class="dot" cx="195" cy="40" r="1.6"/>
+  <circle class="dot" cx="270" cy="40" r="2.6"/>
+  <circle class="dot" cx="350" cy="40" r="4.5"/>
+  <circle class="dot" cx="430" cy="40" r="8"/>
+</svg>
+<p class="note note--centrada">De lejos, los más pequeños parecen puntos; los grandes siguen pareciendo círculos.</p>
+
+<p>En una foto ocurre lo mismo. Un punto ligeramente desenfocado produce en el sensor una mancha diminuta; si es lo bastante pequeña, en la foto final la veremos como un punto y diremos que está enfocado, aunque técnicamente no lo esté.</p>
+<p>Con todo esto en la batidora, ya podemos hablar del círculo de confusión.</p>
+
+<h2 id="circulo"><span class="n">6</span>El círculo de confusión</h2>
+<div class="key"><b>El círculo de confusión</b> es el tamaño máximo de mancha que todavía vemos como si fuera un punto. Funciona como un umbral: las manchas más pequeñas las percibimos enfocadas; las más grandes, borrosas.</div>
+<p>Hay un detalle importante: <strong>nadie mira el sensor</strong>. Lo que miramos es la foto final, en una pantalla o en papel, ampliada muchísimas veces respecto al tamaño del sensor. Por eso el círculo de confusión depende de cómo se vaya a ver la foto:</p>
+<ul>
+  <li>Si la vemos pequeña (en el móvil), las manchas también se ven pequeñas, y nos sirven manchas bastante grandes en el sensor.</li>
+  <li>Si la imprimimos en grande o nos acercamos mucho, las manchas crecen con la foto y empezamos a notarlas.</li>
+</ul>
+<p>Por eso una foto que parece perfectamente enfocada en el móvil puede delatar zonas blandas impresa en tamaño póster. ¿Te ha pasado alguna vez?</p>
+<p>Para tener un número de referencia: en una cámara de formato completo (sensor de 24×36 mm) se suele tomar como círculo de confusión una mancha de unos <strong>0,03 mm de diámetro</strong>, menos de la mitad del grosor de un pelo. En cámaras con un sensor más pequeño, como la mayoría de las APS-C, baja a unos 0,02 mm, porque la foto tiene que ampliarse más para verla al mismo tamaño.</p>
+<details>
+  <summary>Para curiosos: ¿de dónde sale ese 0,03 mm?</summary>
+  <p>Se obtiene suponiendo que miramos una copia de unos 20×25 cm a unos 25 cm de distancia, y que a esa distancia el ojo distingue detalles de unas dos décimas de milímetro. Si cambian el tamaño de la copia o la distancia, cambia el círculo de confusión. Más que una cifra exacta, es un acuerdo razonable.</p>
+  <p>Hay quien llama «círculo de confusión» a la mancha de cualquier punto desenfocado y «círculo de confusión admisible» al umbral. Aquí, para simplificar, uso el nombre corto para el umbral.</p>
+</details>
+
+<h2 id="pdc"><span class="n">7</span>La profundidad de campo</h2>
+<p>Ya tenemos todas las piezas.</p>
+<div class="key"><b>La profundidad de campo</b> es la zona, por delante y por detrás del plano enfocado, en la que las manchas son tan pequeñas que las vemos como puntos. Dicho de otra forma: es la zona que <em>percibimos</em> enfocada.</div>
+
+<figure>
+  <svg class="scene" id="fig7" role="img" aria-label="Profundidad de campo: A dentro de la zona, B fuera"></svg>
+  <figcaption><b>Figura 7.</b> La franja violeta es la profundidad de campo y la línea central, el plano de enfoque. La barra violeta junto al sensor indica el tamaño máximo de mancha que aceptamos (el círculo de confusión). La mancha de A es más pequeña: la veremos nítida. La de B la supera: la veremos borrosa. Los tamaños están exagerados.</figcaption>
+</figure>
+
+<p>En el dibujo, ninguno de los dos puntos está exactamente en el plano de enfoque, así que ninguno está enfocado en sentido estricto. Pero la mancha de A es más pequeña que el círculo de confusión, y en la foto la veremos como un punto: A está <strong>dentro</strong> de la profundidad de campo. B está más lejos del plano de enfoque, su mancha supera el umbral y en la foto se notará borroso.</p>
+<p>Observa también que la franja no es simétrica: se extiende algo más por detrás del plano enfocado que por delante. Como regla aproximada, a distancias medias, alrededor de un tercio queda por delante y dos tercios por detrás.</p>
+
+<h2 id="factores"><span class="n">8</span>¿De qué depende la profundidad de campo?</h2>
+<p>En todos los dibujos he rotulado «lente y diafragma», pero aún no hemos hablado del diafragma. Es el momento.</p>
+<p>El diafragma es una abertura regulable que deja pasar un cono de luz más ancho o más estrecho. Si lo cerramos, los conos de rayos se estrechan y las manchas de los puntos desenfocados se hacen más pequeñas. Más puntos quedan por debajo del círculo de confusión y, por tanto, <strong>la profundidad de campo crece</strong>.</p>
+
+<figure>
+  <div class="pair">
+    <svg class="scene" id="fig8a" role="img" aria-label="Diafragma abierto: poca profundidad de campo"></svg>
+    <svg class="scene" id="fig8b" role="img" aria-label="Diafragma cerrado: más profundidad de campo"></svg>
+  </div>
+  <figcaption><b>Figura 8.</b> Misma escena y mismo enfoque. Arriba, con el diafragma muy abierto, la franja nítida es estrecha y B queda fuera. Abajo, con el diafragma más cerrado, los conos son más finos, las manchas encogen y B entra en la profundidad de campo.</figcaption>
+</figure>
+
+<p>Estos son los factores principales:</p>
+<table>
+  <thead><tr><th>Factor</th><th>Más profundidad de campo</th><th>Menos profundidad de campo</th></tr></thead>
+  <tbody>
+    <tr><td><b>Diafragma</b></td><td>Más cerrado (número f alto: f/11, f/16)</td><td>Más abierto (número f bajo: f/1.8, f/2.8)</td></tr>
+    <tr><td><b>Distancia al sujeto</b></td><td>Enfocar lejos</td><td>Enfocar cerca (en macro, ¡son milímetros!)</td></tr>
+    <tr><td><b>Distancia focal</b></td><td>Gran angular (focal corta), desde el mismo sitio</td><td>Teleobjetivo (focal larga), desde el mismo sitio</td></tr>
+    <tr><td><b>Cómo se verá la foto</b></td><td>Pequeña o de lejos</td><td>Grande o de cerca</td></tr>
+  </tbody>
+</table>
+
+<details>
+  <summary>Para curiosos: no cierres el diafragma al máximo por sistema</summary>
+  <p>Cerrar el diafragma aumenta la profundidad de campo, pero a partir de cierto punto la difracción empieza a ablandar toda la imagen, incluida la zona enfocada. En formato completo suele notarse a partir de f/11–f/16, según la cámara. Por eso muchos objetivos dan su mejor nitidez en torno a f/5.6–f/8.</p>
+</details>
+
+<h2 id="simulacion"><span class="n">9</span>Pruébalo tú</h2>
+<p>Juega con los controles. A, B y C están a distintas distancias. Cambia el enfoque, abre o cierra el diafragma y elige cómo vas a ver la foto. Fíjate en cómo se mueve la franja violeta y en qué puntos quedan dentro.</p>
+
+<div class="sim" id="simulacion-box">
+  <div class="scroll"><svg class="scene" id="sim" role="img" aria-label="Simulación interactiva de enfoque y profundidad de campo"></svg></div>
+  <div class="controls">
+    <div class="row">
+      <span class="name">Enfoque</span>
+      <input type="range" id="focus" min="0" max="100" step="0.5" aria-label="Distancia de enfoque">
+    </div>
+    <div class="scale"><span>← cerca</span><span>lejos →</span></div>
+    <div class="row">
+      <span class="name">Enfocar en</span>
+      <button type="button" data-p="0">A</button><button type="button" data-p="1">B</button><button type="button" data-p="2">C</button>
+    </div>
+    <div class="row">
+      <span class="name">Diafragma</span>
+      <input type="range" id="ap" min="0" max="5" step="1" aria-label="Diafragma">
+      <output id="apOut"></output>
+    </div>
+    <div class="scale"><span>← abierto</span><span>cerrado →</span></div>
+    <div class="row">
+      <span class="name">Verás la foto en…</span>
+      <button type="button" data-c="11">el móvil</button><button type="button" data-c="6">la pantalla</button><button type="button" data-c="3">una copia grande</button>
+    </div>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+<p class="note">Esquema con una lente ideal; distancias y tamaños están exagerados para que se aprecien. En el móvil, desliza los dibujos hacia los lados.</p>
+
+<h2 id="resumen"><span class="n">10</span>En resumen</h2>
+<ul>
+  <li>Un punto está <strong>enfocado</strong> cuando sus rayos se reúnen justo sobre el sensor; si no, llega como una mancha.</li>
+  <li><strong>Enfocado no es lo mismo que nítido:</strong> el movimiento también emborrona.</li>
+  <li>En sentido estricto, <strong>solo hay un plano enfocado</strong>.</li>
+  <li>El <strong>círculo de confusión</strong> es la mancha más grande que todavía vemos como un punto. Depende de cómo se vea la foto final.</li>
+  <li>La <strong>profundidad de campo</strong> es la zona que percibimos enfocada. Crece al cerrar el diafragma, al enfocar más lejos y con focales cortas.</li>
+</ul>
+
+<p class="pie">Los dibujos son esquemas calculados con una lente ideal. Distancias, tamaños y manchas están exagerados para que se aprecien.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const F = 150;                       // focal de la lente del esquema (unidades de dibujo)
+  const COL = {A:'#E8890C', B:'#1A9E6E', C:'#C2477D'};
+  const imgV = u => u*F/(u-F);         // distancia imagen
+  const objU = v => v<=F ? Infinity : v*F/(v-F);
+
+  function el(tag, attrs, parent){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, cls, anchor, color){
+    const t = el('text', {x, y, class: cls||'lbl', 'text-anchor': anchor||'middle'}, parent);
+    if (color) t.style.fill = color;
+    t.textContent = s; return t;
+  }
+  const P = arr => arr.map(p => p[0].toFixed(2)+','+(-p[1]).toFixed(2)).join(' ');
+
+  function drawScene(svg, o){
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const [x0,y0,w,h] = o.vb;
+    svg.setAttribute('viewBox', o.vb.join(' '));
+    const LH = o.lensHalf || 95, a = o.aperture, s = o.sensor, D = 2*a;
+    const defs = el('defs', {}, svg);
+    const mk = el('marker', {id: svg.id+'-ah', viewBox:'0 0 10 10', refX:'8', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto'}, defs);
+    el('path', {d:'M0,0 L10,5 L0,10 z', class:'arrowhead'}, mk);
+    const g = el('g', {}, svg);
+
+    if (o.title) txt(g, x0+18, y0+28, o.title, 'lbl lbl-t', 'start');
+
+    // Profundidad de campo
+    let c = null;
+    if (o.dof){
+      c = o.dof.c;
+      const vFar = s*D/(D+c), vNear = D>c ? s*D/(D-c) : Infinity;
+      const uFar = objU(vFar), uNear = vNear===Infinity ? F*1.08 : objU(vNear);
+      const left = Math.max(-uFar, x0), right = -uNear;
+      const top = -LH-22, bot = LH+22;
+      el('rect', {x:left, y:top, width:Math.max(0,right-left), height:bot-top, class:'band'}, g);
+      if (-uFar > x0) el('line', {x1:-uFar, y1:top, x2:-uFar, y2:bot, class:'bandedge'}, g);
+      el('line', {x1:right, y1:top, x2:right, y2:bot, class:'bandedge'}, g);
+      const uF = s*F/(s-F);
+      el('line', {x1:-uF, y1:top, x2:-uF, y2:bot, class:'focusline'}, g);
+      const mid = (left+right)/2;
+      txt(g, Math.min(Math.max(mid, x0+95), -170), top-10, 'Profundidad de campo', 'lbl lbl-band');
+      txt(g, -uF, bot+22, 'Plano de enfoque', 'lbl lbl-band');
+      if (-uFar <= x0) txt(g, x0+8, bot-8, '← sigue', 'lbl lbl-sm lbl-band', 'start');
+    }
+
+    // Eje
+    el('line', {x1:x0, y1:0, x2:x0+w, y2:0, class:'axis'}, g);
+
+    // Sensor anterior
+    if (o.ghost != null){
+      el('line', {x1:o.ghost, y1:-LH, x2:o.ghost, y2:LH, class:'ghost'}, g);
+      txt(g, o.ghost+8, -LH+4, 'antes', 'lbl lbl-sm', 'start');
+      el('line', {x1:o.ghost-4, y1:LH-10, x2:s+8, y2:LH-10, class:'arrow', 'marker-end':'url(#'+svg.id+'-ah)'}, g);
+    }
+
+    // Conos y rayos
+    const blurs = [];
+    o.points.forEach(p => {
+      const v = imgV(p.u), yi = -p.h*v/p.u;
+      const ys = yl => yl + (yi-yl)*s/v;
+      const col = p.col, fo = o.fill || 0.13;
+      el('polygon', {points:P([[-p.u,p.h],[0,a],[0,-a]]), fill:col, 'fill-opacity':fo}, g);
+      if (s <= v){
+        el('polygon', {points:P([[0,a],[s,ys(a)],[s,ys(-a)],[0,-a]]), fill:col, 'fill-opacity':fo}, g);
+      } else {
+        el('polygon', {points:P([[0,a],[v,yi],[0,-a]]), fill:col, 'fill-opacity':fo}, g);
+        el('polygon', {points:P([[v,yi],[s,ys(a)],[s,ys(-a)]]), fill:col, 'fill-opacity':fo}, g);
+      }
+      const n = o.rays || 5;
+      for (let k=0; k<n; k++){
+        const yl = -a + 2*a*k/(n-1);
+        el('polyline', {points:P([[-p.u,p.h],[0,yl],[s,ys(yl)]]), fill:'none', stroke:col, 'stroke-width':1.1, 'stroke-opacity':0.85}, g);
+        if (o.virtual && s < v && (k===0 || k===n-1 || k===(n-1)/2)){
+          el('line', {x1:s, y1:-ys(yl), x2:v, y2:-yi, stroke:col, 'stroke-width':1, 'stroke-dasharray':'3 4', 'stroke-opacity':0.7}, g);
+        }
+      }
+      const y1 = ys(a), y2 = ys(-a), b = Math.abs(y1-y2);
+      if ((v < s-1.5) || (v > s+1.5 && (o.virtual || o.showBeyond))) el('circle', {cx:v, cy:-yi, r:3.6, fill:'var(--card)', stroke:col, 'stroke-width':1.6}, g).style.fill='var(--card)';
+      blurs.push({p, b, center:(y1+y2)/2, v, yi});
+    });
+
+    // Lente y diafragma
+    el('ellipse', {cx:0, cy:0, rx:10, ry:LH, class:'lens'}, g);
+    el('rect', {x:-4, y:-(LH+14), width:8, height:(LH+14)-a, class:'diaph'}, g);
+    el('rect', {x:-4, y:a, width:8, height:(LH+14)-a, class:'diaph'}, g);
+    txt(g, 0, -LH-24, o.lensLabel || 'Lente y diafragma', 'lbl');
+
+    // Sensor
+    el('line', {x1:s, y1:-LH-4, x2:s, y2:LH+4, class:'sensor'}, g);
+    txt(g, s, LH+26, 'Sensor', 'lbl');
+
+    // Sensor: dibujos del sensor encima de la línea
+    blurs.forEach(B => {
+      if (B.b > 1.5) el('line', {x1:s, y1:-(B.center+B.b/2), x2:s, y2:-(B.center-B.b/2), stroke:B.p.col, 'stroke-width':7}, g);
+      else el('circle', {cx:s, cy:-B.yi, r:4.5, fill:B.p.col}, g);
+    });
+
+    // Puntos de la escena
+    o.points.forEach(p => {
+      el('circle', {cx:-p.u, cy:-p.h, r:5.5, fill:p.col}, g);
+      if (p.label) txt(g, -p.u-11, -p.h+5, p.label, 'lbl lbl-t', 'end', p.col);
+    });
+
+    // Comprobación con el círculo de confusión
+    if (o.checks && c != null){
+      if (o.checkLabels !== false) blurs.forEach(B => {
+        const ok = B.b <= c;
+        txt(g, s+14, -B.center+5, (ok ? '✔ ' : '✘ ') + B.p.name, ok ? 'lbl ok' : 'lbl ko', 'start');
+      });
+      const tx = s+14, ty = -LH+2;
+      el('line', {x1:tx, y1:ty, x2:tx, y2:ty+c, class:'tol'}, g);
+      el('line', {x1:tx-5, y1:ty, x2:tx+5, y2:ty, class:'tolcap'}, g);
+      el('line', {x1:tx-5, y1:ty+c, x2:tx+5, y2:ty+c, class:'tolcap'}, g);
+      txt(g, tx+10, ty+c/2+5, 'máx. admitido', 'lbl lbl-sm lbl-band', 'start');
+    }
+
+    (o.labels || []).forEach(L => txt(g, L.x, -L.y, L.t, L.cls || 'lbl', L.anchor || 'middle'));
+    return blurs;
+  }
+
+  // ---------- Figuras ----------
+  const one = [{u:400, h:0, col:COL.A, label:'Punto de la escena', name:'A'}];
+  drawScene(document.getElementById('fig1'), {
+    vb:[-620,-150,980,300], points:one, sensor:imgV(400), aperture:60,
+    labels:[{x:imgV(400)+12, y:14, t:'punto imagen', anchor:'start', cls:'lbl lbl-sm'}]
+  });
+  drawScene(document.getElementById('fig2a'), {
+    vb:[-620,-150,1000,300], points:one, sensor:300, aperture:60, title:'Sensor demasiado lejos',
+    labels:[{x:imgV(400), y:16, t:'punto imagen', cls:'lbl lbl-sm'}, {x:312, y:-4, t:'mancha', anchor:'start', cls:'lbl lbl-sm'}]
+  });
+  drawScene(document.getElementById('fig2b'), {
+    vb:[-620,-150,980,300], points:one, sensor:200, aperture:60, title:'Sensor demasiado cerca', virtual:true,
+    labels:[{x:imgV(400)+8, y:12, t:'aquí se juntarían', anchor:'start', cls:'lbl lbl-sm'}, {x:188, y:-38, t:'mancha', anchor:'end', cls:'lbl lbl-sm'}]
+  });
+
+  const AB = [{u:420, h:26, col:COL.A, label:'A', name:'A'}, {u:420, h:-12, col:COL.B, label:'B', name:'B'}];
+  drawScene(document.getElementById('fig3'), {vb:[-560,-150,920,300], points:AB, sensor:320, aperture:62});
+  drawScene(document.getElementById('fig4'), {vb:[-560,-150,920,300], points:AB, sensor:imgV(420), aperture:62});
+
+  const AB2 = [{u:520, h:34, col:COL.A, label:'A (lejos)', name:'A'}, {u:330, h:-20, col:COL.B, label:'B (cerca)', name:'B'}];
+  drawScene(document.getElementById('fig5'), {vb:[-680,-150,1040,300], points:AB2, sensor:imgV(330), aperture:62});
+  drawScene(document.getElementById('fig6'), {vb:[-680,-150,1040,300], points:AB2, sensor:imgV(520), aperture:62, ghost:imgV(330), showBeyond:true});
+
+  const AB3 = [{u:430, h:28, col:COL.A, label:'A', name:'A'}, {u:560, h:-22, col:COL.B, label:'B', name:'B'}];
+  drawScene(document.getElementById('fig7'), {vb:[-680,-160,1120,320], points:AB3, sensor:imgV(400), aperture:70, dof:{c:12}, checks:true});
+  drawScene(document.getElementById('fig8a'), {vb:[-680,-200,1120,360], points:AB3, sensor:imgV(400), aperture:70, dof:{c:12}, checks:true, title:'Diafragma abierto (f/2.8)'});
+  drawScene(document.getElementById('fig8b'), {vb:[-680,-200,1120,360], points:AB3, sensor:imgV(400), aperture:70*2.8/11, dof:{c:12}, checks:true, title:'Diafragma cerrado (f/11)'});
+
+  // ---------- Simulación ----------
+  const simPts = [
+    {u:290, h:47,  col:COL.A, label:'A', name:'A'},
+    {u:400, h:-75, col:COL.B, label:'B', name:'B'},
+    {u:600, h:-15, col:COL.C, label:'C', name:'C'}
+  ];
+  const STOPS = [2.8, 4, 5.6, 8, 11, 16];
+  const S_NEAR = imgV(265), S_FAR = imgV(950);
+  const state = {t: 0, stop: 1, c: 6};
+  const focus = document.getElementById('focus'), ap = document.getElementById('ap');
+  const apOut = document.getElementById('apOut'), status = document.getElementById('status');
+  const sToT = s => 100*(S_NEAR - s)/(S_NEAR - S_FAR);
+  const tToS = t => S_NEAR - (S_NEAR - S_FAR)*t/100;
+  const VIEW = {11:'el móvil', 6:'la pantalla', 3:'una copia grande'};
+
+  function render(){
+    const N = STOPS[state.stop], a = 70*2.8/N, s = tToS(state.t);
+    const blurs = drawScene(document.getElementById('sim'), {
+      vb:[-700,-165,1060,330], points:simPts, sensor:s, aperture:a, dof:{c:state.c}, checks:true, checkLabels:false, rays:3, fill:0.11
+    });
+    apOut.textContent = 'f/' + N;
+    focus.value = state.t; ap.value = state.stop;
+    document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', +b.dataset.c === state.c));
+    document.querySelectorAll('[data-p]').forEach(b => {
+      const sv = imgV(simPts[+b.dataset.p].u);
+      b.classList.toggle('on', Math.abs(sv - s) < 0.8);
+    });
+    status.innerHTML = '';
+    blurs.forEach(B => {
+      const ok = B.b <= state.c;
+      const d = document.createElement('span');
+      d.className = 'chip ' + (ok ? 'ok' : 'ko');
+      d.textContent = B.p.name + (ok ? ': se verá nítido ✔' : ': se verá borroso ✘');
+      status.appendChild(d);
+    });
+    const n = document.createElement('span');
+    n.className = 'chip'; n.textContent = 'Viendo la foto en ' + VIEW[state.c];
+    status.appendChild(n);
+  }
+  focus.addEventListener('input', e => { state.t = +e.target.value; render(); });
+  ap.addEventListener('input', e => { state.stop = +e.target.value; render(); });
+  document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+    state.t = sToT(imgV(simPts[+b.dataset.p].u)); render();
+  }));
+  document.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
+    state.c = +b.dataset.c; render();
+  }));
+  state.t = sToT(imgV(400));
+  render();
+})();
+</script>

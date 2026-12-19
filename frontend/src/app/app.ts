@@ -1,6 +1,6 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, filter, map, of, switchMap } from 'rxjs';
 import { nombreCompleto } from './core/models/catalogo.model';
 import { CatalogoService } from './core/services/catalogo';
@@ -9,10 +9,11 @@ import { VistaLimpiaService, esVistaLimpia } from './core/services/vista-limpia'
 import { AcercaDe } from './shared/acerca-de/acerca-de';
 import { SelectorTema } from './shared/selector-tema/selector-tema';
 import { SelectorMarco } from './shared/selector-marco/selector-marco';
+import { Notificacion } from './shared/notificacion/notificacion';
 import { UsuarioSesion } from './shared/usuario-sesion/usuario-sesion';
 
 @Component({
-  imports: [RouterLink, RouterOutlet, AcercaDe, SelectorTema, SelectorMarco, UsuarioSesion],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, AcercaDe, Notificacion, SelectorTema, SelectorMarco, UsuarioSesion],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -51,6 +52,14 @@ export class App {
     const ruta = this.rutaActiva();
     return !!ruta && ruta.data['admiteVistaLimpia'] === true && ruta.paramMap.has('coleccion');
   });
+
+  // «Recursos» aún no está disponible: con false, su opción de la franja superior solo abre un aviso
+  // (avisoRecursos). Las rutas /recursos siguen existiendo. Para habilitarlo, ponerlo a true.
+  protected readonly recursosDisponibles = false;
+  protected readonly avisoRecursos = signal(false);
+
+  // Páginas en las que la franja superior queda fija arriba al desplazarse (data.cabeceraFija: «Recursos»).
+  protected readonly cabeceraFija = computed(() => this.rutaActiva()?.data['cabeceraFija'] === true);
 
   // Vista limpia (?limpia=true en una página del catálogo, las rutas con data.admiteVistaLimpia): la
   // página sin la franja superior de la aplicación, para mostrarla como si no formara parte de ella.

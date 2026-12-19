@@ -1,0 +1,34 @@
+<section class="hero">
+  <h1>Recursos</h1>
+  <p class="hero__entradilla descripcion-artistica">Tutoriales y recursos sobre fotografía.</p>
+  <p class="hero__motivacion">
+    Estos tutoriales nacen de una curiosidad que no supo quedarse quieta: la de entender qué ocurre entre la luz y la
+    imagen. Reúnen en un solo lugar lo que, en mi propio camino, he sentido la necesidad de aprender, y tratan de
+    desvelar la técnica que late bajo el arte de la fotografía. Están pensados para espíritus renacentistas, para
+    quienes no levantan fronteras entre disciplinas y saben que la ciencia y el arte son dos fuentes de las que bebe
+    una misma alma.
+  </p>
+  <p class="hero__aviso">
+    Una advertencia honesta: no todo lo que aquí se cuenta es rigurosamente exacto. Puede que se haya colado algún
+    error, pero muchas veces la imprecisión es deliberada: hay detalles que, explicados por completo, ocultan la
+    esencia en lugar de revelarla. Cuando algo te parezca demasiado sencillo, tómalo como una puerta, no como la última
+    palabra.
+  </p>
+</section>
+
+@if (recursos(); as lista) {
+  <ul class="recursos">
+    @for (r of lista; track r.id) {
+      <li>
+        <a class="recurso" [routerLink]="['/recursos', r.id]">
+          <h2>{{ r.titulo }}</h2>
+          <p>{{ r.descripcion }}</p>
+        </a>
+      </li>
+    } @empty {
+      <li class="empty-state">Todavía no hay recursos.</li>
+    }
+  </ul>
+} @else if (recursos() === null) {
+  <p class="empty-state">No se han podido cargar los recursos.</p>
+}
