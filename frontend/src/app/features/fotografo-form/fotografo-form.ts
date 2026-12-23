@@ -1,4 +1,5 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -39,7 +40,7 @@ const USUARIO = /^\s*[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}\s*$/;
 // se intentaba y por qué no se ha podido. El nombreInformalNormalizado (dirección y carpeta) lo
 // calcula el backend y no se muestra. Al editar, una contraseña vacía conserva la actual.
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, Avatar, EditorFoto, AvisoVisible],
+  imports: [EnlaceDeVuelta, ReactiveFormsModule, RouterLink, Avatar, EditorFoto, AvisoVisible],
   selector: 'app-fotografo-form',
   styleUrl: './fotografo-form.scss',
   templateUrl: './fotografo-form.html',

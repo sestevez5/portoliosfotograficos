@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FotografoDetalle, PortfolioResumen, Visibilidad, ReglaNegocioIncumplida, nombreCompleto } from '../../core/models/catalogo.model';
@@ -6,14 +7,16 @@ import { CatalogoService } from '../../core/services/catalogo';
 import { OrdenPorArrastre } from '../../shared/orden-arrastre/orden-arrastre';
 import { FotoReducida } from '../../shared/foto-reducida/foto-reducida';
 import { SelectorVisibilidad } from '../../shared/visibilidad/selector-visibilidad';
+import { PortfolioAcciones } from '../../shared/portfolio-acciones/portfolio-acciones';
 
 // "Gestionar portfolios" de un fotógrafo, para él mismo (/gestion/:fotografo/portfolios/ordenar): sus
 // portfolios en una cuadrícula, que se ordenan arrastrándolos al lugar que deben ocupar, igual que
 // las colecciones en "Gestionar colecciones". Al soltar se guarda el orden nuevo; si no se puede,
 // vuelve al anterior. El ojo de cada portfolio indica si lo ven los demás usuarios (pulsarlo lo
-// oculta, con todas sus colecciones, o lo muestra).
+// oculta, con todas sus colecciones, o lo muestra), y "Editar" y "Eliminar"
+// (shared/portfolio-acciones/) lo modifican o lo borran.
 @Component({
-  imports: [RouterLink, FotoReducida, SelectorVisibilidad],
+  imports: [EnlaceDeVuelta, RouterLink, FotoReducida, SelectorVisibilidad, PortfolioAcciones],
   selector: 'app-portfolio-orden',
   styleUrl: './portfolio-orden.scss',
   templateUrl: './portfolio-orden.html',
@@ -66,6 +69,11 @@ export class PortfolioOrden {
         });
       },
     });
+  }
+
+  // Eliminado (ya en el backend): sale de la lista.
+  protected alEliminar(portfolio: PortfolioResumen): void {
+    this.portfolios.update((lista) => lista.filter((p) => p.nombreNormalizado !== portfolio.nombreNormalizado));
   }
 
   protected cambiarVisibilidad(portfolio: PortfolioResumen, visibilidad: Visibilidad): void {

@@ -2,7 +2,7 @@
   Estética común de la sección «Recursos» (frontend/src/app/features/recursos/).
 
   La carga la página de cada recurso (recurso-detalle.ts) y da estilo al fragmento HTML de
-  public/recursos/<id>.html, que va dentro de .recurso-detalle__contenido. Los fragmentos se escriben
+  public/recursos/contenido/<id>.html, que va dentro de .recurso-detalle__contenido. Los fragmentos se escriben
   con HTML sencillo y estas piezas (ver .claude/skills/recursos-contenido/SKILL.md):
 
     h2 con número       <h2 id="…"><span class="n">1</span>Título</h2>

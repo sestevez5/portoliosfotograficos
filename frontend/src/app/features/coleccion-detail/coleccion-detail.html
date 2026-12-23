@@ -1,58 +1,71 @@
+<!-- En la vista limpia (la de compartir) se ve como la ve cualquiera que no sea su autor: sin
+     compartir, editar, eliminar ni gestionar (gestiona()), y sin lo oculto. -->
 @if (coleccion(); as a) {
-  @if (!vistaLimpia()) {
-    <a class="back-link" [routerLink]="['/', segmentoFotografo()!, a.portfolio.nombreNormalizado]" [queryParams]="vistas.consulta(['/', segmentoFotografo()!, a.portfolio.nombreNormalizado])">&larr; {{ a.portfolio.nombre }}</a>
-  }
 
-  <!-- Misma cabecera que la página del portfolio: datos a la izquierda, mantenimiento a la derecha
-       y una línea separadora que la cierra antes de las fotos. -->
-  <header class="cabecera">
+  <!-- Misma cabecera que la página del portfolio: etiqueta, nombre y descripción a todo el ancho;
+       debajo, a la derecha, el mantenimiento, y una línea separadora la cierra antes de las fotos. -->
+  <header class="cabecera cabecera--destacada">
     <div class="cabecera__datos">
-      @if (!vistaLimpia()) {
-        <span class="cabecera__etiqueta">
-          Colección · {{ a.fotos.length }} {{ a.fotos.length === 1 ? 'foto' : 'fotos' }}
-          @if (a.visibilidad !== 'visible') {
-            · <app-marca-visibilidad [visibilidad]="a.visibilidad" [femenina]="true" />
-          }
-        </span>
-      }
       <div class="cabecera__titulo">
         <h1>Colección: "{{ a.nombre }}"</h1>
-        @if (!vistaLimpia()) {
-          <app-compartir />
-        }
       </div>
       @if (a.descripcion) {
-        <p class="cabecera__descripcion" appTextoRecortado>{{ a.descripcion }}</p>
+        <app-descripcion-ampliable etiqueta="Colección" [lineas]="2" [texto]="a.descripcion" [titulo]="a.nombre" />
       }
+      <!-- Debajo, a la derecha y en una fila: el número de fotos (para todos) y los iconos de
+           compartir, editar y eliminar (solo para quien puede gestionarla). -->
+      <div class="cabecera__acciones">
+          <span class="cabecera__etiqueta">
+            {{ a.fotos.length }} {{ a.fotos.length === 1 ? 'foto' : 'fotos' }}
+            @if (gestiona() && a.visibilidad !== 'visible') {
+              · <app-marca-visibilidad [visibilidad]="a.visibilidad" [femenina]="true" />
+            }
+          </span>
+          @if (gestiona()) {
+            <app-compartir class="en-acciones" />
+            <app-coleccion-acciones
+              [iconos]="true"
+              [fotografo]="segmentoFotografo()!"
+              [portfolio]="a.portfolio.nombreNormalizado"
+              [coleccion]="a"
+              (eliminado)="alEliminar(a.portfolio.nombreNormalizado)"
+            />
+          }
+        </div>
     </div>
-    @if (!vistaLimpia()) {
-      <app-coleccion-acciones
-        class="cabecera__gestion"
-        [fotografo]="segmentoFotografo()!"
-        [portfolio]="a.portfolio.nombreNormalizado"
-        [coleccion]="a"
-        (eliminado)="alEliminar(a.portfolio.nombreNormalizado)"
-      />
-    }
   </header>
 
   <!-- Gestión de las fotos dla colección (añadir y eliminar). Solo para quien puede gestionar lo
        de este fotógrafo (no se elimina: no se muestra). -->
-  @if (!vistaLimpia() && sesion.puedeGestionar(segmentoFotografo())) {
-    <div class="cabecera-barra">
-      <a
-        class="cabecera-barra__boton"
-        [routerLink]="['/gestion', segmentoFotografo(), 'portfolios', a.portfolio.nombreNormalizado, 'colecciones', a.nombreNormalizado, 'fotos']"
-        >Gestionar fotos</a
-      >
+  <div class="cabecera-barra cabecera-barra--seccion">
+      <h2 class="cabecera-barra__titulo">Fotos</h2>
+      @if (gestiona()) {
+        <a
+          class="cabecera-barra__icono"
+          title="Gestionar fotos"
+          [routerLink]="['/gestion', segmentoFotografo(), 'portfolios', a.portfolio.nombreNormalizado, 'colecciones', a.nombreNormalizado, 'fotos']"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
+          <span class="oculto">Gestionar fotos</span>
+        </a>
+      }
     </div>
-  }
 
   <section class="photo-grid">
     @for (foto of a.fotos; track foto.nombreFichero; let i = $index) {
-      <button class="photo-grid__item" type="button" (click)="openLightbox(i)">
-        <img [appFotoReducida]="foto.url" tamanyos="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 25vw" [alt]="textoAlternativo(foto, a, i)" [prioritaria]="i < 4" />
-      </button>
+      <figure class="photo-grid__foto">
+        <button class="photo-grid__item" type="button" (click)="openLightbox(i)">
+          <img [appFotoReducida]="foto.url" tamanyos="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 25vw" [alt]="textoAlternativo(foto, a, i)" [prioritaria]="i < 4" />
+        </button>
+        <!-- Su título en una línea (si no cabe, "…" y "Ver más", que lo abre entero) o "Sin título". -->
+        <figcaption class="photo-grid__titulo">
+          @if (foto.titulo) {
+            <app-descripcion-ampliable etiqueta="Título" [titulo]="'Foto ' + (i + 1)" [texto]="foto.titulo" />
+          } @else {
+            <span class="photo-grid__sin-titulo">Sin título</span>
+          }
+        </figcaption>
+      </figure>
     }
   </section>
 

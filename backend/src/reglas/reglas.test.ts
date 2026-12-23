@@ -131,8 +131,24 @@ test('reglas de las fotos y los tags de una colección', () => {
   esperaRegla([fotografo('Ana Uno', [portfolio('P', [coleccion('Mar', { fotoPortada: '99.jpg' })])])], 'COLECCION_FOTO_PORTADA_INEXISTENTE');
   esperaRegla([fotografo('Ana Uno', [portfolio('P', [coleccion('Mar')], { coleccionPortada: 'Río' })])], 'PORTFOLIO_COLECCION_PORTADA_INEXISTENTE');
   esperaRegla([fotografo('Ana Uno', [portfolio('P', [coleccion('Mar', { tags: ['a', 'b', 'a'] })])])], 'COLECCION_TAG_DUPLICADO');
-  const tituloLargo = { fotos: [{ nombreFichero: '01.jpg', titulo: 'x'.repeat(20), orden: 1 }] };
+  const tituloLargo = { fotos: [{ nombreFichero: '01.jpg', titulo: 'x'.repeat(31), orden: 1 }] };
   esperaRegla([fotografo('Ana Uno', [portfolio('P', [coleccion('Mar', tituloLargo)])])], 'FOTO_TITULO_DEMASIADO_LARGO');
+});
+
+test('la descripción de un portfolio tiene como máximo 200 caracteres', () => {
+  esperaRegla([fotografo('Ana Uno', [portfolio('P', [], { descripcion: 'x'.repeat(201) })])], 'PORTFOLIO_DESCRIPCION_DEMASIADO_LARGA');
+  const validar = validadorCatalogo(abrirBaseDatos(':memory:'));
+  assert.doesNotThrow(() => validar.descripcionPortfolio('x'.repeat(200)));
+  assert.doesNotThrow(() => validar.descripcionPortfolio(`  ${'x'.repeat(200)}  `));
+  assert.doesNotThrow(() => validar.descripcionPortfolio(null));
+});
+
+test('la descripción de una colección tiene como máximo 200 caracteres', () => {
+  esperaRegla([fotografo('Ana Uno', [portfolio('P', [coleccion('Mar', { descripcion: 'x'.repeat(201) })])])], 'COLECCION_DESCRIPCION_DEMASIADO_LARGA');
+  const validar = validadorCatalogo(abrirBaseDatos(':memory:'));
+  assert.doesNotThrow(() => validar.descripcionColeccion('x'.repeat(200)));
+  assert.doesNotThrow(() => validar.descripcionColeccion(`  ${'x'.repeat(200)}  `));
+  assert.doesNotThrow(() => validar.descripcionColeccion(null));
 });
 
 test('eliminar con contenido exige confirmación', () => {

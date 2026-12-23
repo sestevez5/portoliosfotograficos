@@ -83,6 +83,7 @@ export function importarOrganizacion(
       portfolios.forEach((portfolio, j) => {
         const idPortfolio = enOperacion('CREAR_PORTFOLIO', { nombre: portfolio.nombre, fotografo: nombreFotografo }, () => {
           validar.portfolio(idFotografo, portfolio.nombre);
+          validar.descripcionPortfolio(portfolio.descripcion);
           validar.coleccionPortada(
             portfolio.nombre,
             portfolio.coleccionPortada,
@@ -102,6 +103,7 @@ export function importarOrganizacion(
           const datosColeccion = { nombre: coleccion.nombre, portfolio: portfolio.nombre, fotografo: nombreFotografo };
           const idColeccion = enOperacion('CREAR_COLECCION', datosColeccion, () => {
             validar.coleccion(idPortfolio, coleccion.nombre);
+            validar.descripcionColeccion(coleccion.descripcion);
             validar.tags(coleccion.nombre, coleccion.tags);
             validar.fotoPortada(
               coleccion.nombre,

@@ -55,3 +55,40 @@
     font-size: 0.6875rem;
   }
 }
+
+// Con iconos (en la cabecera de la página): sin marco, como el de compartir. El texto sigue ahí
+// para los lectores de pantalla.
+.accion--icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: none;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:focus-visible {
+    color: var(--color-text);
+  }
+}
+
+.acciones--iconos {
+  gap: 0.25rem;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

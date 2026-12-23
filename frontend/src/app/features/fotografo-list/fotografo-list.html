@@ -6,18 +6,27 @@
   @for (fotografo of fotografos(); track fotografo.nombreInformalNormalizado) {
     <li class="fotografo-card" [class.fotografo-card--propio]="sesion.esSuFotografo(fotografo.nombreInformalNormalizado)">
       <a class="fotografo-card__enlace" [routerLink]="['/', fotografo.nombreInformalNormalizado]">
-        <h2>{{ nombreCompleto(fotografo) }}</h2>
+        <h2>
+          {{ nombreCompleto(fotografo) }}
+          @if (sesion.esSuFotografo(fotografo.nombreInformalNormalizado)) {
+            <em class="fotografo-card__propio">Tú</em>
+          }
+        </h2>
         <!-- Siempre presente (aunque esté vacía) y con alto fijo, para que la línea de totales quede
              a la misma altura en todas las tarjetas. -->
         <p class="fotografo-card__descripcion descripcion-artistica descripcion-artistica--tarjeta" [attr.title]="fotografo.descripcion || null">
           {{ recortar(fotografo.descripcion) }}
         </p>
+      </a>
+      <!-- Fuera del enlace (un botón no puede ir dentro de él), en una fila: los totales a la
+           izquierda y, a la derecha, compartir, editar y eliminar (solo para quien puede gestionarlo). -->
+      <div class="fotografo-card__pie">
         <span class="fotografo-card__meta">
           {{ fotografo.portfolioCount }} {{ fotografo.portfolioCount === 1 ? 'portfolio' : 'portfolios' }} ·
           {{ fotografo.collectionCount }} {{ fotografo.collectionCount === 1 ? 'colección' : 'colecciones' }}
         </span>
-      </a>
-      <app-fotografo-acciones class="en-tarjeta" [fotografo]="fotografo" [indicarPropio]="true" (eliminado)="cargar()" />
+        <app-fotografo-acciones class="en-tarjeta" [fotografo]="fotografo" [iconos]="true" [compartir]="true" (eliminado)="cargar()" />
+      </div>
     </li>
   } @empty {
     <li class="empty-state">No hay fotógrafos disponibles todavía.</li>

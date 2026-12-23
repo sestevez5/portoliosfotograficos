@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -17,7 +18,7 @@ function contrasenyasIguales(grupo: AbstractControl): ValidationErrors | null {
 // Cambio de la contraseña del administrador (/admin/contrasenya): pide la actual y la nueva dos
 // veces. Si va bien, lo confirma y vacía el formulario.
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AvisoVisible],
+  imports: [EnlaceDeVuelta, ReactiveFormsModule, RouterLink, AvisoVisible],
   selector: 'app-admin-contrasenya',
   styleUrl: './admin-contrasenya.scss',
   templateUrl: './admin-contrasenya.html',

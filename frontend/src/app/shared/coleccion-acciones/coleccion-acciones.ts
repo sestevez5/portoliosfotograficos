@@ -19,15 +19,25 @@ import { Confirmacion } from '../confirmacion/confirmacion';
     <!-- Solo si el usuario puede gestionar lo de este fotógrafo (el suyo, o es el administrador).
          Los botones no se eliminan: sin permiso simplemente no se muestran. -->
     @if (visibles()) {
-      <div class="acciones">
-        <a
-          class="accion"
-          [routerLink]="['/gestion', fotografo(), 'portfolios', portfolio(), 'colecciones', coleccion().nombreNormalizado, 'editar']"
-          >Editar</a
-        >
-        <button type="button" class="accion accion--peligro" [disabled]="eliminando()" (click)="eliminar()">
-          {{ eliminando() ? 'Eliminando…' : 'Eliminar' }}
-        </button>
+      <div class="acciones" [class.acciones--iconos]="iconos()">
+        @if (iconos()) {
+          <a class="accion accion--icono" title="Editar" [routerLink]="['/gestion', fotografo(), 'portfolios', portfolio(), 'colecciones', coleccion().nombreNormalizado, 'editar']" [queryParams]="desde() ? { desde: desde() } : null" >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg><span class="oculto">Editar</span>
+          </a>
+          <button type="button" class="accion accion--icono accion--peligro" title="Eliminar" [disabled]="eliminando()" (click)="eliminar()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg><span class="oculto">{{ eliminando() ? 'Eliminando…' : 'Eliminar' }}</span>
+          </button>
+        } @else {
+          <a
+            class="accion"
+            [routerLink]="['/gestion', fotografo(), 'portfolios', portfolio(), 'colecciones', coleccion().nombreNormalizado, 'editar']"
+            [queryParams]="desde() ? { desde: desde() } : null"
+            >Editar</a
+          >
+          <button type="button" class="accion accion--peligro" [disabled]="eliminando()" (click)="eliminar()">
+            {{ eliminando() ? 'Eliminando…' : 'Eliminar' }}
+          </button>
+        }
       </div>
     }
     @if (error(); as mensaje) {
@@ -51,6 +61,11 @@ export class ColeccionAcciones {
   readonly fotografo = input.required<string>();
   readonly portfolio = input.required<string>();
   readonly coleccion = input.required<Pick<ColeccionResumen, 'nombre' | 'nombreNormalizado'>>();
+  // Desde "Gestionar colecciones" ('gestion'): el formulario de edición vuelve allí al terminar o
+  // cancelar (?desde=gestion), en lugar de a la página de la colección.
+  readonly desde = input<'gestion' | null>(null);
+  // Con iconos (lápiz y papelera) en lugar de texto: en la cabecera de la página.
+  readonly iconos = input(false);
   readonly eliminado = output<void>();
 
   // Sus botones solo se muestran a quien puede gestionarlo.

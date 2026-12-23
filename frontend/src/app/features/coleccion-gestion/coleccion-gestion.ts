@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ColeccionResumen, Visibilidad, PortfolioDetalle, ReglaNegocioIncumplida } from '../../core/models/catalogo.model';
@@ -6,15 +7,17 @@ import { CatalogoService } from '../../core/services/catalogo';
 import { OrdenPorArrastre } from '../../shared/orden-arrastre/orden-arrastre';
 import { FotoReducida } from '../../shared/foto-reducida/foto-reducida';
 import { SelectorVisibilidad } from '../../shared/visibilidad/selector-visibilidad';
+import { ColeccionAcciones } from '../../shared/coleccion-acciones/coleccion-acciones';
 
 // "Gestionar colecciones" de un portfolio, para su fotógrafo propietario
 // (/gestion/:fotografo/portfolios/:portfolio/colecciones/gestionar): las colecciones en una
 // cuadrícula, que se ordenan arrastrándolas al lugar que deben ocupar, igual que las fotos en
 // "Gestionar fotos". Al soltar se guarda el orden nuevo; si no se puede, vuelve al anterior. La
 // estrella de cada colección elige la que da su portada al portfolio (pulsar la elegida la quita:
-// entonces es la primera) y el ojo indica si la ven los demás usuarios (pulsarlo la oculta o la muestra).
+// entonces es la primera), el ojo indica si la ven los demás usuarios (pulsarlo la oculta o la muestra)
+// y "Editar" y "Eliminar" (shared/coleccion-acciones/) la modifican o la borran.
 @Component({
-  imports: [RouterLink, FotoReducida, SelectorVisibilidad],
+  imports: [EnlaceDeVuelta, RouterLink, FotoReducida, SelectorVisibilidad, ColeccionAcciones],
   selector: 'app-coleccion-gestion',
   styleUrl: './coleccion-gestion.scss',
   templateUrl: './coleccion-gestion.html',
@@ -95,6 +98,15 @@ export class ColeccionGestion {
         });
       },
     });
+  }
+
+  // Eliminada (ya en el backend): sale de la lista y, si daba su portada al portfolio, deja de
+  // estar elegida (el backend la pone a NULL).
+  protected alEliminar(coleccion: ColeccionResumen): void {
+    this.colecciones.update((lista) => lista.filter((c) => c.nombreNormalizado !== coleccion.nombreNormalizado));
+    if (this.portada() === coleccion.nombreNormalizado) {
+      this.portada.set(null);
+    }
   }
 
   protected alternarPortada(coleccion: ColeccionResumen): void {

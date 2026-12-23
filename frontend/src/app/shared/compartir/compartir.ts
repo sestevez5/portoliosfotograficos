@@ -1,4 +1,4 @@
-import { Component, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { enlaceVistaLimpia } from '../../core/services/vista-limpia';
 
 // Icono "compartir", junto al título de las páginas de fotógrafo, portfolio y colección (no en su
@@ -39,13 +39,16 @@ export class Compartir {
   private readonly documento = inject(DOCUMENT);
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
+  // Página que se comparte (p. ej. "/santi-estevez" en una tarjeta de la portada); sin ella, la actual.
+  readonly ruta = input<string>();
+
   protected readonly enlace = signal('');
   // "Enlace copiado" o el aviso si no se ha podido (vacío mientras no se pulsa copiar).
   protected readonly estado = signal('');
 
   protected abrir(): void {
     const { origin, pathname } = this.documento.location;
-    this.enlace.set(origin + enlaceVistaLimpia(pathname));
+    this.enlace.set(origin + enlaceVistaLimpia(this.ruta() ?? pathname));
     this.estado.set('');
     const dialogo = this.dialogo().nativeElement;
     // showModal() puede no existir fuera de un navegador real (p. ej. en los tests).

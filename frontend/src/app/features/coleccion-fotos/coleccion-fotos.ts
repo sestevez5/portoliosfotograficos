@@ -1,4 +1,5 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, signal, viewChildren } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -14,9 +15,9 @@ import { FotoReducida } from '../../shared/foto-reducida/foto-reducida';
 const TIPOS_ADMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 const TAMANYO_MAXIMO_MB = 25;
 
-// El título de una foto tiene menos de 20 caracteres (FOTO_TITULO_DEMASIADO_LARGO); sin título, se
-// muestra "Sin título".
-const LONGITUD_MAXIMA_TITULO = 19;
+// El título de una foto tiene como máximo 30 caracteres, igual que LONGITUD_MAXIMA_TITULO_FOTO en el
+// backend (regla FOTO_TITULO_DEMASIADO_LARGO); sin título, se muestra "Sin título".
+const LONGITUD_MAXIMA_TITULO = 30;
 const SIN_TITULO = 'Sin título';
 
 interface Subida {
@@ -33,7 +34,7 @@ interface Subida {
 // en que se eligieron (el backend las añade al final); las que fallan se quedan en la lista con el
 // motivo (la regla incumplida).
 @Component({
-  imports: [RouterLink, Confirmacion, Notificacion, FotoReducida],
+  imports: [EnlaceDeVuelta, RouterLink, Confirmacion, Notificacion, FotoReducida],
   selector: 'app-coleccion-fotos',
   styleUrl: './coleccion-fotos.scss',
   templateUrl: './coleccion-fotos.html',
@@ -55,6 +56,9 @@ export class ColeccionFotos {
   protected readonly tamanyoMaximoMB = TAMANYO_MAXIMO_MB;
   protected readonly longitudMaximaTitulo = LONGITUD_MAXIMA_TITULO;
   protected readonly sinTitulo = SIN_TITULO;
+
+  // Cuadros de texto de los títulos: crecen con el texto para que se vea entero (ajustarAltura).
+  private readonly cuadrosTitulo = viewChildren<ElementRef<HTMLTextAreaElement>>('titulo');
 
   // undefined = cargando, null = no encontrada
   protected readonly coleccion = signal<ColeccionDetalle | null | undefined>(undefined);
@@ -104,6 +108,13 @@ export class ColeccionFotos {
   private subidaEnCurso: Subscription | null = null;
 
   constructor() {
+    // Al pintar o cambiar las fotos, cada cuadro de título toma la altura de su texto.
+    afterRenderEffect(() => {
+      for (const cuadro of this.cuadrosTitulo()) {
+        this.ajustarAltura(cuadro.nativeElement);
+      }
+    });
+
     this.catalogoService.getColeccionDePortfolio(this.fotografo, this.portfolio, this.coleccionSegmento).subscribe({
       next: (coleccion) => {
         this.coleccion.set(coleccion);
@@ -261,11 +272,12 @@ export class ColeccionFotos {
 
   // Guarda el título al salir del cuadro (o con Intro) si ha cambiado. Vacío o "Sin título" es no
   // tener título. Si no se puede guardar, el cuadro vuelve al título anterior.
-  protected guardarTitulo(foto: Foto, input: HTMLInputElement): void {
+  protected guardarTitulo(foto: Foto, input: HTMLTextAreaElement): void {
     const limpio = input.value.trim();
     const nuevo = limpio && limpio !== SIN_TITULO ? limpio : null;
     const antes = foto.titulo ?? null;
     input.value = nuevo ?? '';
+    this.ajustarAltura(input);
     if (nuevo === antes) {
       return;
     }
@@ -281,18 +293,28 @@ export class ColeccionFotos {
             fotos.map((f) => (f.nombreFichero === foto.nombreFichero ? { ...f, titulo: guardada.titulo } : f)),
           );
           input.value = guardada.titulo ?? '';
+          this.ajustarAltura(input);
         },
         error: (respuesta: HttpErrorResponse) => {
           this.marcarGuardandoTitulo(foto.nombreFichero, false);
           input.value = antes ?? '';
+          this.ajustarAltura(input);
           this.aviso.set(mensajeDeError(respuesta, 'No se ha podido cambiar el título.'));
         },
       });
   }
 
+  // El cuadro del título, tan alto como su texto (una línea o las que ocupe; sin barra de desplazamiento).
+  protected ajustarAltura(cuadro: HTMLTextAreaElement): void {
+    cuadro.style.height = 'auto';
+    // scrollHeight no incluye el borde (border-box: la altura sí).
+    cuadro.style.height = `${cuadro.scrollHeight + cuadro.offsetHeight - cuadro.clientHeight}px`;
+  }
+
   // Escape deshace lo escrito y sale del cuadro (sin guardar nada).
-  protected descartarTitulo(foto: Foto, input: HTMLInputElement): void {
+  protected descartarTitulo(foto: Foto, input: HTMLTextAreaElement): void {
     input.value = foto.titulo ?? '';
+    this.ajustarAltura(input);
     input.blur();
   }
 

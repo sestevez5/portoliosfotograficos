@@ -1,5 +1,5 @@
 <section class="hero">
-  <a class="back-link" [routerLink]="volver">&larr; Volver a los portfolios</a>
+  <app-enlace-volver [ruta]="volver" texto="Volver a la lista de portfolios de {fotografo}" />
   <h1>Gestionar portfolios</h1>
   @if (fotografo(); as f) {
     <p>{{ nombreCompleto(f) }} · {{ portfolios().length }} {{ portfolios().length === 1 ? 'portfolio' : 'portfolios' }}</p>
@@ -24,6 +24,11 @@
       <p>{{ a.mensaje }}</p>
     </div>
   }
+
+  <!-- Alta de un portfolio: al crearlo (o cancelar) se vuelve aquí (?desde=gestion). -->
+  <div class="barra-gestion">
+    <a class="barra-gestion__boton" [routerLink]="['/gestion', fotografoSegmento, 'portfolios', 'nuevo']" [queryParams]="{ desde: 'gestion' }">+ Nuevo portfolio</a>
+  </div>
 
   <section class="rejilla" [class.rejilla--guardando]="guardando()" [attr.aria-busy]="guardando()">
     @for (portfolio of portfolios(); track portfolio.nombreNormalizado; let i = $index) {
@@ -60,6 +65,14 @@
             (cambiar)="cambiarVisibilidad(portfolio, $event)"
           />
         </figcaption>
+        <!-- Editar (vuelve aquí al terminar) y Eliminar (con confirmación si tiene colecciones). -->
+        <app-portfolio-acciones
+          class="en-tarjeta tarjeta__acciones"
+          [fotografo]="fotografoSegmento"
+          [portfolio]="portfolio"
+          desde="gestion"
+          (eliminado)="alEliminar(portfolio)"
+        />
       </figure>
     } @empty {
       <p class="vacio">Este fotógrafo aún no tiene portfolios.</p>

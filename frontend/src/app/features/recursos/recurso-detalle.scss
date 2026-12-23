@@ -43,5 +43,5 @@ $columna: 50rem;
   padding: var(--space-4) 0;
 }
 
-// El contenido de cada recurso (public/recursos/<id>.html, dentro de .recurso-detalle__contenido)
+// El contenido de cada recurso (public/recursos/contenido/<id>.html, dentro de .recurso-detalle__contenido)
 // tiene su estética común en public/recursos/estilos.css, que carga recurso-detalle.ts.

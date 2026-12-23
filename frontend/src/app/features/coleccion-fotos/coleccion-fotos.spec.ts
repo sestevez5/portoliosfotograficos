@@ -18,7 +18,8 @@ describe('ColeccionFotos', () => {
   let http: HttpTestingController;
   let elemento: HTMLElement;
 
-  const crear = async () => {
+  // fotos: las que ya tiene la colección.
+  const crear = async (fotos: unknown[] = []) => {
     await TestBed.configureTestingModule({
       imports: [ColeccionFotos],
       providers: [
@@ -34,7 +35,7 @@ describe('ColeccionFotos', () => {
     const fixture = TestBed.createComponent(ColeccionFotos);
     http = TestBed.inject(HttpTestingController);
     elemento = fixture.nativeElement;
-    http.expectOne((r) => r.method === 'GET' && r.url.endsWith('/colecciones/montanya')).flush(COLECCION);
+    http.expectOne((r) => r.method === 'GET' && r.url.endsWith('/colecciones/montanya')).flush({ ...COLECCION, fotos });
     await fixture.whenStable();
     return fixture;
   };
@@ -43,6 +44,17 @@ describe('ColeccionFotos', () => {
     (fixture.componentInstance as unknown as { alElegir(input: { files: File[]; value: string }): void }).alElegir({ files: archivos, value: '' });
   const subida = (nombre: string) => http.expectOne((r) => r.method === 'POST' && r.url.includes(`nombreFichero=${nombre}`));
   const dialogo = () => elemento.querySelector<HTMLDialogElement>('app-notificacion dialog')!;
+
+  it('bajo el título de cada foto muestra los caracteres escritos y el máximo, y se actualiza al escribir', async () => {
+    const fixture = await crear([{ nombreFichero: 'playa.avif', titulo: 'Playa', orden: 0, url: '/photos/playa.avif' }]);
+    expect(elemento.querySelector('.foto__contador')!.textContent).toBe('5/30');
+
+    const cuadro = elemento.querySelector<HTMLTextAreaElement>('.foto__titulo')!;
+    cuadro.value = 'Playa de Rodas';
+    cuadro.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(elemento.querySelector('.foto__contador')!.textContent).toBe('14/30');
+  });
 
   it('al terminar de subir todas las fotos avisa de que ha ido bien', async () => {
     const fixture = await crear();

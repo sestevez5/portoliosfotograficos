@@ -14,19 +14,6 @@
   }
 }
 
-.back-link {
-  display: inline-block;
-  margin-bottom: var(--space-3);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  font-size: 0.875rem;
-  transition: color var(--transition);
-
-  &:hover {
-    color: var(--color-text);
-  }
-}
-
 .aviso {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-peligro);
@@ -248,7 +235,12 @@
   color: var(--color-text);
   font: inherit;
   font-size: 0.8125rem;
+  line-height: 1.35;
   cursor: text;
+  // textarea que crece con el texto (ajustarAltura en el componente): siempre se ve entero.
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 
   &::placeholder {
     color: var(--color-text-muted);
@@ -268,6 +260,15 @@
   &--guardando {
     opacity: 0.6;
   }
+}
+
+// "12/30": caracteres del título y máximo, bajo su cuadro, a la derecha.
+.foto__contador {
+  display: block;
+  padding: 0.125rem 0.5rem 0;
+  text-align: right;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
 }
 
 .foto__pie {

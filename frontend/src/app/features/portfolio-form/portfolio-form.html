@@ -1,5 +1,5 @@
 <section class="hero">
-  <a class="back-link" [routerLink]="volver">&larr; {{ editando ? 'Volver al portfolio' : 'Portfolios' }}</a>
+  <app-enlace-volver [ruta]="volver" [texto]="desdeGestion ? 'Volver a Gestionar portfolios' : editando ? 'Volver al portfolio' : 'Volver a la lista de portfolios de {fotografo}'" />
   <h1>{{ editando ? 'Editar portfolio' : 'Nuevo portfolio' }}</h1>
   <p>Los campos marcados con * son obligatorios.</p>
 </section>
@@ -37,7 +37,19 @@
 
   <div class="campo">
     <label for="descripcion">Descripción</label>
-    <textarea id="descripcion" formControlName="descripcion" rows="3"></textarea>
+    <textarea
+      id="descripcion"
+      formControlName="descripcion"
+      rows="3"
+      [maxLength]="longitudMaximaDescripcion"
+      aria-describedby="descripcion-ayuda"
+    ></textarea>
+    <small id="descripcion-ayuda" class="ayuda">
+      Como máximo {{ longitudMaximaDescripcion }} caracteres ({{ formulario.controls.descripcion.value.length }}/{{ longitudMaximaDescripcion }}).
+    </small>
+    @if (mostrarError('descripcion', 'maxlength')) {
+      <small class="error">La descripción no puede tener más de {{ longitudMaximaDescripcion }} caracteres: acórtala.</small>
+    }
   </div>
 
   <div class="acciones">

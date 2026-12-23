@@ -25,6 +25,23 @@
   }
 }
 
+// En el grupo de acciones de la cabecera (host con la clase "en-acciones"), junto a los iconos de
+// editar y eliminar: del mismo tamaño que ellos.
+:host(.en-acciones) .boton-compartir svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+// En las tarjetas de la portada, más pequeño, como los de editar y eliminar de la tarjeta.
+:host(.en-acciones.en-tarjeta) .boton-compartir {
+  padding: 0.125rem;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
 // Diálogo, con el aspecto del de confirmación (shared/confirmacion/).
 .compartir {
   width: min(34rem, calc(100vw - 2rem));

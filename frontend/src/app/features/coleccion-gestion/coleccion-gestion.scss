@@ -32,3 +32,9 @@
     fill: currentColor;
   }
 }
+
+// "Editar" y "Eliminar", bajo el pie de cada tarjeta.
+.tarjeta__acciones {
+  display: block;
+  padding: 0 0.625rem 0.5rem;
+}

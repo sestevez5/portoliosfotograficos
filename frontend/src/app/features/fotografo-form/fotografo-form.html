@@ -1,13 +1,13 @@
 <section class="hero">
   @if (editando) {
-    <a class="back-link" [routerLink]="['/', fotografoEditado]">&larr; Volver al fotógrafo</a>
+    <app-enlace-volver [ruta]="['/', fotografoEditado]" texto="Volver a la lista de portfolios de {fotografo}" />
     <h1>Editar fotógrafo</h1>
   } @else if (registro) {
-    <a class="back-link" routerLink="/">&larr; Fotógrafos</a>
+    <app-enlace-volver ruta="/" texto="Volver a la lista de fotógrafos" />
     <h1>Crear cuenta</h1>
     <p>Regístrate como fotógrafo: tus datos de acceso y los de tu perfil.</p>
   } @else {
-    <a class="back-link" routerLink="/">&larr; Fotógrafos</a>
+    <app-enlace-volver ruta="/" texto="Volver a la lista de fotógrafos" />
     <h1>Nuevo fotógrafo</h1>
   }
   <p>Los campos marcados con * son obligatorios.</p>

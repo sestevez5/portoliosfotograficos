@@ -12,7 +12,8 @@ $tamanyo-titulo: clamp(2.5rem, 5vw, 3.75rem);
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-top: var(--space-3);
+  // Pegada a la fila del enlace de vuelta y el logo (app.html), para ganar alto.
+  margin-top: 0;
   padding-bottom: var(--space-2);
   margin-bottom: var(--space-3);
 
@@ -36,6 +37,18 @@ $tamanyo-titulo: clamp(2.5rem, 5vw, 3.75rem);
   h1 {
     font-size: $tamanyo-titulo;
     line-height: 1.05;
+  }
+}
+
+// Cabecera del portfolio o de la colección que se está viendo: un fondo apenas distinto del de la
+// página (mezcla del color del texto, así sirve en los dos temas) que la destaca de su contenido.
+.cabecera--destacada {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+
+  // Su nombre, algo más pequeño que el título de la página del fotógrafo.
+  h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
   }
 }
 
@@ -78,6 +91,26 @@ $tamanyo-titulo: clamp(2.5rem, 5vw, 3.75rem);
   text-overflow: ellipsis;
 }
 
+// En la cabecera de un portfolio o una colección, debajo del nombre y la descripción (que así
+// ocupan todo el ancho), a la derecha y sobre la línea separadora: el número de colecciones o de
+// fotos y, para quien puede gestionarlo, los iconos de compartir, editar y eliminar.
+.cabecera__acciones {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+
+  // El número de colecciones o de fotos, a la izquierda; los iconos, a la derecha.
+  // En minúsculas, como una frase: "Contiene 7 colecciones (39 fotos)".
+  .cabecera__etiqueta {
+    margin-right: auto;
+    font-size: 0.8125rem;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+}
+
 .cabecera__gestion {
   flex-shrink: 0;
 }
@@ -87,9 +120,65 @@ $tamanyo-titulo: clamp(2.5rem, 5vw, 3.75rem);
 .cabecera-barra {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--space-1);
   margin-bottom: var(--space-4);
+}
+
+// Etiqueta de la sección (p. ej. "Portfolios"), a la izquierda de la franja.
+.cabecera-barra__titulo {
+  margin: 0 auto 0 0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+// Franja de una sección (p. ej. "Portfolios" en la página del fotógrafo): la etiqueta a la
+// izquierda y, justo a su derecha, el icono para gestionarla.
+.cabecera-barra--seccion {
+  justify-content: flex-start;
+  gap: 0.5rem;
+
+  .cabecera-barra__titulo {
+    margin-right: 0;
+  }
+}
+
+.cabecera-barra__icono {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem;
+  color: var(--color-text-muted);
+  transition: color var(--transition);
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-text);
+  }
+
+  // El texto, solo para los lectores de pantalla.
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .cabecera-barra__boton {

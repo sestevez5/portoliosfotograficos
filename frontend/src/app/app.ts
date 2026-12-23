@@ -6,6 +6,7 @@ import { nombreCompleto } from './core/models/catalogo.model';
 import { CatalogoService } from './core/services/catalogo';
 import { SeoService } from './core/services/seo';
 import { VistaLimpiaService, esVistaLimpia } from './core/services/vista-limpia';
+import { VolverService, textoEnlace } from './core/services/volver';
 import { AcercaDe } from './shared/acerca-de/acerca-de';
 import { SelectorTema } from './shared/selector-tema/selector-tema';
 import { SelectorMarco } from './shared/selector-marco/selector-marco';
@@ -24,6 +25,9 @@ export class App {
   // Se crea aquí, al arrancar, para que recuerde desde la primera navegación qué páginas se
   // abrieron en su vista limpia; el logo vuelve al fotógrafo como se vio por última vez.
   protected readonly vistas = inject(VistaLimpiaService);
+  // Enlace de vuelta de la página, que se muestra en la fila del logo del fotógrafo.
+  protected readonly volver = inject(VolverService);
+  protected readonly textoEnlace = textoEnlace;
   // También desde el arranque: pone el título, la descripción y la URL canónica tras cada navegación.
   private readonly seo = inject(SeoService);
 
@@ -53,9 +57,9 @@ export class App {
     return !!ruta && ruta.data['admiteVistaLimpia'] === true && ruta.paramMap.has('coleccion');
   });
 
-  // «Recursos» aún no está disponible: con false, su opción de la franja superior solo abre un aviso
-  // (avisoRecursos). Las rutas /recursos siguen existiendo. Para habilitarlo, ponerlo a true.
-  protected readonly recursosDisponibles = false;
+  // «Recursos» habilitado. Con false, su opción de la franja superior solo abriría un aviso de que aún
+  // no está disponible (avisoRecursos), aunque las rutas /recursos siguen existiendo.
+  protected readonly recursosDisponibles = true;
   protected readonly avisoRecursos = signal(false);
 
   // Páginas en las que la franja superior queda fija arriba al desplazarse (data.cabeceraFija: «Recursos»).

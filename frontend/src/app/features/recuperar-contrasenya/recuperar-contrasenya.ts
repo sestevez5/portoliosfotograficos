@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ import { AvisoVisible } from '../../shared/aviso-visible/aviso-visible';
 // pide el correo de la cuenta y el backend envía a él un enlace para elegir otra contraseña
 // (/recuperar-contrasenya/nueva). Por seguridad, la respuesta es la misma exista o no la cuenta.
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AvisoVisible],
+  imports: [EnlaceDeVuelta, ReactiveFormsModule, RouterLink, AvisoVisible],
   selector: 'app-recuperar-contrasenya',
   styleUrl: './recuperar-contrasenya.scss',
   templateUrl: './recuperar-contrasenya.html',

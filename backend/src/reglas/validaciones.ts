@@ -66,9 +66,13 @@ export function exigirEmailValido(email: string): void {
 
 export const LONGITUD_MAXIMA_NOMBRE_FICHERO = 200;
 
-// El título de una foto tiene siempre menos de estos caracteres (la web limita el cuadro de texto a
-// LIMITE_TITULO_FOTO - 1).
-export const LIMITE_TITULO_FOTO = 20;
+// Longitud máxima del título de una foto (la web limita el cuadro de texto a lo mismo).
+export const LONGITUD_MAXIMA_TITULO_FOTO = 30;
+
+// Longitud máxima de la descripción de un portfolio y de una colección (la web limita el cuadro de
+// texto a lo mismo).
+export const LONGITUD_MAXIMA_DESCRIPCION_PORTFOLIO = 200;
+export const LONGITUD_MAXIMA_DESCRIPCION_COLECCION = 200;
 
 // Como los nombres de carpeta (esNombreNormalizadoValido), pero sin normalizar: el nombre de
 // fichero de una foto se guarda tal cual lo trae.
@@ -208,6 +212,16 @@ function crearValidador(db: Database.Database) {
       );
     },
 
+    // La descripción de un portfolio (opcional) no puede tener más de
+    // LONGITUD_MAXIMA_DESCRIPCION_PORTFOLIO caracteres (sin contar los espacios de los extremos).
+    descripcionPortfolio(descripcion: string | null | undefined): void {
+      const texto = descripcion?.trim() ?? '';
+      exigir(texto.length <= LONGITUD_MAXIMA_DESCRIPCION_PORTFOLIO, 'PORTFOLIO_DESCRIPCION_DEMASIADO_LARGA', {
+        longitud: texto.length,
+        maximo: LONGITUD_MAXIMA_DESCRIPCION_PORTFOLIO,
+      });
+    },
+
     // Alta de un portfolio: además de las reglas generales, su carpeta (dentro de la del fotógrafo,
     // carpetaFotografo) no puede existir ya, porque se va a crear.
     altaPortfolio(idFotografo: number, carpetaFotografo: string, nombre: string): void {
@@ -243,6 +257,15 @@ function crearValidador(db: Database.Database) {
         'COLECCION_NOMBRE_DUPLICADO',
         { nombre },
       );
+    },
+
+    // Igual para la descripción de una colección (LONGITUD_MAXIMA_DESCRIPCION_COLECCION).
+    descripcionColeccion(descripcion: string | null | undefined): void {
+      const texto = descripcion?.trim() ?? '';
+      exigir(texto.length <= LONGITUD_MAXIMA_DESCRIPCION_COLECCION, 'COLECCION_DESCRIPCION_DEMASIADO_LARGA', {
+        longitud: texto.length,
+        maximo: LONGITUD_MAXIMA_DESCRIPCION_COLECCION,
+      });
     },
 
     // Alta de una colección: además de las reglas generales, su carpeta (dentro de la del portfolio,
@@ -300,14 +323,14 @@ function crearValidador(db: Database.Database) {
       exigir(esImagen, 'FOTO_FORMATO_NO_VALIDO', { nombreFichero, maximo: maximoMB });
     },
 
-    // El título de una foto (opcional: sin título es null) debe tener menos de LIMITE_TITULO_FOTO
-    // caracteres.
+    // El título de una foto (opcional: sin título es null) no puede tener más de
+    // LONGITUD_MAXIMA_TITULO_FOTO caracteres.
     tituloFoto(titulo: string | null | undefined): void {
       if (titulo) {
-        exigir(titulo.length < LIMITE_TITULO_FOTO, 'FOTO_TITULO_DEMASIADO_LARGO', {
+        exigir(titulo.length <= LONGITUD_MAXIMA_TITULO_FOTO, 'FOTO_TITULO_DEMASIADO_LARGO', {
           titulo,
           longitud: titulo.length,
-          limite: LIMITE_TITULO_FOTO,
+          maximo: LONGITUD_MAXIMA_TITULO_FOTO,
         });
       }
     },
