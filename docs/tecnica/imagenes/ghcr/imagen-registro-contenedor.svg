@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f5d58"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="438" rx="18" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="2"/>
+  <text x="30" y="42" font-size="20" font-weight="600" fill="#1f1f22">Dockerfile, imagen, registro y contenedor</text>
+
+  <!-- Dónde ocurre cada cosa -->
+  <text x="20" y="78" font-size="12" font-weight="600" fill="#5f5d58">En GitHub Actions (o en tu PC)</text>
+  <line x1="20" y1="86" x2="377" y2="86" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="422" y="78" font-size="12" font-weight="600" fill="#5f5d58">En Internet</text>
+  <line x1="422" y1="86" x2="578" y2="86" stroke="#2f5d8a" stroke-width="1.5"/>
+  <text x="623" y="78" font-size="12" font-weight="600" fill="#5f5d58">En el NAS</text>
+  <line x1="623" y1="86" x2="980" y2="86" stroke="#b07a2a" stroke-width="1.5"/>
+
+  <!-- 1. Dockerfile -->
+  <rect x="20" y="100" width="156" height="170" rx="12" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="34" y="127" font-size="15" font-weight="600" fill="#1f1f22">Dockerfile</text>
+  <text x="34" y="152" font-size="12" fill="#5f5d58">Instrucciones para</text>
+  <text x="34" y="170" font-size="12" fill="#5f5d58">construir la imagen.</text>
+  <text x="34" y="196" font-size="12" fill="#1f1f22">backend/Dockerfile</text>
+  <text x="34" y="214" font-size="12" fill="#1f1f22">frontend/Dockerfile</text>
+  <text x="34" y="240" font-size="12" fill="#5f5d58">Está en el código.</text>
+
+  <text x="198" y="170" font-size="11" fill="#1f1f22" text-anchor="middle">build</text>
+  <line x1="178" y1="185" x2="219" y2="185" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <!-- 2. Imagen -->
+  <rect x="221" y="100" width="156" height="170" rx="12" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+  <text x="235" y="127" font-size="15" font-weight="600" fill="#1f1f22">Imagen</text>
+  <text x="235" y="152" font-size="12" fill="#5f5d58">Todo lo necesario</text>
+  <text x="235" y="170" font-size="12" fill="#5f5d58">para ejecutar: Node,</text>
+  <text x="235" y="188" font-size="12" fill="#5f5d58">el código compilado,</text>
+  <text x="235" y="206" font-size="12" fill="#5f5d58">nginx…, empaquetado.</text>
+  <text x="235" y="232" font-size="12" fill="#1f1f22">Nunca cambia: una</text>
+  <text x="235" y="250" font-size="12" fill="#1f1f22">versión nueva es otra.</text>
+
+  <text x="399" y="170" font-size="11" fill="#1f1f22" text-anchor="middle">push</text>
+  <line x1="379" y1="185" x2="420" y2="185" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <!-- 3. Registro -->
+  <rect x="422" y="100" width="156" height="170" rx="12" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1.5"/>
+  <text x="436" y="127" font-size="15" font-weight="600" fill="#1f1f22">Registro</text>
+  <text x="436" y="147" font-size="12" fill="#1f1f22">ghcr.io</text>
+  <text x="436" y="172" font-size="12" fill="#5f5d58">Almacén de imágenes.</text>
+  <text x="436" y="190" font-size="12" fill="#5f5d58">Cada repositorio de</text>
+  <text x="436" y="208" font-size="12" fill="#5f5d58">imágenes guarda sus</text>
+  <text x="436" y="226" font-size="12" fill="#5f5d58">versiones, con sus</text>
+  <text x="436" y="244" font-size="12" fill="#5f5d58">etiquetas.</text>
+
+  <text x="600" y="170" font-size="11" fill="#1f1f22" text-anchor="middle">pull</text>
+  <line x1="580" y1="185" x2="621" y2="185" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <!-- 4. Imagen descargada -->
+  <rect x="623" y="100" width="156" height="170" rx="12" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+  <text x="637" y="127" font-size="15" font-weight="600" fill="#1f1f22">Imagen local</text>
+  <text x="637" y="152" font-size="12" fill="#5f5d58">Copia exacta de la</text>
+  <text x="637" y="170" font-size="12" fill="#5f5d58">del registro, guardada</text>
+  <text x="637" y="188" font-size="12" fill="#5f5d58">en el disco del NAS.</text>
+  <text x="637" y="214" font-size="12" fill="#1f1f22">docker images</text>
+  <text x="637" y="232" font-size="12" fill="#5f5d58">la muestra.</text>
+
+  <text x="801" y="170" font-size="11" fill="#1f1f22" text-anchor="middle">up -d</text>
+  <line x1="781" y1="185" x2="822" y2="185" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <!-- 5. Contenedor -->
+  <rect x="824" y="100" width="156" height="170" rx="12" fill="#f6ecd9" stroke="#b07a2a" stroke-width="1.5"/>
+  <text x="838" y="127" font-size="15" font-weight="600" fill="#1f1f22">Contenedor</text>
+  <text x="838" y="152" font-size="12" fill="#5f5d58">La imagen en marcha,</text>
+  <text x="838" y="170" font-size="12" fill="#5f5d58">con las carpetas de</text>
+  <text x="838" y="188" font-size="12" fill="#5f5d58">contenido/ montadas.</text>
+  <text x="838" y="214" font-size="12" fill="#1f1f22">Se para, se borra</text>
+  <text x="838" y="232" font-size="12" fill="#1f1f22">y se recrea sin</text>
+  <text x="838" y="250" font-size="12" fill="#1f1f22">perder los datos.</text>
+
+  <!-- Analogía -->
+  <text x="20" y="306" font-size="13" font-weight="600" fill="#1f1f22">La analogía: comida precocinada</text>
+  <rect x="20" y="318" width="156" height="58" rx="10" fill="#ffffff" stroke="#8a8780" stroke-width="1.2" stroke-dasharray="5 5"/>
+  <text x="34" y="342" font-size="12" font-style="italic" fill="#1f1f22">La receta.</text>
+  <rect x="221" y="318" width="156" height="58" rx="10" fill="#ffffff" stroke="#3d7a4f" stroke-width="1.2" stroke-dasharray="5 5"/>
+  <text x="235" y="342" font-size="12" font-style="italic" fill="#1f1f22">El plato cocinado,</text>
+  <text x="235" y="360" font-size="12" font-style="italic" fill="#1f1f22">envasado y etiquetado.</text>
+  <rect x="422" y="318" width="156" height="58" rx="10" fill="#ffffff" stroke="#2f5d8a" stroke-width="1.2" stroke-dasharray="5 5"/>
+  <text x="436" y="342" font-size="12" font-style="italic" fill="#1f1f22">El almacén del que</text>
+  <text x="436" y="360" font-size="12" font-style="italic" fill="#1f1f22">se surte cada casa.</text>
+  <rect x="623" y="318" width="156" height="58" rx="10" fill="#ffffff" stroke="#3d7a4f" stroke-width="1.2" stroke-dasharray="5 5"/>
+  <text x="637" y="342" font-size="12" font-style="italic" fill="#1f1f22">El envase, ya en</text>
+  <text x="637" y="360" font-size="12" font-style="italic" fill="#1f1f22">tu despensa.</text>
+  <rect x="824" y="318" width="156" height="58" rx="10" fill="#ffffff" stroke="#b07a2a" stroke-width="1.2" stroke-dasharray="5 5"/>
+  <text x="838" y="342" font-size="12" font-style="italic" fill="#1f1f22">El plato servido</text>
+  <text x="838" y="360" font-size="12" font-style="italic" fill="#1f1f22">en la mesa.</text>
+
+  <text x="20" y="404" font-size="12" fill="#5f5d58">En casa no se cocina: se calienta lo que llega hecho. Del mismo envase salen todos los platos que se quieran.</text>
+  <text x="20" y="424" font-size="12" fill="#5f5d58">Las fotos y la base de datos no van en la imagen ni en el contenedor: viven en las carpetas montadas (contenido/).</text>
+</svg>

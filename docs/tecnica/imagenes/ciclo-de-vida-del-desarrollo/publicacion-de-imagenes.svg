@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f5d58"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="338" rx="18" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="2"/>
+  <text x="30" y="42" font-size="20" font-weight="600" fill="#1f1f22">De la publicación a la imagen en el NAS</text>
+
+  <rect x="30" y="70" width="210" height="160" rx="12" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+  <text x="45" y="97" font-size="15" font-weight="600" fill="#1f1f22">1. Push a main</text>
+  <text x="45" y="124" font-size="12" fill="#1f1f22">git push origin main</text>
+  <text x="45" y="142" font-size="12" fill="#5f5d58">(commit Release X.Y.Z)</text>
+  <text x="45" y="166" font-size="12" fill="#1f1f22">git push origin vX.Y.Z</text>
+  <text x="45" y="190" font-size="12" fill="#5f5d58">El push de main es lo</text>
+  <text x="45" y="208" font-size="12" fill="#5f5d58">que dispara el workflow.</text>
+
+  <line x1="240" y1="150" x2="272" y2="150" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <rect x="275" y="70" width="210" height="160" rx="12" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="290" y="97" font-size="15" font-weight="600" fill="#1f1f22">2. GitHub Actions</text>
+  <text x="290" y="124" font-size="12" fill="#1f1f22">docker-publish.yml</text>
+  <text x="290" y="148" font-size="12" fill="#5f5d58">Construye backend/ y</text>
+  <text x="290" y="166" font-size="12" fill="#5f5d58">frontend/ con sus</text>
+  <text x="290" y="184" font-size="12" fill="#5f5d58">Dockerfiles y publica</text>
+  <text x="290" y="202" font-size="12" fill="#5f5d58">las dos imágenes.</text>
+
+  <line x1="485" y1="150" x2="517" y2="150" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <rect x="520" y="70" width="210" height="160" rx="12" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1.5"/>
+  <text x="535" y="97" font-size="15" font-weight="600" fill="#1f1f22">3. GHCR (públicas)</text>
+  <text x="535" y="124" font-size="12" fill="#1f1f22">…-backend:latest</text>
+  <text x="535" y="142" font-size="12" fill="#1f1f22">…-backend:&lt;sha&gt;</text>
+  <text x="535" y="166" font-size="12" fill="#1f1f22">…-frontend:latest</text>
+  <text x="535" y="184" font-size="12" fill="#1f1f22">…-frontend:&lt;sha&gt;</text>
+  <text x="535" y="208" font-size="12" fill="#5f5d58">Sin docker login.</text>
+
+  <line x1="730" y1="150" x2="762" y2="150" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <rect x="765" y="70" width="205" height="160" rx="12" fill="#f6ecd9" stroke="#b07a2a" stroke-width="1.5"/>
+  <text x="780" y="97" font-size="15" font-weight="600" fill="#1f1f22">4. NAS</text>
+  <text x="780" y="124" font-size="12" fill="#1f1f22">image: …:&lt;sha&gt;</text>
+  <text x="780" y="148" font-size="12" fill="#1f1f22">docker compose pull</text>
+  <text x="780" y="166" font-size="12" fill="#1f1f22">docker compose up -d</text>
+  <text x="780" y="190" font-size="12" fill="#5f5d58">En el proyecto en</text>
+  <text x="780" y="208" font-size="12" fill="#5f5d58">reserva (ver pivote).</text>
+
+  <text x="30" y="264" font-size="12" fill="#1f1f22">&lt;sha&gt; = sha completo del commit «Release X.Y.Z» de main:  git rev-parse vX.Y.Z^{commit}</text>
+  <text x="30" y="286" font-size="12" fill="#5f5d58">Imágenes: ghcr.io/sestevez5/portoliosfotograficos-backend y …-frontend. La etiqueta latest cambia en cada push a main; la &lt;sha&gt;, nunca.</text>
+  <text x="30" y="308" font-size="12" fill="#5f5d58">En desarrollo, docker-compose.override.yml añade «build:» y las imágenes se construyen en local en lugar de descargarse.</text>
+</svg>

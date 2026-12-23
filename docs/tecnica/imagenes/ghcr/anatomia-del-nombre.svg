@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="998" height="418" rx="18" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="2"/>
+  <text x="30" y="42" font-size="20" font-weight="600" fill="#1f1f22">Anatomía del nombre de una imagen</text>
+
+  <!-- Fila 1: por etiqueta -->
+  <text x="30" y="80" font-size="13" font-weight="600" fill="#5f5d58">Por etiqueta (lo que usa el Compose)</text>
+  <rect x="30" y="92" width="100" height="40" rx="8" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1.5"/>
+  <text x="80" y="118" font-size="17" fill="#1f1f22" text-anchor="middle">ghcr.io</text>
+  <text x="142" y="118" font-size="20" fill="#5f5d58" text-anchor="middle">/</text>
+  <rect x="154" y="92" width="120" height="40" rx="8" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="214" y="118" font-size="17" fill="#1f1f22" text-anchor="middle">sestevez5</text>
+  <text x="286" y="118" font-size="20" fill="#5f5d58" text-anchor="middle">/</text>
+  <rect x="298" y="92" width="300" height="40" rx="8" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+  <text x="448" y="118" font-size="17" fill="#1f1f22" text-anchor="middle">portoliosfotograficos-backend</text>
+  <text x="610" y="118" font-size="20" fill="#5f5d58" text-anchor="middle">:</text>
+  <rect x="622" y="92" width="100" height="40" rx="8" fill="#f6ecd9" stroke="#b07a2a" stroke-width="1.5"/>
+  <text x="672" y="118" font-size="17" fill="#1f1f22" text-anchor="middle">latest</text>
+
+  <text x="80" y="156" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Registro</text>
+  <text x="80" y="173" font-size="12" fill="#5f5d58" text-anchor="middle">el de GitHub</text>
+  <text x="214" y="156" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Propietario</text>
+  <text x="214" y="173" font-size="12" fill="#5f5d58" text-anchor="middle">cuenta de GitHub</text>
+  <text x="448" y="156" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Repositorio de imágenes (paquete)</text>
+  <text x="448" y="173" font-size="12" fill="#5f5d58" text-anchor="middle">«portolios», sin la f: es su nombre real</text>
+  <text x="672" y="156" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Etiqueta</text>
+  <text x="672" y="173" font-size="12" fill="#5f5d58" text-anchor="middle">se puede mover</text>
+
+  <text x="752" y="108" font-size="12" fill="#5f5d58">Sin etiqueta, Docker</text>
+  <text x="752" y="126" font-size="12" fill="#5f5d58">entiende :latest.</text>
+
+  <!-- Fila 2: por etiqueta sha -->
+  <text x="30" y="216" font-size="13" font-weight="600" fill="#5f5d58">Por la etiqueta sha (recomendado en el NAS)</text>
+  <text x="372" y="254" font-size="15" fill="#5f5d58" text-anchor="end">ghcr.io/sestevez5/portoliosfotograficos-backend</text>
+  <text x="378" y="254" font-size="18" fill="#5f5d58">:</text>
+  <rect x="390" y="228" width="400" height="40" rx="8" fill="#f6ecd9" stroke="#b07a2a" stroke-width="1.5"/>
+  <text x="590" y="253" font-size="14" fill="#1f1f22" text-anchor="middle">df1f043c3a8ffa7da6b3f79a2fc4525fd1d4f215</text>
+  <text x="590" y="290" font-size="12" fill="#5f5d58" text-anchor="middle">Etiqueta = sha completo del commit «Release 2.9.0». Este proyecto nunca la mueve.</text>
+
+  <!-- Fila 3: por digest -->
+  <text x="30" y="330" font-size="13" font-weight="600" fill="#5f5d58">Por digest (la huella del contenido)</text>
+  <text x="372" y="368" font-size="15" fill="#5f5d58" text-anchor="end">ghcr.io/sestevez5/portoliosfotograficos-backend</text>
+  <text x="378" y="368" font-size="18" fill="#5f5d58">@</text>
+  <rect x="396" y="342" width="400" height="40" rx="8" fill="#ffffff" stroke="#a8463d" stroke-width="1.5"/>
+  <text x="596" y="367" font-size="14" fill="#1f1f22" text-anchor="middle">sha256:&lt;64 cifras hexadecimales&gt;</text>
+  <text x="596" y="404" font-size="12" fill="#5f5d58" text-anchor="middle">Lo calcula el registro a partir del contenido: no lo elige nadie y no se puede mover.</text>
+</svg>

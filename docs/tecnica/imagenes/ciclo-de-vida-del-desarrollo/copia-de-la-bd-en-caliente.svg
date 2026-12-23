@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f5d58"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="438" rx="18" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="2"/>
+  <text x="30" y="40" font-size="20" font-weight="600" fill="#1f1f22">Copiar la base de datos con el backend en marcha</text>
+
+  <!-- Izquierda: cp -->
+  <rect x="20" y="60" width="450" height="360" rx="12" fill="#ffffff" stroke="#a8463d" stroke-width="1.5"/>
+  <text x="40" y="90" font-size="15" font-weight="600" fill="#a8463d">cp: copia incompleta o dañada</text>
+  <rect x="150" y="105" width="190" height="40" rx="8" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1.5"/>
+  <text x="245" y="130" font-size="13" font-weight="600" fill="#1f1f22" text-anchor="middle">backend (escribiendo)</text>
+  <line x1="220" y1="145" x2="140" y2="178" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+  <line x1="270" y1="145" x2="345" y2="178" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+  <rect x="40" y="180" width="185" height="60" rx="8" fill="#ffffff" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="54" y="205" font-size="13" font-weight="600" fill="#1f1f22">portfolio.db</text>
+  <text x="54" y="225" font-size="11" fill="#5f5d58">datos ya consolidados</text>
+  <rect x="255" y="180" width="195" height="60" rx="8" fill="#f6ecd9" stroke="#b07a2a" stroke-width="1.5"/>
+  <text x="269" y="205" font-size="13" font-weight="600" fill="#1f1f22">portfolio.db-wal</text>
+  <text x="269" y="225" font-size="11" fill="#5f5d58">cambios recientes (WAL)</text>
+  <line x1="130" y1="240" x2="130" y2="288" stroke="#a8463d" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="142" y="268" font-size="12" font-family="Consolas, Menlo, monospace" fill="#a8463d">cp portfolio.db …</text>
+  <rect x="40" y="290" width="410" height="62" rx="8" fill="#f6e0dd" stroke="#a8463d" stroke-width="1.5"/>
+  <text x="54" y="315" font-size="12" font-weight="600" fill="#1f1f22">La copia no tiene lo que estaba en el -wal</text>
+  <text x="54" y="335" font-size="11" fill="#1f1f22">y, si se copia mientras SQLite lo vuelca, puede quedar dañada.</text>
+  <text x="40" y="380" font-size="12" fill="#5f5d58">Copiar también el -wal no lo arregla: los dos ficheros</text>
+  <text x="40" y="398" font-size="12" fill="#5f5d58">no se copian en el mismo instante.</text>
+
+  <!-- Derecha: backup() -->
+  <rect x="490" y="60" width="450" height="360" rx="12" fill="#ffffff" stroke="#3d7a4f" stroke-width="1.5"/>
+  <text x="510" y="90" font-size="15" font-weight="600" fill="#3d7a4f">backup() de SQLite: copia coherente</text>
+  <rect x="510" y="105" width="190" height="40" rx="8" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1.5"/>
+  <text x="605" y="130" font-size="13" font-weight="600" fill="#1f1f22" text-anchor="middle">backend (escribiendo)</text>
+  <line x1="605" y1="145" x2="605" y2="178" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+  <rect x="510" y="180" width="190" height="60" rx="8" fill="#ffffff" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="524" y="205" font-size="13" font-weight="600" fill="#1f1f22">portfolio.db + -wal</text>
+  <text x="524" y="225" font-size="11" fill="#5f5d58">la BD tal como la ve SQLite</text>
+  <line x1="700" y1="210" x2="733" y2="210" stroke="#3d7a4f" stroke-width="2.5" marker-end="url(#flecha)"/>
+  <rect x="735" y="180" width="190" height="60" rx="8" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+  <text x="749" y="205" font-size="13" font-weight="600" fill="#1f1f22">traslado.db</text>
+  <text x="749" y="225" font-size="11" fill="#5f5d58">completa, un solo fichero</text>
+  <rect x="510" y="262" width="415" height="62" rx="8" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="1.5"/>
+  <text x="522" y="287" font-size="11" font-family="Consolas, Menlo, monospace" fill="#1f1f22">docker exec &lt;publicado&gt;-backend-1 node -e</text>
+  <text x="522" y="307" font-size="11" font-family="Consolas, Menlo, monospace" fill="#1f1f22">"require('better-sqlite3')(…).backup('…/traslado.db')"</text>
+  <text x="510" y="352" font-size="12" fill="#5f5d58">Después: mv traslado.db a la reserva, como</text>
+  <text x="510" y="370" font-size="12" fill="#5f5d58">&lt;reserva&gt;/contenido/datos/BD/portfolio.db.</text>
+  <text x="510" y="398" font-size="12" fill="#5f5d58">El publicado sigue en marcha mientras se copia.</text>
+</svg>

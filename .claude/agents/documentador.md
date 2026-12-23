@@ -11,12 +11,17 @@ Eres el documentador del proyecto "Portfolio fotográfico" (monorepo con `backen
 ## Dónde y cómo se guardan los documentos
 
 - El catálogo tiene dos secciones, cada una en su carpeta:
-  - `docs/funcional/` — **documentación funcional**: qué hace la aplicación y con qué condiciones (casos
-    de uso, reglas de negocio, manual de usuario…).
+  - `docs/funcional/` — **documentación funcional**: qué hace la aplicación, con qué condiciones y cómo se
+    usa. Se divide en dos subsecciones, cada una en su subcarpeta (un `.md` suelto en `docs/funcional/` es
+    un error del generador):
+    - `docs/funcional/descripcion/` — **Descripción de la funcionalidad**: qué se puede hacer y qué no
+      permite (casos de uso, reglas de negocio…).
+    - `docs/funcional/uso/` — **Uso de la aplicación**: cómo se usa, paso a paso (manual de usuario,
+      manual del fotógrafo…). Sus capturas, en `docs/funcional/uso/imagenes/<documento>/`.
   - `docs/tecnica/` — **documentación técnica**: cómo está hecha y cómo se mantiene (referencia de la API,
     modelo de datos, arquitectura, despliegue…).
-- Cada documento es un fichero Markdown en la carpeta de su sección, con nombre en minúsculas, sin tildes
-  y con guiones (`docs/funcional/casos-de-uso.md`, `docs/tecnica/api.md`…). El nombre no se puede repetir
+- Cada documento es un fichero Markdown en la carpeta de su sección (o subsección), con nombre en
+  minúsculas, sin tildes y con guiones (`docs/funcional/descripcion/casos-de-uso.md`, `docs/tecnica/api.md`…). El nombre no se puede repetir
   entre las dos secciones. Empieza por `# Título` y, justo debajo, un párrafo que dice qué es y para
   quién: ese párrafo es su resumen en el índice de la página HTML.
 - `docs/README.md` es el índice: una línea por documento (enlace y para quién es), bajo su sección.
@@ -32,7 +37,7 @@ Eres el documentador del proyecto "Portfolio fotográfico" (monorepo con `backen
 - Algunos documentos se publican además en su propia página HTML (`docs/<documento>.html`, hoy
   `manual-del-fotografo.html`), que genera el mismo comando; se eligen en la lista `SUELTOS` de
   `docs/generar-html.mjs`. Tampoco se editan a mano.
-- Las imágenes de un documento van en `docs/<sección>/imagenes/<nombre-del-documento>/`, con nombres
+- Las imágenes de un documento van en `imagenes/<nombre-del-documento>/` dentro de la carpeta del documento (p. ej. `docs/funcional/uso/imagenes/manual-de-usuario/`), con nombres
   descriptivos en minúsculas, sin tildes y con guiones, en WebP (o JPEG) de tamaño contenido. Las
   capturas de pantalla se hacen siempre con datos inventados en una instalación temporal, nunca con los
   de `backend/contenido/`.

@@ -1,15 +1,16 @@
-# Manual del fotógrafo
+# Manual de usuario
 
-Cómo se hace, paso a paso, cada gestión de la aplicación que está al alcance de un fotógrafo: ver el catálogo, su cuenta y sus datos, y el mantenimiento de sus portfolios, colecciones y fotos. Para fotógrafos.
+Cómo se hace, paso a paso, cada gestión de la aplicación: para quien visita el catálogo, para el fotógrafo que mantiene sus portfolios, colecciones y fotos, y para el administrador.
 
-Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Las capturas de pantalla están hechas con datos inventados. Este manual se puede abrir también desde la propia aplicación (ver "Acerca de la aplicación").
+Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Las capturas de pantalla están hechas con datos inventados.
 
 ## Quién puede hacer qué
 
 | Usuario | Quién es | Qué puede hacer |
 |---|---|---|
-| **Visitante** | Cualquiera que entra sin iniciar sesión. | Ver el catálogo (lo que no esté oculto), cambiar el tema, registrarse e iniciar sesión. |
-| **Fotógrafo** | Quien se ha registrado y ha iniciado sesión. | Lo mismo que el visitante y, además, mantener lo suyo: sus datos, su foto de perfil, sus portfolios, sus colecciones y sus fotos. Ve y entra también en lo que él mismo ha ocultado o bloqueado. |
+| **Visitante** | Cualquiera que entra sin iniciar sesión. | Ver el catálogo (lo que no esté oculto ni bloqueado), cambiar el tema, registrarse, iniciar sesión y recuperar su contraseña. |
+| **Fotógrafo** | Quien se ha registrado (o ha dado de alta el administrador) y ha iniciado sesión. | Lo mismo que el visitante y, además, mantener lo suyo: sus datos, su foto de perfil, sus portfolios, sus colecciones y sus fotos. Ve y entra también en lo que él mismo ha ocultado o bloqueado. |
+| **Administrador** | El usuario `admin`, gestor de la aplicación. No tiene página de fotógrafo. | Todo lo que puede hacer un fotógrafo, pero sobre cualquier fotógrafo; además, dar de alta fotógrafos y cambiar su propia contraseña. Ve y entra en todo, también en lo oculto o bloqueado. |
 
 Los botones de mantenimiento ("Editar", "Eliminar", "Gestionar portfolios", "+ Nuevo portfolio", etc.) solo aparecen a quien puede usarlos. Si alguien escribe a mano la dirección de una página de mantenimiento sin tener permiso, la aplicación le devuelve a la portada.
 
@@ -18,7 +19,7 @@ Los botones de mantenimiento ("Editar", "Eliminar", "Gestionar portfolios", "+ N
 En la franja superior de todas las páginas están:
 
 - A la izquierda, "Portfolios fotográficos.", que lleva siempre a la portada.
-- A la derecha, el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Con marco" / "Sin marco"); según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de").
+- A la derecha, el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Con marco" / "Sin marco") ; según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de").
 
 En las páginas de un fotógrafo, de sus portfolios y de sus colecciones aparece además, bajo la franja, la firma del fotógrafo (su logo); pulsarla lleva a su página.
 
@@ -28,11 +29,11 @@ Cada nombre (de fotógrafo, de portfolio o de colección) forma parte de la dire
 
 ### Cómo recorrer fotógrafos, portfolios y colecciones
 
-1. Entra en la portada. Verás el título "Fotógrafos" y una tarjeta por fotógrafo, con su nombre, su descripción y cuántos portfolios y colecciones tiene. Si has iniciado sesión como fotógrafo, tu tarjeta está resaltada y lleva la marca "Tú".
-2. Pulsa la tarjeta de un fotógrafo. Su página ("Portfolios de …") muestra una tarjeta por portfolio: un recuadro con su nombre sobre su foto de portada, muy tenue, de fondo, y, debajo, su descripción y su número de colecciones. La portada es la de la colección marcada con la estrella en "Gestionar colecciones" (o, si no hay ninguna marcada, la de la primera colección).
-3. Pulsa un portfolio. Su página ("Portfolio: …") muestra sus colecciones, cada una con su portada (o "Sin fotos") y su nombre.
-4. Pulsa una colección. Su página ("Colección: "…"") muestra todas sus fotos en una cuadrícula.
-5. Para volver atrás usa los enlaces de la parte superior: "← Fotógrafos" (solo si llegaste desde la portada), "← Portfolios" o "← (nombre del portfolio)".
+1. Entra en la portada. Verás el título "Fotógrafos" y una tarjeta por fotógrafo, con su nombre, su descripción y cuántos portfolios y colecciones tiene. Si has iniciado sesión como fotógrafo, tu tarjeta está resaltada, lleva la marca "Tú" a la derecha de tu nombre y, en la fila del número de portfolios y colecciones, a la derecha, los iconos para compartir tu página, editar tus datos y eliminarte.
+2. Pulsa la tarjeta de un fotógrafo. Su página (con su nombre como título) muestra una tarjeta por portfolio: un recuadro con su nombre sobre su foto de portada, muy tenue, de fondo, y, debajo, su descripción en una línea (si no cabe entera, termina en puntos suspensivos: pulsa "Ver más", a la derecha, para leerla entera en una ventana, que se cierra con "Cerrar") y su número de colecciones. La portada es la de la colección marcada con la estrella en "Gestionar colecciones" (o, si no hay ninguna marcada, la de la primera colección).
+3. Pulsa un portfolio. Su página ("Portfolio: …") muestra, bajo el nombre, su descripción en dos líneas como máximo (si no cabe, termina en puntos suspensivos: pulsa "Ver más", a la derecha, para leerla entera en una ventana, que se cierra con "Cerrar") y sus colecciones, cada una con su portada (o "Sin fotos") y su nombre.
+4. Pulsa una colección. Su página ("Colección: "…"") muestra su descripción igual que la del portfolio (dos líneas y "Ver más") y todas sus fotos en una cuadrícula, cada una con su título debajo ("Sin título" si no lo tiene; si es demasiado largo para la línea, "Ver más" lo muestra entero).
+5. Para volver atrás usa el enlace de la parte superior, a la izquierda de la firma del fotógrafo: "← Volver a la lista de fotógrafos", "← Volver a la lista de portfolios de \"(nombre del fotógrafo)\"" o "← Volver al portfolio \"(su nombre)\"".
 
 ![La portada, con una tarjeta por fotógrafo](imagenes/manual-de-usuario/portada.webp)
 
@@ -44,25 +45,28 @@ Cada nombre (de fotógrafo, de portfolio o de colección) forma parte de la dire
 
 Si una dirección no corresponde a nada (o a algo que está oculto para ti), verás "Fotógrafo no encontrado", "Portfolio no encontrado" o "Colección no encontrada", con un enlace para volver.
 
+Un portfolio o una colección **bloqueados** aparecen en su lista con su nombre y un candado ("Bloqueado" o "Bloqueada"), pero sin portada y sin poder entrar: la tarjeta no se puede pulsar y, si escribes su dirección, verás "Acceso restringido". Su fotógrafo y el administrador sí entran.
+
 ### Cómo enseñar una página sin la aplicación (vista limpia)
 
 Para mostrar a alguien un fotógrafo, un portfolio o una colección como si no formara parte de la aplicación, añade `?limpia=true` al final de su dirección, por ejemplo `/ana-ruiz?limpia=true`, `/ana-ruiz/viajes?limpia=true` o `/ana-ruiz/viajes/montanya?limpia=true`.
 
 1. Escribe la dirección con `?limpia=true` en el navegador.
-2. La página se ve sin la franja superior, con la firma del fotógrafo sin enlace, y sin "Volver", sin la línea con el número de portfolios, colecciones o fotos, sin las marcas de oculto y sin ningún botón de mantenimiento.
+2. La página se ve sin la franja superior, con la firma del fotógrafo sin enlace y sin "Volver", y como la vería cualquiera que no sea su autor, aunque la abras tú: con el número de portfolios, colecciones o fotos y sus secciones, pero sin los iconos de compartir, editar, eliminar ni gestionar, sin las marcas de oculto y sin lo oculto (lo bloqueado se ve con el candado, sin poder entrar). Lo mismo al entrar desde ella en sus portfolios o colecciones: se sigue viendo como un visitante, y "Volver" solo lleva de vuelta a las páginas de lo compartido.
 3. Si desde ahí abres un portfolio o una colección, la nueva página se ve normal, con toda la aplicación: `?limpia=true` solo lo pone quien escribe la dirección, nunca la navegación.
-4. Al volver ("← Portfolios", "← (nombre del portfolio)" o la firma del fotógrafo), la página a la que vuelves se ve como la viste: si la abriste con `?limpia=true`, vuelve a verse limpia.
+4. Al volver ("← Volver a la lista de portfolios de…", "← Volver al portfolio…" o la firma del fotógrafo), la página a la que vuelves se ve como la viste: si la abriste con `?limpia=true`, vuelve a verse limpia.
 
 En cualquier otra página (la portada, los formularios…), `?limpia=true` no cambia nada.
 
 ### Cómo compartir una página
 
-1. En la página de un fotógrafo, de un portfolio o de una colección, pulsa el icono de compartir (tres puntos unidos), a la derecha del título.
+1. En la página de un fotógrafo, de un portfolio o de una colección, pulsa el icono de compartir (tres puntos unidos): solo aparece si la página es tuya (o eres el administrador), en la fila de debajo de la descripción (que empieza, a la izquierda, con lo que contiene: portfolios, colecciones o fotos), a la derecha, junto a los iconos de editar y eliminar.
 2. Se abre "Comparte este enlace si quieres compartir esta página", con el enlace de la página en su vista limpia (termina en `?limpia=true`): quien lo abra verá la página sin la aplicación.
 3. Pulsa el icono de copiar, a la derecha del enlace. Aparece "Enlace copiado." y ya puedes pegarlo donde quieras. Si el navegador no permite copiarlo, el enlace queda seleccionado para que lo copies a mano.
 4. Pulsa "Cerrar" (o la tecla Escape).
 
 Al pegar el enlace en WhatsApp, Facebook, LinkedIn u otras redes, aparece con el título, la descripción y la foto de portada de la página (salvo que esté bloqueada u oculta). En la vista limpia el icono de compartir no aparece.
+
 
 ### Cómo ver las fotos a pantalla completa
 
@@ -163,15 +167,14 @@ Para recuperar la contraseña, la cuenta debe tener un correo: las de los fotóg
 1. Pulsa tu nombre en la franja superior para abrir el menú del usuario.
 2. Pulsa "Salir". La sesión se cierra y la aplicación vuelve a la portada.
 
-
 El menú del usuario se cierra sin hacer nada pulsando fuera de él o con la tecla Escape.
 
 ### Cómo consultar "Mi perfil"
 
 1. Pulsa tu nombre en la franja superior y elige "Mi perfil".
 2. En "Cuenta" verás tu usuario, tu correo, tu rol, si tienes contraseña, tu tema preferido, la fecha de alta y la del último acceso.
-3. En "Datos personales y preferencias" verás tu nombre informal, tu nombre completo, tu descripción, cuántos portfolios y colecciones tienes, y tu firma.
-4. Desde aquí puedes ir a "Editar cuenta" (en "Cuenta"), a "Ver mi página" o a "Editar mis datos y foto" (en "Datos personales y preferencias").
+3. Si eres fotógrafo, en "Datos personales y preferencias" verás tu nombre informal, tu nombre completo, tu descripción, cuántos portfolios y colecciones tienes, y tu firma.
+4. Desde aquí puedes ir a "Editar cuenta" (en "Cuenta") y, si eres fotógrafo, a "Ver mi página" o a "Editar mis datos y foto" (en "Datos personales y preferencias").
 
 ### Cómo editar tu cuenta (usuario, contraseña y tema preferido)
 
@@ -207,42 +210,43 @@ La foto de perfil aparece en el menú del usuario, en "Mi perfil" y en el formul
 
 ![El diálogo "Foto de perfil": encuadrar la foto en el círculo](imagenes/manual-de-usuario/foto-perfil-encuadre.webp)
 
-Al editar tus datos, la foto se guarda en el momento (verás "Guardando…"); en el registro se guarda al pulsar "Crear cuenta". Para quitarla, pulsa "Quitar".
+Al editar tus datos, la foto se guarda en el momento (verás "Guardando…"); en el registro y en el alta de un fotógrafo se guarda al pulsar "Crear cuenta" o "Crear fotógrafo". Para quitarla, pulsa "Quitar".
 
 Posibles avisos: "El archivo elegido no es una imagen.", "No se ha podido abrir la imagen.", "Este navegador no permite usar la cámara aquí (hace falta una conexión segura: https o localhost)." y "No se ha podido usar la cámara: comprueba que hay una, que no la está usando otra aplicación y que has dado permiso."
 
 ## Datos del fotógrafo
 
-### Cómo editar tus datos
+### Cómo editar los datos de un fotógrafo
 
-1. Abre el formulario con "Editar mis datos y foto" en "Mi perfil", con "Editar" en la cabecera de tu página de fotógrafo o con "Editar" en tu tarjeta de la portada.
-2. En "Editar fotógrafo", cambia lo que quieras: foto de perfil, nombre informal, nombre, apellidos, correo o descripción. La contraseña no se cambia aquí, sino en "Editar cuenta" (ver "Cómo cambiar la contraseña").
-3. Pulsa "Guardar cambios". La aplicación vuelve a tu página de fotógrafo. "Cancelar" vuelve sin guardar.
+Puede hacerlo el propio fotógrafo (sus datos) o el administrador (los de cualquiera).
 
+1. Abre el formulario con "Editar mis datos y foto" en "Mi perfil", con "Editar" en la cabecera de la página del fotógrafo o con "Editar" en su tarjeta de la portada.
+2. En "Editar fotógrafo", cambia lo que quieras: foto de perfil, nombre informal, nombre, apellidos, correo o descripción. La contraseña no se cambia aquí: cada usuario cambia la suya en "Editar cuenta" (ver "Cómo cambiar la contraseña").
+3. Pulsa "Guardar cambios". La aplicación vuelve a la página del fotógrafo. "Cancelar" vuelve sin guardar.
 
-Si cambias el nombre informal, cambian también la dirección de tu página y tu firma. Si algo se rechaza, verás el aviso "No se han podido guardar los cambios" con lo que se intentaba y el motivo (por ejemplo, que ya existe otro fotógrafo con ese nombre informal o que el correo ya lo usa otro usuario).
+Si cambias el nombre informal, cambian también la dirección de la página del fotógrafo y su firma. Si algo se rechaza, verás el aviso "No se han podido guardar los cambios" con lo que se intentaba y el motivo (por ejemplo, que ya existe otro fotógrafo con ese nombre informal o que el correo ya lo usa otro usuario).
 
-### Cómo eliminar tu cuenta de fotógrafo
+### Cómo eliminar un fotógrafo
 
-Se eliminan tus datos de fotógrafo y tu cuenta de usuario, de modo que ya no podrás iniciar sesión con ella.
+Puede hacerlo el propio fotógrafo o el administrador. Elimina también su cuenta de usuario, de modo que ya no se podrá iniciar sesión con ella.
 
-1. Pulsa "Eliminar" en la cabecera de tu página o en tu tarjeta de la portada.
-2. Si no tienes portfolios, se elimina sin más.
-3. Si tienes portfolios, aparece el diálogo "Eliminar fotógrafo" con el mensaje "El usuario que intenta eliminar tiene portfolios creados. Si lo elimina, se perderán de forma permanente sus portfolios, colecciones y fotos. ¿Desea continuar?". Pulsa "Sí, eliminar" para eliminarlo todo o "Cancelar" para dejarlo como estaba.
+1. Pulsa "Eliminar" en la cabecera de la página del fotógrafo o en su tarjeta de la portada.
+2. Si no tiene portfolios, se elimina sin más.
+3. Si tiene portfolios, aparece el diálogo "Eliminar fotógrafo" con el mensaje "El usuario que intenta eliminar tiene portfolios creados. Si lo elimina, se perderán de forma permanente sus portfolios, colecciones y fotos. ¿Desea continuar?". Pulsa "Sí, eliminar" para eliminarlo todo o "Cancelar" para dejarlo como estaba.
 
 La eliminación no se puede deshacer.
 
 ## Portfolios
 
-Estas tareas solo se pueden hacer con los portfolios propios. Con la sesión iniciada, tu página de fotógrafo muestra "Editar" y "Eliminar" en la cabecera y en cada portfolio, y los botones "Gestionar portfolios" y "+ Nuevo portfolio".
+Todas estas tareas las hace el fotógrafo dueño del portfolio o el administrador. Con la sesión iniciada, la página del fotógrafo muestra en la cabecera los iconos para editar y eliminar al fotógrafo y, debajo, a la derecha de la etiqueta "Portfolios", el icono de la llave inglesa, "Gestionar portfolios" (dentro está "+ Nuevo portfolio"). Las tarjetas de los portfolios no llevan botones: cada portfolio se edita o se elimina en "Gestionar portfolios" (o en la cabecera de su página).
 
 ![La página del fotógrafo vista por su dueño, con los botones de mantenimiento](imagenes/manual-de-usuario/fotografo-gestion.webp)
 
 ### Cómo crear un portfolio
 
-1. En la página del fotógrafo, pulsa "+ Nuevo portfolio".
-2. Escribe el "Nombre" (obligatorio; será también su dirección en la web) y, si quieres, una "Descripción".
-3. Pulsa "Crear portfolio". El portfolio se añade al final de los del fotógrafo y la aplicación abre su página.
+1. En la página del fotógrafo, pulsa la llave inglesa de "Gestionar portfolios" (junto a la etiqueta "Portfolios") y, allí, "+ Nuevo portfolio".
+2. Escribe el "Nombre" (obligatorio; será también su dirección en la web) y, si quieres, una "Descripción" de 200 caracteres como máximo (bajo el cuadro verás cuántos llevas).
+3. Pulsa "Crear portfolio". El portfolio se añade al final de los del fotógrafo y la aplicación abre su página (o, si has empezado en "Gestionar portfolios", vuelve allí).
 
 ![El formulario "Nuevo portfolio"](imagenes/manual-de-usuario/nuevo-portfolio.webp)
 
@@ -250,13 +254,13 @@ Se rechaza, con el aviso "No se ha podido crear el portfolio", si el fotógrafo 
 
 ### Cómo editar un portfolio
 
-1. Pulsa "Editar" en la tarjeta del portfolio (página del fotógrafo) o en la cabecera de la página del portfolio.
-2. Cambia el "Nombre" o la "Descripción". Si cambias el nombre, cambia también su dirección.
-3. Pulsa "Guardar cambios". "Cancelar" vuelve sin guardar.
+1. Pulsa "Editar" bajo el portfolio en "Gestionar portfolios" o en la cabecera de la página del portfolio.
+2. Cambia el "Nombre" o la "Descripción" (200 caracteres como máximo; si es de antes de este límite y es más larga, tendrás que acortarla para guardar). Si cambias el nombre, cambia también su dirección.
+3. Pulsa "Guardar cambios". "Cancelar" vuelve sin guardar. Si has entrado desde "Gestionar portfolios", en los dos casos vuelves allí.
 
 ### Cómo eliminar un portfolio
 
-1. Pulsa "Eliminar" en la tarjeta del portfolio o en la cabecera de su página.
+1. Pulsa "Eliminar" bajo el portfolio en "Gestionar portfolios" (desaparece de la lista al eliminarlo) o en la cabecera de su página.
 2. Si no tiene colecciones, se elimina sin más.
 3. Si tiene colecciones, aparece el diálogo "Eliminar portfolio": "Este portfolio contiene colecciones. Si lo elimina, se perderán de forma permanente sus colecciones y fotos. ¿Desea continuar?". Pulsa "Sí, eliminar" o "Cancelar".
 
@@ -264,7 +268,7 @@ Se rechaza, con el aviso "No se ha podido crear el portfolio", si el fotógrafo 
 
 ### Cómo ordenar los portfolios
 
-1. En la página del fotógrafo, pulsa "Gestionar portfolios".
+1. En la página del fotógrafo, pulsa la llave inglesa de "Gestionar portfolios", a la derecha de la etiqueta "Portfolios".
 2. Verás los portfolios numerados en su orden actual. Arrastra cada uno al lugar que quieres que ocupe: los demás se desplazan mientras arrastras.
 3. Suelta el portfolio. El nuevo orden se guarda en ese momento y es el que verán todos en la página del fotógrafo.
 
@@ -274,48 +278,48 @@ Para cancelar un arrastre, pulsa Escape antes de soltar: todo vuelve a su sitio.
 
 ### Cómo elegir quién ve un portfolio y quién puede entrar
 
-Cada portfolio tiene uno de estos tres estados para los demás usuarios (tú lo ves y entras siempre):
+Cada portfolio tiene uno de estos tres estados para los demás usuarios (su fotógrafo y el administrador lo ven y entran siempre):
 
 | Estado | Icono | Qué ven los demás usuarios |
 |---|---|---|
 | **Visible** | Ojo | Lo ven y pueden entrar. |
-| **Bloqueado** | Candado | Lo ven en tu página, con su nombre y un candado ("Bloqueado"), pero sin foto de portada y sin poder entrar: la tarjeta no se puede pulsar y, si escriben su dirección, ven "Acceso restringido". Tampoco pueden entrar en ninguna de sus colecciones ni ver sus fotos. |
-| **Oculto** | Ojo tachado | No lo ven: no aparece en tu página, no cuenta en los totales y su dirección responde "Portfolio no encontrado". Sus colecciones también quedan ocultas. |
+| **Bloqueado** | Candado | Lo ven en la página del fotógrafo, con su nombre y un candado ("Bloqueado"), pero sin foto de portada y sin poder entrar: la tarjeta no se puede pulsar y, si escriben su dirección, ven "Acceso restringido". Tampoco pueden entrar en ninguna de sus colecciones ni ver sus fotos. |
+| **Oculto** | Ojo tachado | No lo ven: no aparece en la página del fotógrafo, no cuenta en los totales y su dirección responde "Portfolio no encontrado". Sus colecciones también quedan ocultas. |
 
 1. En "Gestionar portfolios", busca los tres iconos a la derecha del nombre del portfolio: el ojo, el candado y el ojo tachado. El resaltado es el estado actual.
 2. Pulsa el del estado que quieras. Se guarda en ese momento.
 
-Un portfolio bloqueado u oculto lo sigues viendo tú, con la marca "Bloqueado" (el candado) u "Oculto" (el ojo tachado) en la esquina de su portada y en la cabecera de su página.
+Su fotógrafo y el administrador siguen viendo un portfolio bloqueado u oculto, con la marca "Bloqueado" (el candado) u "Oculto" (el ojo tachado) en la esquina de su portada y en la cabecera de su página.
 
 ## Colecciones
 
-Estas tareas solo se pueden hacer con las colecciones propias. Con la sesión iniciada, la página del portfolio muestra "Editar" y "Eliminar" en la cabecera y en cada colección, y los botones "Gestionar colecciones" y "+ Nueva colección".
+Todas estas tareas las hace el fotógrafo dueño de la colección o el administrador. Con la sesión iniciada, la página del portfolio muestra en la cabecera los iconos para editar y eliminar el portfolio y, debajo, a la derecha de la etiqueta "Colecciones", la llave inglesa de "Gestionar colecciones" (dentro está "+ Nueva colección"). Las tarjetas de las colecciones no llevan botones: cada colección se edita o se elimina en "Gestionar colecciones" (o en la cabecera de su página).
 
 ![La página del portfolio vista por su dueño; la colección oculta lleva la marca "Oculta"](imagenes/manual-de-usuario/portfolio-gestion.webp)
 
 ### Cómo crear una colección
 
-1. En la página del portfolio, pulsa "+ Nueva colección".
-2. Escribe el "Nombre" (obligatorio; será también su dirección en la web) y, si quieres, una "Descripción".
-3. Pulsa "Crear colección". La colección se añade al final de las del portfolio y la aplicación abre su página.
+1. En la página del portfolio, pulsa la llave inglesa de "Gestionar colecciones" (junto a la etiqueta "Colecciones") y, allí, "+ Nueva colección".
+2. Escribe el "Nombre" (obligatorio; será también su dirección en la web) y, si quieres, una "Descripción" de 200 caracteres como máximo (bajo el cuadro verás cuántos llevas).
+3. Pulsa "Crear colección". La colección se añade al final de las del portfolio y la aplicación abre su página (o, si has empezado en "Gestionar colecciones", vuelve allí).
 
 Se rechaza, con el aviso "No se ha podido crear la colección", si el portfolio ya tiene otra colección con el mismo nombre (con las mismas equivalencias que en los portfolios).
 
 ### Cómo editar una colección
 
-1. Pulsa "Editar" en la tarjeta de la colección (página del portfolio) o en la cabecera de la página de la colección.
-2. Cambia el "Nombre" o la "Descripción".
-3. Pulsa "Guardar cambios". "Cancelar" vuelve sin guardar.
+1. Pulsa "Editar" bajo la colección en "Gestionar colecciones" o en la cabecera de la página de la colección.
+2. Cambia el "Nombre" o la "Descripción" (200 caracteres como máximo; si es de antes de este límite y es más larga, tendrás que acortarla para guardar).
+3. Pulsa "Guardar cambios". "Cancelar" vuelve sin guardar. Si has entrado desde "Gestionar colecciones", en los dos casos vuelves allí.
 
 ### Cómo eliminar una colección
 
-1. Pulsa "Eliminar" en la tarjeta de la colección o en la cabecera de su página.
+1. Pulsa "Eliminar" bajo la colección en "Gestionar colecciones" (desaparece de la lista al eliminarla) o en la cabecera de su página.
 2. Si no tiene fotos, se elimina sin más.
 3. Si tiene fotos, aparece el diálogo "Eliminar colección": "Esta colección contiene fotos. Si lo elimina, se perderán de forma permanente sus fotos. ¿Desea continuar?". Pulsa "Sí, eliminar" o "Cancelar".
 
 ### Cómo ordenar las colecciones de un portfolio
 
-1. En la página del portfolio, pulsa "Gestionar colecciones".
+1. En la página del portfolio, pulsa la llave inglesa de "Gestionar colecciones", a la derecha de la etiqueta "Colecciones".
 2. Arrastra cada colección al lugar que quieres que ocupe y suéltala. El orden se guarda al soltarla.
 
 ![La página "Gestionar colecciones": la estrella rellena marca la colección que da la portada al portfolio (la captura es de antes de los tres estados de visibilidad)](imagenes/manual-de-usuario/gestionar-colecciones.webp)
@@ -334,19 +338,19 @@ Mientras no elijas ninguna, la portada del portfolio es la de la primera colecci
 Las colecciones tienen los mismos tres estados que los portfolios: **visible** (el ojo: cualquiera la ve y entra), **bloqueada** (el candado: los demás la ven en el portfolio, con su nombre y el candado, pero sin portada y sin poder entrar ni ver sus fotos; si escriben su dirección, ven "Acceso restringido") y **oculta** (el ojo tachado: no la ven, no cuenta en los totales y su dirección responde "Colección no encontrada").
 
 1. En "Gestionar colecciones", pulsa el icono del estado que quieras a la derecha de la colección: el ojo, el candado o el ojo tachado.
-2. Se guarda en ese momento. Tú la sigues viendo, con la marca "Bloqueada" u "Oculta".
+2. Se guarda en ese momento. Su fotógrafo y el administrador la siguen viendo, con la marca "Bloqueada" u "Oculta".
 
 Lo que elijas para el portfolio vale también para sus colecciones: si el portfolio está oculto, los demás tampoco ven sus colecciones, y si está bloqueado, no pueden entrar en ninguna, aunque ellas estén visibles. La página lo recuerda con un aviso.
 
 ## Fotos
 
-Todas estas tareas se hacen en "Gestionar fotos", la página de mantenimiento de cada una de tus colecciones.
+Todas estas tareas se hacen en "Gestionar fotos", la página de mantenimiento de una colección, por su fotógrafo o por el administrador.
 
 ### Cómo entrar en "Gestionar fotos"
 
 1. Abre la página de la colección.
-2. Pulsa "Gestionar fotos", bajo la cabecera.
-3. Para volver, pulsa "← Volver a la colección".
+2. Pulsa la llave inglesa de "Gestionar fotos", bajo la cabecera, a la derecha de la etiqueta "Fotos".
+3. Para volver, pulsa "← Volver a la colección \"(su nombre)\"".
 
 ![La página "Gestionar fotos": la zona para añadir fotos y, debajo, las fotos numeradas con su título, la estrella de portada y "Eliminar"](imagenes/manual-de-usuario/gestionar-fotos.webp)
 
@@ -362,6 +366,7 @@ Se admiten imágenes JPEG, PNG o WebP de hasta 25 MB cada una. La aplicación gu
 - **Su perfil de color**: los colores de las fotos de gama amplia (Display P3 de los móviles, Adobe RGB de las cámaras) se respetan tal cual.
 - **Sus datos EXIF** (cámara, objetivo, exposición, fecha, autor, copyright…), dentro de la foto, **salvo la ubicación GPS**, para que no la pueda leer quien descargue la foto. La aplicación guarda además una copia de todos estos datos, ubicación incluida, que no se muestra a nadie.
 
+
 Si una foto no se puede añadir, se queda en la lista con el motivo, por ejemplo:
 
 - "No es una imagen JPEG, PNG o WebP." o "Ocupa más de 25 MB." (lo detecta el navegador antes de subirla).
@@ -375,7 +380,7 @@ Pulsa "Descartar avisos" para limpiar de la lista las fotos que no se han podido
 ### Cómo poner o cambiar el título de una foto
 
 1. En "Gestionar fotos", pulsa el cuadro de texto que hay bajo la foto (si no tiene título, muestra "Sin título").
-2. Escribe el título, de 19 caracteres como máximo.
+2. Escribe el título, de 30 caracteres como máximo: debajo del cuadro verás cuántos llevas (p. ej. "12/30"). Si no cabe en una línea, el cuadro crece para que se vea entero.
 3. Pulsa Intro o sal del cuadro: el título se guarda. Escape deshace lo escrito.
 
 Para dejar una foto sin título, vacía el cuadro (o escribe "Sin título"). El título aparece debajo de la foto en el visor.
@@ -399,17 +404,59 @@ Escape cancela el arrastre. No se puede reordenar mientras se suben o se elimina
 1. En "Gestionar fotos", pulsa "Eliminar" debajo de la foto, a la derecha.
 2. En el diálogo "Eliminar foto" ("Se eliminará esta foto de forma permanente. ¿Desea continuar?"), pulsa "Sí, eliminar" o "Cancelar".
 
+## Administración
+
+### Cómo completar el primer uso
+
+La primera vez que se usa la aplicación, cualquier página lleva a la bienvenida, y no se puede usar nada más hasta completarla.
+
+1. En "Bienvenido", escribe el "Usuario" y la "Contraseña" del administrador. Las iniciales son `admin` y `admin`, como indica la propia página.
+2. Deja marcada la casilla "Cambiar ahora la contraseña del administrador (recomendado)" y escribe la "Contraseña nueva" (al menos 8 caracteres) y su repetición. Si desmarcas la casilla, podrás cambiarla más adelante.
+3. Pulsa "Empezar". La aplicación queda configurada, el administrador queda con la sesión iniciada y se abre la portada.
+
+![La bienvenida del primer uso](imagenes/manual-de-usuario/primer-uso.webp)
+
+Si las credenciales no son correctas, aparece "No se ha podido completar la configuración" con el motivo. La contraseña nueva debe ser distinta de la actual. El primer uso solo se completa una vez.
+
+### Cómo cambiar la contraseña del administrador
+
+Se puede cambiar en "Editar cuenta", como cualquier usuario (ver "Cómo editar tu cuenta"), o en una página propia, que no tiene enlace en la interfaz:
+
+1. Con la sesión del administrador iniciada, entra en la dirección `/admin/contrasenya`.
+2. Escribe la "Contraseña actual", la "Contraseña nueva" (al menos 8 caracteres y distinta de la actual) y repítela.
+3. Pulsa "Cambiar contraseña". Aparece "La contraseña se ha cambiado.". "Volver" lleva a la portada.
+
+![La página "Contraseña del administrador"](imagenes/manual-de-usuario/admin-contrasenya.webp)
+
+Si la contraseña actual no es correcta o la nueva no cumple los requisitos, aparece "No se ha podido cambiar la contraseña" con el motivo.
+
+### Cómo dar de alta un fotógrafo
+
+Lo normal es que cada fotógrafo se registre él mismo. El administrador también puede darlo de alta, desde una página que no tiene enlace en la interfaz.
+
+1. Con la sesión del administrador iniciada, entra en la dirección `/admin/fotografos/nuevo`.
+2. En "Nuevo fotógrafo", rellena los mismos datos que en el registro, salvo el usuario: la foto de perfil, el nombre informal, el nombre y el primer apellido (obligatorios), y el segundo apellido, el correo, la descripción y la contraseña (opcionales).
+3. Pulsa "Crear fotógrafo". Se abre la página del nuevo fotógrafo.
+
+![El formulario "Nuevo fotógrafo" del administrador](imagenes/manual-de-usuario/admin-nuevo-fotografo.webp)
+
+El nombre de usuario se calcula solo (la inicial del nombre y las tres primeras letras del primer apellido, sin tildes) y el fotógrafo lo puede ver en "Mi perfil"; también puede iniciar sesión con su correo. Si no se le pone contraseña, no podrá iniciar sesión hasta que la elija él mismo con "¿Has olvidado tu contraseña?" (ver "Cómo recuperar la contraseña si la has olvidado"), para lo que necesita tener correo. Los rechazos son los mismos que en el registro, con el aviso "No se ha podido crear el fotógrafo".
+
+### Qué más puede hacer el administrador
+
+El administrador ve en la página de cualquier fotógrafo los mismos botones que el propio fotógrafo, de modo que puede hacer todas las tareas de los apartados "Datos del fotógrafo", "Portfolios", "Colecciones" y "Fotos" sobre cualquiera de ellos, incluido lo que esté oculto o bloqueado. No tiene página de fotógrafo propia, así que no tiene portfolios.
+
 ## Acerca de la aplicación
 
 1. Pulsa el botón "?" de la franja superior. Se abre "Acerca de", con la versión de la aplicación y la de su base de datos (cada una con su fecha), su autor y sus colaboradores.
-2. Pulsa "Manual del fotógrafo" para abrir este manual sin salir de la aplicación. Ciérralo con "×" o con la tecla Escape para volver a donde estabas.
+2. Pulsa "Manual del fotógrafo" para abrir el manual pensado para los fotógrafos sin salir de la aplicación. Ciérralo con "×" o con la tecla Escape para volver a donde estabas.
 3. Cierra "Acerca de" con "Cerrar" o con la tecla Escape.
 
 ## Cuando algo se rechaza
 
 La aplicación no permite ciertas cosas (dos portfolios con el mismo nombre, un correo ya usado, una foto repetida…). Cuando ocurre, nada se guarda y se avisa así:
 
-- **En los formularios** (registro, datos del fotógrafo, portfolio y colección), arriba del formulario aparece un aviso con un título ("No se ha podido crear el portfolio", "No se han podido guardar los cambios"…), lo que se intentaba hacer ("Se intentaba: …") y el motivo ("Motivo: …"). La página se desplaza sola hasta el aviso. Corrige el dato y vuelve a pulsar el botón.
+- **En los formularios** (registro, fotógrafo, portfolio, colección, primer uso y contraseña del administrador), arriba del formulario aparece un aviso con un título ("No se ha podido crear el portfolio", "No se han podido guardar los cambios"…), lo que se intentaba hacer ("Se intentaba: …") y el motivo ("Motivo: …"). La página se desplaza sola hasta el aviso. Corrige el dato y vuelve a pulsar el botón.
 - **En el navegador, antes de enviar**, los campos mal rellenados muestran su error debajo ("Indica un nombre informal.", "El correo no tiene un formato válido.", "La contraseña debe tener al menos 8 caracteres.", "Las contraseñas no coinciden.").
 - **En las páginas de gestión** ("Gestionar portfolios", "Gestionar colecciones", "Gestionar fotos"), aparece un aviso con el motivo ("No se ha podido guardar el nuevo orden", "No se ha podido cambiar la visibilidad", "No se ha podido cambiar la portada"…) y lo cambiado vuelve a como estaba.
 - **Al eliminar algo que tiene contenido** (un fotógrafo con portfolios, un portfolio con colecciones, una colección con fotos), la aplicación no lo borra a la primera: muestra un diálogo con lo que se perdería y solo lo elimina si se pulsa "Sí, eliminar". Las fotos piden siempre confirmación.
