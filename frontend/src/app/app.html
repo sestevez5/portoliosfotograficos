@@ -23,18 +23,23 @@
     </div>
   }
 
-  <!-- Cabecera con el logo del fotógrafo de la página (solo si lo hay). En la vista limpia el logo
-       no enlaza con su página. -->
-  @if (fotografo(); as f) {
+  <!-- Cabecera con el enlace de vuelta de la página (a la izquierda; core/services/volver.ts) y el
+       logo de su fotógrafo (a la derecha, si lo hay). En la vista limpia el logo no enlaza con su página. -->
+  @if (fotografo() || volver.enlace()) {
     <header class="site-header">
-      @if (vistaLimpia()) {
-        <span class="fotografo">
-          <img class="fotografo__logo" [src]="f.logoUrl" [alt]="nombreCompleto(f)" />
-        </span>
-      } @else {
-        <a class="fotografo" [routerLink]="['/', f.nombreInformalNormalizado]" [queryParams]="vistas.consulta(['/', f.nombreInformalNormalizado])">
-          <img class="fotografo__logo" [src]="f.logoUrl" [alt]="nombreCompleto(f)" />
-        </a>
+      @if (volver.enlace(); as enlace) {
+        <a class="volver" [routerLink]="enlace.ruta" [queryParams]="enlace.queryParams ?? null">&larr; {{ textoEnlace(enlace.texto, fotografo()?.nombreInformal) }}</a>
+      }
+      @if (fotografo(); as f) {
+        @if (vistaLimpia()) {
+          <span class="fotografo">
+            <img class="fotografo__logo" [src]="f.logoUrl" [alt]="nombreCompleto(f)" />
+          </span>
+        } @else {
+          <a class="fotografo" [routerLink]="['/', f.nombreInformalNormalizado]" [queryParams]="vistas.consulta(['/', f.nombreInformalNormalizado])">
+            <img class="fotografo__logo" [src]="f.logoUrl" [alt]="nombreCompleto(f)" />
+          </a>
+        }
       }
     </header>
   }

@@ -210,7 +210,7 @@
 </details>
 
 <h2 id="simulacion"><span class="n">9</span>Pruébalo tú</h2>
-<p>Juega con los controles. A, B y C están a distintas distancias. Cambia el enfoque, abre o cierra el diafragma y elige cómo vas a ver la foto. Fíjate en cómo se mueve la franja violeta y en qué puntos quedan dentro.</p>
+<p>Juega con los controles. A, B y C están a distintas distancias. Cambia el enfoque y abre o cierra el diafragma. Fíjate en cómo se mueve la franja violeta y en qué puntos quedan dentro.</p>
 
 <div class="sim" id="simulacion-box">
   <div class="scroll"><svg class="scene" id="sim" role="img" aria-label="Simulación interactiva de enfoque y profundidad de campo"></svg></div>
@@ -230,10 +230,6 @@
       <output id="apOut"></output>
     </div>
     <div class="scale"><span>← abierto</span><span>cerrado →</span></div>
-    <div class="row">
-      <span class="name">Verás la foto en…</span>
-      <button type="button" data-c="11">el móvil</button><button type="button" data-c="6">la pantalla</button><button type="button" data-c="3">una copia grande</button>
-    </div>
   </div>
   <div class="status" id="status"></div>
 </div>
@@ -414,12 +410,12 @@
   ];
   const STOPS = [2.8, 4, 5.6, 8, 11, 16];
   const S_NEAR = imgV(265), S_FAR = imgV(950);
+  // Círculo de confusión fijo: el de una foto vista en la pantalla.
   const state = {t: 0, stop: 1, c: 6};
   const focus = document.getElementById('focus'), ap = document.getElementById('ap');
   const apOut = document.getElementById('apOut'), status = document.getElementById('status');
   const sToT = s => 100*(S_NEAR - s)/(S_NEAR - S_FAR);
   const tToS = t => S_NEAR - (S_NEAR - S_FAR)*t/100;
-  const VIEW = {11:'el móvil', 6:'la pantalla', 3:'una copia grande'};
 
   function render(){
     const N = STOPS[state.stop], a = 70*2.8/N, s = tToS(state.t);
@@ -428,7 +424,6 @@
     });
     apOut.textContent = 'f/' + N;
     focus.value = state.t; ap.value = state.stop;
-    document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', +b.dataset.c === state.c));
     document.querySelectorAll('[data-p]').forEach(b => {
       const sv = imgV(simPts[+b.dataset.p].u);
       b.classList.toggle('on', Math.abs(sv - s) < 0.8);
@@ -441,17 +436,11 @@
       d.textContent = B.p.name + (ok ? ': se verá nítido ✔' : ': se verá borroso ✘');
       status.appendChild(d);
     });
-    const n = document.createElement('span');
-    n.className = 'chip'; n.textContent = 'Viendo la foto en ' + VIEW[state.c];
-    status.appendChild(n);
   }
   focus.addEventListener('input', e => { state.t = +e.target.value; render(); });
   ap.addEventListener('input', e => { state.stop = +e.target.value; render(); });
   document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
     state.t = sToT(imgV(simPts[+b.dataset.p].u)); render();
-  }));
-  document.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
-    state.c = +b.dataset.c; render();
   }));
   state.t = sToT(imgV(400));
   render();

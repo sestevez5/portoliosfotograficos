@@ -1,5 +1,5 @@
 <section class="hero">
-  <a class="back-link" [routerLink]="volver">&larr; Volver a la colección</a>
+  <app-enlace-volver [ruta]="volver" [texto]="coleccion() ? 'Volver a la colección &quot;' + coleccion()!.nombre + '&quot;' : 'Volver a la colección'" />
   <h1>Gestionar fotos</h1>
   @if (coleccion(); as c) {
     <p>
@@ -88,11 +88,13 @@
       >
         <span class="foto__posicion">{{ i + 1 }}</span>
         <img [appFotoReducida]="foto.url" tamanyos="(max-width: 40rem) 50vw, 20vw" [alt]="foto.titulo ?? 'Foto ' + (i + 1)" draggable="false" />
-        <!-- Título: al salir del cuadro (o con Intro) se guarda; vacío es "Sin título". -->
-        <input
+        <!-- Título: al salir del cuadro (o con Intro) se guarda; vacío es "Sin título". Es un
+             textarea que crece con el texto para que el título se vea siempre entero (no admite
+             saltos de línea: Intro guarda). -->
+        <textarea
           #titulo
           class="foto__titulo"
-          type="text"
+          rows="1"
           [value]="foto.titulo ?? ''"
           [placeholder]="sinTitulo"
           [maxLength]="longitudMaximaTitulo"
@@ -100,10 +102,14 @@
           [attr.aria-busy]="guardandoTitulo().has(foto.nombreFichero)"
           [class.foto__titulo--guardando]="guardandoTitulo().has(foto.nombreFichero)"
           (blur)="editandoTitulo.set(false); guardarTitulo(foto, titulo)"
-          (keydown.enter)="titulo.blur()"
+          (keydown.enter)="$event.preventDefault(); titulo.blur()"
+          (input)="ajustarAltura(titulo)"
           (keydown.escape)="descartarTitulo(foto, titulo)"
           (focus)="editandoTitulo.set(true)"
-        />
+          [attr.aria-describedby]="'contador-' + i"
+        ></textarea>
+        <!-- Caracteres escritos y máximo (se actualiza al escribir). -->
+        <span class="foto__contador" [id]="'contador-' + i">{{ titulo.value.length }}/{{ longitudMaximaTitulo }}</span>
         <figcaption class="foto__pie">
           <!-- Estrella: rellena si es la portada; pulsarla la elige o, si ya lo es, la quita. -->
           <button

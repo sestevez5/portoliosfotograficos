@@ -1,22 +1,22 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { BehaviorSubject, catchError, combineLatest, map, of, switchMap } from 'rxjs';
-import { nombreCompleto } from '../../core/models/catalogo.model';
+import { catchError, map, of, switchMap } from 'rxjs';
+import { FotografoDetalle, nombreCompleto } from '../../core/models/catalogo.model';
 import { CatalogoService } from '../../core/services/catalogo';
 import { SesionService } from '../../core/services/sesion';
 import { SeoService } from '../../core/services/seo';
-import { esVistaLimpia } from '../../core/services/vista-limpia';
+import { consultaHaciaDentro, esVistaLimpia } from '../../core/services/vista-limpia';
 import { FotografoAcciones } from '../../shared/fotografo-acciones/fotografo-acciones';
-import { PortfolioAcciones } from '../../shared/portfolio-acciones/portfolio-acciones';
-import { TextoRecortado } from '../../shared/texto-recortado/texto-recortado';
+import { DescripcionAmpliable } from '../../shared/descripcion-ampliable/descripcion-ampliable';
 import { MarcaVisibilidad } from '../../shared/visibilidad/marca-visibilidad';
 import { FotoReducida } from '../../shared/foto-reducida/foto-reducida';
 import { Compartir } from '../../shared/compartir/compartir';
+import { VolverService } from '../../core/services/volver';
 
 @Component({
-  imports: [RouterLink, FotografoAcciones, PortfolioAcciones, TextoRecortado, FotoReducida, MarcaVisibilidad, NgTemplateOutlet, Compartir],
+  imports: [RouterLink, FotografoAcciones, DescripcionAmpliable, FotoReducida, MarcaVisibilidad, NgTemplateOutlet, Compartir],
   selector: 'app-portfolio-list',
   styleUrl: './portfolio-list.scss',
   templateUrl: './portfolio-list.html',
@@ -29,6 +29,16 @@ export class PortfolioList {
 
   protected readonly nombreCompleto = nombreCompleto;
 
+  // Colecciones del fotógrafo: las de los portfolios que recibe quien mira.
+  protected totalColecciones(fotografo: FotografoDetalle): number {
+    return fotografo.portfolios.reduce((total, portfolio) => total + portfolio.collectionCount, 0);
+  }
+
+  // Fotos del fotógrafo: las de esas colecciones.
+  protected totalFotos(fotografo: FotografoDetalle): number {
+    return fotografo.portfolios.reduce((total, portfolio) => total + portfolio.photoCount, 0);
+  }
+
   // Vista limpia (/:fotografo?limpia=true): sin enlace de vuelta, etiqueta (número de portfolios), número
   // de colecciones, marcas de oculto ni mantenimiento. Los portfolios se abren en su página normal:
   // ?limpia=true solo lo escribe el usuario, la navegación nunca lo añade.
@@ -36,26 +46,36 @@ export class PortfolioList {
     initialValue: esVistaLimpia(this.route.snapshot.queryParamMap),
   });
 
-  // Solo se ofrece "Volver" si se ha llegado navegando desde la portada, no al entrar
-  // directamente por URL o al recargar (en ese caso no hay navegación previa).
-  protected readonly desdeInicio = (() => {
-    const navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
-    return navigation?.previousNavigation?.finalUrl?.toString() === '/';
-  })();
-
-  // Se emite para volver a cargar el fotógrafo (tras eliminar uno de sus portfolios).
-  private readonly recarga = new BehaviorSubject<void>(undefined);
 
   // undefined = cargando, null = fotógrafo no encontrado
   protected readonly fotografo = toSignal(
-    combineLatest([this.route.paramMap, this.recarga]).pipe(
-      switchMap(([params]) =>
+    this.route.paramMap.pipe(
+      switchMap((params) =>
         this.catalogoService.getFotografo(params.get('fotografo')!).pipe(catchError(() => of(null))),
       ),
     ),
   );
 
+  // Desde la vista limpia, sus enlaces llevan a la vista limpia de la página de destino.
+  protected readonly haciaDentro = computed(() => consultaHaciaDentro(this.vistaLimpia()));
+
+  // Si se muestran compartir, editar, eliminar y gestionar: solo a quien puede gestionarlo y nunca en la
+  // vista limpia, la del enlace de compartir, que se ve como la vería cualquiera que no sea su autor.
+  protected readonly gestiona = computed(() => !this.vistaLimpia() && this.sesion.puedeGestionar(this.fotografo()?.nombreInformalNormalizado ?? null));
+
+  // En la vista limpia, sin los portfolios ocultos (solo los recibe su autor o el administrador).
+  protected readonly fotografoVisto = computed(() => {
+    const fotografo = this.fotografo();
+    if (!fotografo || !this.vistaLimpia()) return fotografo;
+    return { ...fotografo, portfolios: fotografo.portfolios.filter((p) => p.visibilidad !== 'oculto') };
+  });
+
   constructor() {
+    // Enlace de vuelta, en la fila del logo del fotógrafo (app.html; core/services/volver.ts).
+    const fijarVolver = inject(VolverService).registrar();
+    // Siempre, salvo en la vista limpia (la de compartir), aunque no exista el fotógrafo.
+    effect(() => fijarVolver(this.vistaLimpia() ? null : { texto: 'Volver a la lista de fotógrafos', ruta: ['/'] }));
+
     // Título, descripción y URL canónica de la página (core/services/seo.ts).
     const seo = inject(SeoService);
     effect(() => {
@@ -70,9 +90,5 @@ export class PortfolioList {
 
   protected alEliminar(): void {
     this.router.navigate(['/']);
-  }
-
-  protected alEliminarPortfolio(): void {
-    this.recarga.next();
   }
 }

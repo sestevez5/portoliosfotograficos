@@ -75,3 +75,18 @@ Registro acumulado de las indicaciones que valen para **todos** los recursos de 
   - La fecha ya no se muestra ni en la lista (`recursos-lista.html`) ni en la página del recurso (`recurso-detalle.html`). Se han quitado sus estilos (`.recurso__fecha`, `.recurso-detalle__fecha`), el campo `fecha` de la interfaz `Recurso` y la función `fechaLarga()` de `recursos.ts`.
   - `indice.json` ya no lleva `fecha`: cada entrada es `{ id, titulo, descripcion }`.
   - Como la lista ya no va por fecha, al añadir un recurso se pregunta en qué posición va si el usuario no lo dice (skill, apartado A).
+
+## 9. La lista de recursos aprovecha el ancho, con márgenes iguales (2026-12-23)
+- **Pide**: que la pantalla principal de «Recursos» no deje tanto espacio a la derecha, aproveche más el ancho y tenga el mismo margen a izquierda y derecha.
+- **Alcance**: la página de la lista (`/recursos`).
+- **Aplicación**: `recursos-lista.scss`: el componente (`:host`) va centrado (`margin-inline: auto`) con un ancho máximo de 72rem (antes, la entradilla y la lista tenían 46rem y quedaban a la izquierda). El máximo evita líneas de texto demasiado largas en pantallas grandes. La página de cada recurso no cambia.
+
+## 10. Cada recurso de la lista lleva su número (2026-12-23)
+- **Pide**: añadir un número a cada recurso.
+- **Alcance**: la lista de recursos, también para los que se añadan.
+- **Aplicación**: `recursos-lista.html` y `.scss`: el número es su posición en `indice.json` (1, 2, 3…), así que se renumera solo al reordenar o añadir; va en su propia columna (`.recurso__numero`, rejilla de dos columnas), con la letra de los títulos y más tenue, y el título y la descripción quedan alineados en la otra.
+
+## 11. Recursos ocultos (2026-12-23)
+- **Pide**: ocultar por ahora todos los recursos salvo el primero (nitidez).
+- **Alcance**: la lista y la página de cada recurso; cualquier recurso se puede ocultar o volver a mostrar.
+- **Aplicación**: `indice.json` admite `"oculto": true` en una entrada; `recursos.ts` (`RecursosService`) los quita de la lista, así que no salen en `/recursos`, su dirección responde «no encontrado» y no cuentan en la numeración. Su fichero y sus imágenes se conservan. Hoy están ocultos todos salvo `nitidez-enfoque-profundidad-de-campo`. Para volver a mostrar uno, se quita su `"oculto": true`.

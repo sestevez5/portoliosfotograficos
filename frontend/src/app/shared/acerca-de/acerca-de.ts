@@ -50,7 +50,7 @@ function fechaLarga(fecha: string): string {
         <button type="button" class="manual__cerrar" aria-label="Cerrar el manual" title="Cerrar" (click)="cerrarManual()">×</button>
       </div>
       <!-- Solo se carga al abrirlo (pesa, con sus capturas). La página (relativa al <base href>) la
-           genera docs/generar-html.mjs a partir de docs/funcional/manual-del-fotografo.md. -->
+           genera docs/generar-html.mjs a partir de docs/funcional/uso/manual-del-fotografo.md. -->
       @if (manualAbierto()) {
         <iframe class="manual__pagina" src="ayuda/manual-del-fotografo.html" title="Manual del fotógrafo"></iframe>
       }

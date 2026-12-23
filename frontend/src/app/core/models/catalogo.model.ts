@@ -83,6 +83,8 @@ export interface PortfolioResumen {
   descripcion?: string;
   coverPhotoUrl: string;
   collectionCount: number;
+  /** Fotos de sus colecciones (las que existen para quien lo pide). */
+  photoCount: number;
   /** false = oculto a los demás usuarios: solo lo reciben su fotógrafo y el administrador. */
   visible: boolean; // = visibilidad distinta de 'oculto'
   visibilidad: Visibilidad;

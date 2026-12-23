@@ -41,6 +41,8 @@ export interface PortfolioFila {
 
 export interface PortfolioConPortada extends PortfolioFila {
   collectionCount: number;
+  // Fotos de las colecciones que cuentan en collectionCount (las que existen para quien mira).
+  photoCount: number;
   // Portada de la colección de portada del portfolio o, si no hay, de la primera (nombreNormalizado
   // de la colección, que es su carpeta, + archivo).
   coverCarpetaColeccion: string | null;
@@ -157,6 +159,8 @@ const consultas = {
   portfoliosDeFotografo: db.prepare(`
     SELECT p.idPortfolio, p.nombreNormalizado, p.nombre, p.descripcion, p.idColeccionPortada, p.visibilidad, ${COLECCION_PORTADA} AS coleccionPortada,
       (SELECT count(*) FROM colecciones a WHERE a.idPortfolio = p.idPortfolio AND ${COLECCION_VISIBLE}) AS collectionCount,
+      (SELECT count(*) FROM fotos o JOIN colecciones a ON a.idColeccion = o.idColeccion
+        WHERE a.idPortfolio = p.idPortfolio AND ${COLECCION_VISIBLE}) AS photoCount,
       primero.nombreNormalizado AS coverCarpetaColeccion,
       (SELECT ${PORTADA_COLECCION} FROM colecciones a WHERE a.idColeccion = primero.idColeccion) AS coverFilename
     FROM portfolios p

@@ -65,9 +65,10 @@ export const opcional = (texto: string | null | undefined) => texto?.trim() || n
 export function crearPortfolio(fotografo: string, alta: PortfolioAlta): string {
   const f = cargarFotografo(fotografo);
   const nombre = alta.nombre.trim();
-  enOperacion('CREAR_PORTFOLIO', { nombre, fotografo: f.nombreInformal }, () =>
-    validar.altaPortfolio(f.idFotografo, f.nombreInformalNormalizado, nombre),
-  );
+  enOperacion('CREAR_PORTFOLIO', { nombre, fotografo: f.nombreInformal }, () => {
+    validar.altaPortfolio(f.idFotografo, f.nombreInformalNormalizado, nombre);
+    validar.descripcionPortfolio(alta.descripcion);
+  });
 
   const nombreNormalizado = normalizarNombre(nombre);
   enTransaccion(() => {
@@ -111,10 +112,11 @@ function modificarPortfolio(
 // Edición desde la aplicación (nombre y descripción).
 export function editarPortfolio(fotografo: string, portfolio: string, cambios: PortfolioAlta): ResultadoRenombre {
   const { f, actual } = cargarPortfolio(fotografo, portfolio);
-  return modificarPortfolio(f, actual, cambios.nombre.trim(), opcional(cambios.descripcion), {
-    codigo: 'EDITAR_PORTFOLIO',
-    datos: { nombre: actual.nombre, fotografo: f.nombreInformal },
-  });
+  const operacion = { codigo: 'EDITAR_PORTFOLIO' as const, datos: { nombre: actual.nombre, fotografo: f.nombreInformal } };
+  // Solo al editar: renombrar (portfolio:renombrar) conserva la descripción que tenga, aunque sea
+  // de antes de que hubiera límite.
+  enOperacion(operacion.codigo, operacion.datos, () => validar.descripcionPortfolio(cambios.descripcion));
+  return modificarPortfolio(f, actual, cambios.nombre.trim(), opcional(cambios.descripcion), operacion);
 }
 
 // Solo cambia el nombre (comando npm run portfolio:renombrar).

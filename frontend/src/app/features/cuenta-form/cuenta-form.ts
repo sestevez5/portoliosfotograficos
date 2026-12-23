@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -31,7 +32,7 @@ function contrasenyasIguales(grupo: AbstractControl): ValidationErrors | null {
 // que no puede quedar nada a medias sin guardar. Al cambiar la contraseña se cierran las demás
 // sesiones del usuario. Quien decide es el backend: si incumple una regla se muestra el motivo.
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AvisoVisible],
+  imports: [EnlaceDeVuelta, ReactiveFormsModule, RouterLink, AvisoVisible],
   selector: 'app-cuenta-form',
   styleUrl: './cuenta-form.scss',
   templateUrl: './cuenta-form.html',

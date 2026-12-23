@@ -87,6 +87,7 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 | Código | Qué exige | Mensaje | Se comprueba en |
 |---|---|---|---|
 | `PORTFOLIO_NOMBRE_OBLIGATORIO` | Todo portfolio tiene nombre. | El nombre del portfolio es obligatorio. | `CREAR_PORTFOLIO`, `EDITAR_PORTFOLIO`, `RENOMBRAR_PORTFOLIO` |
+| `PORTFOLIO_DESCRIPCION_DEMASIADO_LARGA` | La descripción de un portfolio, si la tiene, no pasa de 200 caracteres. Las de antes de esta regla se conservan, pero al editar el portfolio hay que acortarlas. | La descripción del portfolio no puede tener más de {maximo} caracteres (tiene {longitud}). | `CREAR_PORTFOLIO`, `EDITAR_PORTFOLIO` |
 | `PORTFOLIO_NOMBRE_DUPLICADO` | Un fotógrafo no puede tener dos portfolios cuyo nombre dé la misma dirección. | Ya existe otro portfolio con el mismo nombre ("{nombre}") para este fotógrafo. | `CREAR_PORTFOLIO`, `EDITAR_PORTFOLIO`, `RENOMBRAR_PORTFOLIO` |
 | `PORTFOLIO_CARPETA_OCUPADA` | La carpeta que le corresponde al portfolio no puede existir ya dentro de la del fotógrafo. | Ya existe la carpeta "{carpeta}" en la del fotógrafo; no se puede usar para el portfolio "{nombre}". | `CREAR_PORTFOLIO`, `EDITAR_PORTFOLIO`, `RENOMBRAR_PORTFOLIO` |
 | `PORTFOLIO_ORDEN_NO_VALIDO` | Un nuevo orden nombra todos los portfolios del fotógrafo, cada uno una sola vez. | El nuevo orden debe incluir exactamente los portfolios del fotógrafo "{fotografo}", cada uno una sola vez (puede que otra persona lo haya cambiado: recarga la página). | `ORDENAR_PORTFOLIOS` |
@@ -98,6 +99,7 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 | Código | Qué exige | Mensaje | Se comprueba en |
 |---|---|---|---|
 | `COLECCION_NOMBRE_OBLIGATORIO` | Toda colección tiene nombre. | El nombre dla colección es obligatorio. | `CREAR_COLECCION`, `EDITAR_COLECCION`, `RENOMBRAR_COLECCION` |
+| `COLECCION_DESCRIPCION_DEMASIADO_LARGA` | La descripción de una colección, si la tiene, no pasa de 200 caracteres. Las de antes de esta regla se conservan, pero al editar la colección hay que acortarlas. | La descripción de la colección no puede tener más de {maximo} caracteres (tiene {longitud}). | `CREAR_COLECCION`, `EDITAR_COLECCION` |
 | `COLECCION_NOMBRE_DUPLICADO` | Un portfolio no puede tener dos colecciones cuyo nombre dé la misma dirección. | Ya existe otra colección con el mismo nombre ("{nombre}") en este portfolio. | `CREAR_COLECCION`, `EDITAR_COLECCION`, `RENOMBRAR_COLECCION` |
 | `COLECCION_CARPETA_OCUPADA` | La carpeta que le corresponde a la colección no puede existir ya dentro de la del portfolio. | Ya existe la carpeta "{carpeta}" en la del portfolio; no se puede usar para la colección "{nombre}". | `CREAR_COLECCION`, `EDITAR_COLECCION`, `RENOMBRAR_COLECCION` |
 | `COLECCION_TAG_DUPLICADO` | Una colección no repite una etiqueta. | La colección "{coleccion}" tiene el tag "{tag}" repetido. | `CREAR_COLECCION`, `EDITAR_COLECCION` |
@@ -112,7 +114,7 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 | `FOTO_NOMBRE_FICHERO_NO_VALIDO` | El nombre del fichero de una foto no está vacío, no contiene `/` ni `\`, no empieza por punto y no pasa de 200 caracteres. | El nombre de fichero "{nombreFichero}" no es válido: no puede estar vacío, contener "/" ni "\\", empezar por "." ni tener más de {maximo} caracteres. | `ANYADIR_FOTO` |
 | `FOTO_FICHERO_DUPLICADO` | Una colección no tiene dos fotos con el mismo nombre de fichero, ni en el catálogo ni en su carpeta. Como las fotos se guardan en AVIF, se compara el nombre ya convertido ("Playa.jpg" y "Playa.png" dan los dos "Playa.avif"). | Ya existe otra foto con el mismo fichero ("{nombreFichero}") en esta colección. | `ANYADIR_FOTO` |
 | `FOTO_FORMATO_NO_VALIDO` | Una foto es una imagen JPEG, PNG o WebP (por su contenido, no por su extensión) de 25 MB como máximo, que se pueda convertir a AVIF (se guarda en ese formato). | El fichero "{nombreFichero}" no es una imagen JPEG, PNG o WebP de como máximo {maximo} MB. | `ANYADIR_FOTO` |
-| `FOTO_TITULO_DEMASIADO_LARGO` | El título de una foto, si lo tiene, no pasa de 19 caracteres. | El título de una foto debe tener menos de {limite} caracteres ("{titulo}" tiene {longitud}). | `CAMBIAR_TITULO_FOTO`, `ANYADIR_FOTO` |
+| `FOTO_TITULO_DEMASIADO_LARGO` | El título de una foto, si lo tiene, no pasa de 30 caracteres. | El título de una foto no puede tener más de {maximo} caracteres ("{titulo}" tiene {longitud}). | `CAMBIAR_TITULO_FOTO`, `ANYADIR_FOTO` |
 | `FOTO_ORDEN_NO_VALIDO` | Un nuevo orden nombra todas las fotos de la colección, cada una una sola vez. | El nuevo orden debe incluir exactamente las fotos de la colección "{coleccion}", cada una una sola vez (puede que otra persona la haya cambiado: recarga la página). | `ORDENAR_FOTOS` |
 
 ## Comunes a fotógrafos, portfolios y colecciones

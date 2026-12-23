@@ -11,6 +11,13 @@ export function esVistaLimpia(consulta: ParamMap): boolean {
   return consulta.get(PARAMETRO) === 'true';
 }
 
+// Parámetros de consulta de los enlaces de una página a las de un nivel más profundo (sus portfolios,
+// sus colecciones): desde una vista limpia se sigue en la vista limpia, para que quien recibe el enlace
+// de compartir —o su autor, si lo abre— navegue siempre como cualquiera que no sea su autor.
+export function consultaHaciaDentro(vistaLimpia: boolean): Params | null {
+  return vistaLimpia ? CONSULTA_LIMPIA : null;
+}
+
 // Dirección de la vista limpia de una página ("/ana/viajes" -> "/ana/viajes?limpia=true").
 export function enlaceVistaLimpia(ruta: string): string {
   return `${ruta}?${PARAMETRO}=true`;
@@ -18,7 +25,7 @@ export function enlaceVistaLimpia(ruta: string): string {
 
 // Recuerda qué páginas del catálogo (fotógrafo, portfolio o colección) se han abierto en su vista
 // limpia, para que los enlaces que vuelven a ellas ("Volver", el logo) las abran como se veían.
-// La navegación nunca añade ?limpia=true al ir a un nivel más profundo: solo lo escribe el usuario.
+// Desde una vista limpia, los enlaces a un nivel más profundo la conservan (consultaHaciaDentro()).
 // Una página deja de recordarse como limpia en cuanto se abre en su versión normal.
 @Service()
 export class VistaLimpiaService {

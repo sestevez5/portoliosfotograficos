@@ -501,6 +501,7 @@ catalogoRouter.get('/fotografos/:fotografo', (req, res) => {
         ? photoUrl(fotografo.nombreInformalNormalizado, p.nombreNormalizado, p.coverCarpetaColeccion, p.coverFilename)
         : '',
     collectionCount: p.collectionCount,
+    photoCount: p.photoCount,
     visible: p.visibilidad !== 'oculto',
     visibilidad: p.visibilidad,
   }));

@@ -1,5 +1,10 @@
+// Nunca más ancho ni más alto que la pantalla (con un margen): si el mensaje no cabe, se desplaza
+// solo él, y el título y los botones siguen a la vista.
 .confirmacion {
-  max-width: 32rem;
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -8,16 +13,38 @@
   &::backdrop {
     background: var(--color-velo);
   }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// Qué es lo que se muestra (p. ej. "Portfolio"), encima del título.
+.confirmacion__etiqueta {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
 }
 
 .confirmacion__titulo {
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: 1.5rem;
   color: var(--color-text);
   margin-bottom: var(--space-2);
 }
 
+// Entero: parte las palabras que no quepan, respeta los saltos de línea y, si es muy largo, se
+// desplaza.
 .confirmacion__mensaje {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
   color: var(--color-text);
   margin-bottom: var(--space-3);
 }

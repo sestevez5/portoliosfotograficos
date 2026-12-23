@@ -147,7 +147,7 @@ export function ordenarFotos(fotografo: string, portfolio: string, coleccion: st
 export const SIN_TITULO = 'Sin título';
 
 // Cambia el título de una foto. Se guarda sin los espacios de los extremos; vacío o "Sin título"
-// es no tener título (NULL). Debe tener menos de LIMITE_TITULO_FOTO caracteres (regla
+// es no tener título (NULL). No puede tener más de LONGITUD_MAXIMA_TITULO_FOTO caracteres (regla
 // FOTO_TITULO_DEMASIADO_LARGO). Devuelve la foto con su nuevo título.
 export function cambiarTituloFoto(
   fotografo: string,

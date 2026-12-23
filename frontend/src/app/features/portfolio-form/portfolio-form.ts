@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,13 +8,17 @@ import { PortfolioAlta, PortfolioDetalle, ReglaNegocioIncumplida } from '../../c
 import { CatalogoService } from '../../core/services/catalogo';
 import { AvisoVisible } from '../../shared/aviso-visible/aviso-visible';
 
+// Igual que LONGITUD_MAXIMA_DESCRIPCION_PORTFOLIO en el backend (regla
+// PORTFOLIO_DESCRIPCION_DEMASIADO_LARGA).
+export const LONGITUD_MAXIMA_DESCRIPCION = 200;
+
 // Alta y edición de un portfolio por su fotógrafo propietario
 // (/gestion/:fotografo/portfolios/nuevo y /gestion/:fotografo/portfolios/:portfolio/editar).
 // Igual que el formulario del fotógrafo: comprobaciones básicas para avisar pronto, pero quien
 // decide es el backend; si incumple una regla de negocio se muestra qué se intentaba y por qué no
 // se ha podido. El nombreNormalizado (dirección y carpeta) lo calcula el backend.
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AvisoVisible],
+  imports: [EnlaceDeVuelta, ReactiveFormsModule, RouterLink, AvisoVisible],
   selector: 'app-portfolio-form',
   styleUrl: './portfolio-form.scss',
   templateUrl: './portfolio-form.html',
@@ -22,7 +27,10 @@ export class PortfolioForm {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly catalogoService = inject(CatalogoService);
   private readonly router = inject(Router);
-  private readonly params = inject(ActivatedRoute).snapshot.paramMap;
+  private readonly ruta = inject(ActivatedRoute).snapshot;
+  private readonly params = this.ruta.paramMap;
+  // Se ha llegado desde "Gestionar portfolios" (?desde=gestion): se vuelve allí.
+  protected readonly desdeGestion = this.ruta.queryParamMap?.get('desde') === 'gestion';
 
   protected readonly fotografo = this.params.get('fotografo')!;
   // Portfolio que se edita (su nombreNormalizado en la URL); null en el alta.
@@ -32,8 +40,10 @@ export class PortfolioForm {
 
   protected readonly formulario = this.fb.group({
     nombre: ['', Validators.required],
-    descripcion: [''],
+    descripcion: ['', Validators.maxLength(LONGITUD_MAXIMA_DESCRIPCION)],
   });
+
+  protected readonly longitudMaximaDescripcion = LONGITUD_MAXIMA_DESCRIPCION;
 
   protected readonly enviando = signal(false);
   protected readonly reglaIncumplida = signal<ReglaNegocioIncumplida | null>(null);
@@ -54,8 +64,16 @@ export class PortfolioForm {
     }
   }
 
-  // A dónde vuelve "Cancelar": al portfolio que se edita o a los portfolios del fotógrafo.
-  protected readonly volver = this.portfolioEditado ? ['/', this.fotografo, this.portfolioEditado] : ['/', this.fotografo];
+  // "Gestionar portfolios" del fotógrafo.
+  private readonly gestion = ['/gestion', this.fotografo, 'portfolios', 'ordenar'];
+
+  // A dónde vuelve "Cancelar": a "Gestionar portfolios" si se ha llegado desde allí, al portfolio
+  // que se edita o a los portfolios del fotógrafo.
+  protected readonly volver = this.desdeGestion
+    ? this.gestion
+    : this.portfolioEditado
+      ? ['/', this.fotografo, this.portfolioEditado]
+      : ['/', this.fotografo];
 
   protected mostrarError(campo: keyof typeof this.formulario.controls, error: string): boolean {
     const control = this.formulario.controls[campo];
@@ -79,7 +97,7 @@ export class PortfolioForm {
       ? this.catalogoService.editarPortfolio(this.fotografo, this.portfolioEditado, alta)
       : this.catalogoService.crearPortfolio(this.fotografo, alta);
     peticion.subscribe({
-      next: (portfolio) => this.router.navigate(['/', this.fotografo, portfolio.nombreNormalizado]),
+      next: (portfolio) => this.router.navigate(this.desdeGestion ? this.gestion : ['/', this.fotografo, portfolio.nombreNormalizado]),
       error: (respuesta: HttpErrorResponse) => {
         this.enviando.set(false);
         if (respuesta.status === 422 && respuesta.error?.tipo === 'reglaNegocioIncumplida') {

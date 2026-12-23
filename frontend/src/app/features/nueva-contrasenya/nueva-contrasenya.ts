@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ function contrasenyasIguales(grupo: AbstractControl): ValidationErrors | null {
 // comprueba al entrar que el enlace sigue sirviendo y pide la contraseña nueva dos veces. Al guardarla
 // el backend cierra las demás sesiones del usuario y deja iniciada una nueva.
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AvisoVisible],
+  imports: [EnlaceDeVuelta, ReactiveFormsModule, RouterLink, AvisoVisible],
   selector: 'app-nueva-contrasenya',
   styleUrl: './nueva-contrasenya.scss',
   templateUrl: './nueva-contrasenya.html',

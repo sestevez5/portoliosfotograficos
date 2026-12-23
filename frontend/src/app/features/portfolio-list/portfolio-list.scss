@@ -12,7 +12,8 @@
 
 .portfolio-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+  // Las mismas dimensiones que las tarjetas de las colecciones (coleccion-list.scss).
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
   gap: var(--space-4);
   padding-bottom: var(--space-5);
 }
@@ -23,6 +24,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  // Sin esto, la descripción (en una sola línea, shared/descripcion-ampliable/) ensancharía la
+  // tarjeta hasta el largo de su texto y, en el móvil, se saldría de la pantalla.
+  min-width: 0;
 }
 
 .portfolio-card__enlace {
@@ -107,12 +111,10 @@
   }
 }
 
-// La descripción del portfolio, justificada y en cursiva (con guiones al partir palabras, para que
-// la justificación no deje huecos grandes entre ellas).
+// La descripción del portfolio, en cursiva: sus primeros 30 caracteres y "Ver más" para leerla
+// entera (shared/descripcion-ampliable/).
 .portfolio-card__descripcion {
   font-style: italic;
-  text-align: justify;
-  hyphens: auto;
 }
 
 .empty-state {
@@ -126,21 +128,4 @@
   color: var(--color-text-muted);
 }
 
-@media (max-width: 640px) {
-  .portfolio-grid {
-    grid-template-columns: 1fr;
-  }
-}
 
-.back-link {
-  display: inline-block;
-  margin-top: var(--space-4);
-  color: var(--color-text-muted);
-  text-decoration: none;
-  font-size: 0.875rem;
-  transition: color var(--transition);
-
-  &:hover {
-    color: var(--color-text);
-  }
-}

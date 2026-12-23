@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
@@ -9,14 +9,15 @@ import { SesionService } from '../../core/services/sesion';
 import { VistaLimpiaService, esVistaLimpia } from '../../core/services/vista-limpia';
 import { ColeccionAcciones } from '../../shared/coleccion-acciones/coleccion-acciones';
 import { Lightbox } from '../../shared/lightbox/lightbox';
-import { TextoRecortado } from '../../shared/texto-recortado/texto-recortado';
 import { FotoReducida } from '../../shared/foto-reducida/foto-reducida';
+import { DescripcionAmpliable } from '../../shared/descripcion-ampliable/descripcion-ampliable';
 import { MarcaVisibilidad } from '../../shared/visibilidad/marca-visibilidad';
 import { AccesoRestringido } from '../../shared/visibilidad/acceso-restringido';
 import { Compartir } from '../../shared/compartir/compartir';
+import { VolverService } from '../../core/services/volver';
 
 @Component({
-  imports: [RouterLink, Lightbox, ColeccionAcciones, TextoRecortado, FotoReducida, MarcaVisibilidad, AccesoRestringido, Compartir],
+  imports: [RouterLink, Lightbox, ColeccionAcciones, DescripcionAmpliable, FotoReducida, MarcaVisibilidad, AccesoRestringido, Compartir],
   selector: 'app-coleccion-detail',
   styleUrl: './coleccion-detail.scss',
   templateUrl: './coleccion-detail.html',
@@ -73,7 +74,26 @@ export class ColeccionDetail {
     this.lightboxIndex.set(null);
   }
 
+  // Si se muestran compartir, editar, eliminar y gestionar: solo a quien puede gestionarlo y nunca en la
+  // vista limpia, la del enlace de compartir, que se ve como la vería cualquiera que no sea su autor.
+  protected readonly gestiona = computed(() => !this.vistaLimpia() && this.sesion.puedeGestionar(this.segmentoFotografo() ?? null));
+
   constructor() {
+    // Enlace de vuelta, en la fila del logo del fotógrafo (app.html; core/services/volver.ts).
+    const fijarVolver = inject(VolverService).registrar();
+    // Siempre (también si la colección no existe o está bloqueada: entonces, sin el nombre del
+    // portfolio), salvo en la vista limpia (la de compartir) si no se llegó desde la vista limpia del
+    // portfolio: se puede volver dentro de lo compartido, pero no salir de ello.
+    effect(() => {
+      const coleccion = this.coleccion();
+      const segmentoPortfolio = coleccion?.portfolio.nombreNormalizado ?? this.route.snapshot.paramMap.get('portfolio')!;
+      const ruta = ['/', this.segmentoFotografo()!, segmentoPortfolio];
+      const queryParams = this.vistas.consulta(ruta);
+      if (coleccion === undefined || (this.vistaLimpia() && !queryParams)) return fijarVolver(null);
+      const texto = coleccion ? `Volver al portfolio "${coleccion.portfolio.nombre}"` : 'Volver al portfolio';
+      fijarVolver({ texto, ruta, queryParams });
+    });
+
     // Título, descripción y URL canónica de la página (core/services/seo.ts).
     const seo = inject(SeoService);
     effect(() => {

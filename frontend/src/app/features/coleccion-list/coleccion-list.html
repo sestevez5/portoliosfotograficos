@@ -1,53 +1,58 @@
-@if (portfolio(); as p) {
-  @if (!vistaLimpia()) {
-    <a class="back-link" [routerLink]="['/', segmentoFotografo()!]" [queryParams]="vistas.consulta(['/', segmentoFotografo()!])">&larr; Portfolios</a>
-  }
+<!-- En la vista limpia (la de compartir) se ve como la ve cualquiera que no sea su autor: sin
+     compartir, editar, eliminar ni gestionar (gestiona()), y sin lo oculto. -->
+@if (portfolioVisto(); as p) {
 
-  <!-- Cabecera del portfolio a todo el ancho: datos a la izquierda, mantenimiento a la derecha y
-       una línea separadora que la cierra antes de la colección de colecciones. -->
-  <header class="cabecera">
+  <!-- Cabecera del portfolio a todo el ancho: etiqueta, nombre y descripción ocupan todo el ancho;
+       debajo, a la derecha, el mantenimiento, y una línea separadora la cierra antes de las colecciones. -->
+  <header class="cabecera cabecera--destacada">
     <div class="cabecera__datos">
-      @if (!vistaLimpia()) {
-        <span class="cabecera__etiqueta">
-          Portfolio · {{ p.colecciones.length }} {{ p.colecciones.length === 1 ? 'colección' : 'colecciones' }}
-          @if (p.visibilidad !== 'visible') {
-            · <app-marca-visibilidad [visibilidad]="p.visibilidad" />
-          }
-        </span>
-      }
       <div class="cabecera__titulo">
         <h1>Portfolio: {{ p.nombre }}</h1>
-        @if (!vistaLimpia()) {
-          <app-compartir />
-        }
       </div>
       @if (p.descripcion) {
-        <p class="cabecera__descripcion" appTextoRecortado>{{ p.descripcion }}</p>
+        <app-descripcion-ampliable etiqueta="Portfolio" [lineas]="2" [texto]="p.descripcion" [titulo]="p.nombre" />
       }
+      <!-- Debajo, a la derecha y en una fila: el número de colecciones (para todos) y los iconos de
+           compartir, editar y eliminar (solo para quien puede gestionarlo). -->
+      <div class="cabecera__acciones">
+          <span class="cabecera__etiqueta">
+            {{ p.colecciones.length }} {{ p.colecciones.length === 1 ? 'colección' : 'colecciones' }}
+            - {{ totalFotos(p) }} {{ totalFotos(p) === 1 ? 'foto' : 'fotos' }}
+            @if (gestiona() && p.visibilidad !== 'visible') {
+              · <app-marca-visibilidad [visibilidad]="p.visibilidad" />
+            }
+          </span>
+          @if (gestiona()) {
+            <app-compartir class="en-acciones" />
+            <app-portfolio-acciones [iconos]="true" [fotografo]="segmentoFotografo()!" [portfolio]="p" (eliminado)="alEliminar()" />
+          }
+        </div>
     </div>
-    @if (!vistaLimpia()) {
-      <app-portfolio-acciones class="cabecera__gestion" [fotografo]="segmentoFotografo()!" [portfolio]="p" (eliminado)="alEliminar()" />
-    }
   </header>
 
-  <!-- Solo para quien puede gestionar lo de este fotógrafo (no se elimina: no se muestra). -->
-  @if (!vistaLimpia() && sesion.puedeGestionar(segmentoFotografo())) {
-    <div class="cabecera-barra">
-      <a class="cabecera-barra__boton" [routerLink]="['/gestion', segmentoFotografo(), 'portfolios', p.nombreNormalizado, 'colecciones', 'gestionar']">Gestionar colecciones</a>
-      <a class="cabecera-barra__boton" [routerLink]="['/gestion', segmentoFotografo(), 'portfolios', p.nombreNormalizado, 'colecciones', 'nuevo']">+ Nueva colección</a>
+  <!-- La etiqueta "Colecciones" y, a su derecha, solo para quien puede gestionar lo de este fotógrafo
+       (no se elimina: no se muestra), la llave inglesa de "Gestionar colecciones" (allí está también
+       "+ Nueva colección"). -->
+  <div class="cabecera-barra cabecera-barra--seccion">
+      <h2 class="cabecera-barra__titulo">Colecciones</h2>
+      @if (gestiona()) {
+        <a class="cabecera-barra__icono" title="Gestionar colecciones" [routerLink]="['/gestion', segmentoFotografo(), 'portfolios', p.nombreNormalizado, 'colecciones', 'gestionar']">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
+          <span class="oculto">Gestionar colecciones</span>
+        </a>
+      }
     </div>
-  }
 
   <section class="coleccion-grid">
     @for (coleccion of p.colecciones; track coleccion.nombreNormalizado) {
       <article class="coleccion-card">
         <!-- Bloqueada para quien mira (no es suya): se ve, con un candado, pero no es un enlace. -->
-        @if (coleccion.visibilidad === 'bloqueado' && !sesion.puedeGestionar(segmentoFotografo())) {
+        @if (coleccion.visibilidad === 'bloqueado' && !gestiona()) {
           <div class="coleccion-card__enlace coleccion-card__enlace--bloqueado" title="Acceso restringido">
             <ng-container [ngTemplateOutlet]="tarjeta" [ngTemplateOutletContext]="{ $implicit: coleccion, bloqueada: true }" />
           </div>
         } @else {
-          <a class="coleccion-card__enlace" [routerLink]="['/', segmentoFotografo(), p.nombreNormalizado, coleccion.nombreNormalizado]">
+          <a class="coleccion-card__enlace" [routerLink]="['/', segmentoFotografo(), p.nombreNormalizado, coleccion.nombreNormalizado]" [queryParams]="haciaDentro()">
             <ng-container [ngTemplateOutlet]="tarjeta" [ngTemplateOutletContext]="{ $implicit: coleccion, bloqueada: false }" />
           </a>
         }
@@ -69,15 +74,7 @@
             <h2>{{ coleccion.nombre }}</h2>
           </div>
         </ng-template>
-        @if (!vistaLimpia()) {
-          <app-coleccion-acciones
-            class="en-tarjeta"
-            [fotografo]="segmentoFotografo()!"
-            [portfolio]="p.nombreNormalizado"
-            [coleccion]="coleccion"
-            (eliminado)="alEliminarColeccion()"
-          />
-        }
+        <!-- Sin "Editar" ni "Eliminar": se hacen en "Gestionar colecciones". -->
       </article>
     } @empty {
       <p class="empty-state">No hay colecciones disponibles todavía.</p>

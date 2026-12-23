@@ -81,7 +81,26 @@
 
 .fotografo {
   margin-left: auto;
+  flex-shrink: 0;
   text-decoration: none;
+}
+
+// Enlace de vuelta de la página, a la izquierda del logo y en su misma fila; si no cabe, se corta.
+.volver {
+  min-width: 0;
+  margin-right: var(--space-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color var(--transition);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-text);
+  }
 }
 
 .fotografo__logo {

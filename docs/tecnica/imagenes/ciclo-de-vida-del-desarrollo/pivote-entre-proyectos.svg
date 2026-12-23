@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f5d58"/>
+    </marker>
+    <marker id="flecha-verde" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d7a4f"/>
+    </marker>
+    <marker id="flecha-ambar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b07a2a"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="718" rx="18" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="2"/>
+  <text x="30" y="40" font-size="20" font-weight="600" fill="#1f1f22">Publicar con pivote: siempre en el proyecto en reserva</text>
+  <text x="30" y="63" font-size="13" fill="#5f5d58">Ejemplo: A (portfolio-fotografico, puerto 8085) está publicado; B (portfolio-fotografico-bis, puerto 8086), en reserva.</text>
+
+  <!-- Viñeta 1 -->
+  <g transform="translate(20,85)">
+    <rect x="0" y="0" width="470" height="300" rx="12" fill="#ffffff" stroke="#d6d2c8" stroke-width="1.5"/>
+    <text x="16" y="28" font-size="15" font-weight="600" fill="#1f1f22">1. Instantánea y copia de los datos</text>
+    <rect x="155" y="44" width="160" height="42" rx="21" fill="#ffffff" stroke="#8a8780" stroke-width="1.5"/>
+    <text x="235" y="62" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Cloudflare (túnel)</text>
+    <text x="235" y="78" font-size="11" fill="#5f5d58" text-anchor="middle">&lt;dominio-público&gt;</text>
+    <line x1="215" y1="86" x2="130" y2="132" stroke="#3d7a4f" stroke-width="2" marker-end="url(#flecha-verde)"/>
+    <rect x="20" y="135" width="195" height="115" rx="10" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+    <text x="32" y="157" font-size="13" font-weight="600" fill="#1f1f22">A · puerto 8085</text>
+    <rect x="32" y="167" width="90" height="20" rx="10" fill="#3d7a4f"/>
+    <text x="77" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">PUBLICADO</text>
+    <text x="32" y="207" font-size="11" fill="#1f1f22">versión N, en marcha</text>
+    <text x="32" y="223" font-size="11" fill="#1f1f22">datos al día</text>
+    <rect x="255" y="135" width="195" height="115" rx="10" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+    <text x="267" y="157" font-size="13" font-weight="600" fill="#1f1f22">B · puerto 8086</text>
+    <rect x="267" y="167" width="130" height="20" rx="10" fill="#8a8780"/>
+    <text x="332" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">RESERVA · PARADO</text>
+    <text x="267" y="207" font-size="11" fill="#1f1f22">contenido antiguo apartado</text>
+    <text x="267" y="223" font-size="11" fill="#1f1f22">(renombrado, no borrado)</text>
+    <text x="267" y="239" font-size="11" fill="#1f1f22">recibe la copia de A</text>
+    <line x1="215" y1="192" x2="252" y2="192" stroke="#5f5d58" stroke-width="2.5" marker-end="url(#flecha)"/>
+    <text x="16" y="272" font-size="12" fill="#5f5d58">Instantánea de docker/. Después, de A a B: rsync de fotos y datos</text>
+    <text x="16" y="289" font-size="12" fill="#5f5d58">(sin datos/BD/) y la BD con backup() en caliente, sin parar A.</text>
+  </g>
+
+  <!-- Viñeta 2 -->
+  <g transform="translate(510,85)">
+    <rect x="0" y="0" width="470" height="300" rx="12" fill="#ffffff" stroke="#d6d2c8" stroke-width="1.5"/>
+    <text x="16" y="28" font-size="15" font-weight="600" fill="#1f1f22">2. Versión nueva en B y pruebas en local</text>
+    <rect x="155" y="44" width="160" height="42" rx="21" fill="#ffffff" stroke="#8a8780" stroke-width="1.5"/>
+    <text x="235" y="62" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Cloudflare (túnel)</text>
+    <text x="235" y="78" font-size="11" fill="#5f5d58" text-anchor="middle">&lt;dominio-público&gt;</text>
+    <line x1="215" y1="86" x2="130" y2="132" stroke="#3d7a4f" stroke-width="2" marker-end="url(#flecha-verde)"/>
+    <rect x="340" y="48" width="110" height="34" rx="8" fill="#ffffff" stroke="#b07a2a" stroke-width="1.5"/>
+    <text x="395" y="70" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Red local</text>
+    <line x1="395" y1="82" x2="395" y2="132" stroke="#b07a2a" stroke-width="2" marker-end="url(#flecha-ambar)"/>
+    <rect x="20" y="135" width="195" height="115" rx="10" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+    <text x="32" y="157" font-size="13" font-weight="600" fill="#1f1f22">A · puerto 8085</text>
+    <rect x="32" y="167" width="90" height="20" rx="10" fill="#3d7a4f"/>
+    <text x="77" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">PUBLICADO</text>
+    <text x="32" y="207" font-size="11" fill="#1f1f22">versión N</text>
+    <text x="32" y="223" font-size="11" fill="#1f1f22">sigue dando servicio</text>
+    <rect x="255" y="135" width="195" height="115" rx="10" fill="#f6ecd9" stroke="#b07a2a" stroke-width="1.5"/>
+    <text x="267" y="157" font-size="13" font-weight="600" fill="#1f1f22">B · puerto 8086</text>
+    <rect x="267" y="167" width="95" height="20" rx="10" fill="#b07a2a"/>
+    <text x="314" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">EN PRUEBAS</text>
+    <text x="267" y="207" font-size="11" fill="#1f1f22">versión N+1 (imagen &lt;sha&gt;)</text>
+    <text x="267" y="223" font-size="11" fill="#1f1f22">PUBLIC_URL = http://</text>
+    <text x="267" y="239" font-size="11" fill="#1f1f22">&lt;ip-del-nas&gt;:8086</text>
+    <text x="16" y="272" font-size="12" fill="#5f5d58">docker compose up -d --force-recreate (no «Iniciar» ni start). Probar</text>
+    <text x="16" y="289" font-size="12" fill="#5f5d58">/api/acerca-de, fotógrafos, fotos, sesión y el registro del backend.</text>
+  </g>
+
+  <!-- Viñeta 3 -->
+  <g transform="translate(20,405)">
+    <rect x="0" y="0" width="470" height="300" rx="12" fill="#ffffff" stroke="#d6d2c8" stroke-width="1.5"/>
+    <text x="16" y="28" font-size="15" font-weight="600" fill="#1f1f22">3. Corte</text>
+    <rect x="155" y="44" width="160" height="42" rx="21" fill="#ffffff" stroke="#8a8780" stroke-width="1.5"/>
+    <text x="235" y="62" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Cloudflare (túnel)</text>
+    <text x="235" y="78" font-size="11" fill="#5f5d58" text-anchor="middle">&lt;dominio-público&gt;</text>
+    <line x1="215" y1="86" x2="130" y2="132" stroke="#8a8780" stroke-width="2" stroke-dasharray="5 5"/>
+    <line x1="255" y1="86" x2="340" y2="132" stroke="#3d7a4f" stroke-width="2.5" marker-end="url(#flecha-verde)"/>
+    <text x="310" y="106" font-size="11" font-weight="600" fill="#3d7a4f">8085 → 8086</text>
+    <rect x="20" y="135" width="195" height="115" rx="10" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+    <text x="32" y="157" font-size="13" font-weight="600" fill="#1f1f22">A · puerto 8085</text>
+    <rect x="32" y="167" width="95" height="20" rx="10" fill="#8a8780"/>
+    <text x="79" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">CONGELADO</text>
+    <text x="32" y="207" font-size="11" fill="#1f1f22">frontend parado:</text>
+    <text x="32" y="223" font-size="11" fill="#1f1f22">ya nadie escribe</text>
+    <text x="32" y="239" font-size="11" fill="#1f1f22">última copia de datos a B</text>
+    <rect x="255" y="135" width="195" height="115" rx="10" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+    <text x="267" y="157" font-size="13" font-weight="600" fill="#1f1f22">B · puerto 8086</text>
+    <rect x="267" y="167" width="90" height="20" rx="10" fill="#3d7a4f"/>
+    <text x="312" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">PUBLICADO</text>
+    <text x="267" y="207" font-size="11" fill="#1f1f22">PUBLIC_URL = https://</text>
+    <text x="267" y="223" font-size="11" fill="#1f1f22">&lt;dominio-público&gt;</text>
+    <text x="267" y="239" font-size="11" fill="#1f1f22">y docker compose up -d</text>
+    <text x="16" y="272" font-size="12" fill="#5f5d58">Cloudflare: Zero Trust → Networks → Tunnels → Public Hostname:</text>
+    <text x="16" y="289" font-size="12" fill="#5f5d58">el dominio pasa del puerto de A al de B. Comprobar por https.</text>
+  </g>
+
+  <!-- Viñeta 4 -->
+  <g transform="translate(510,405)">
+    <rect x="0" y="0" width="470" height="300" rx="12" fill="#ffffff" stroke="#d6d2c8" stroke-width="1.5"/>
+    <text x="16" y="28" font-size="15" font-weight="600" fill="#1f1f22">4. Despublicar el anterior</text>
+    <rect x="155" y="44" width="160" height="42" rx="21" fill="#ffffff" stroke="#8a8780" stroke-width="1.5"/>
+    <text x="235" y="62" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">Cloudflare (túnel)</text>
+    <text x="235" y="78" font-size="11" fill="#5f5d58" text-anchor="middle">&lt;dominio-público&gt;</text>
+    <line x1="255" y1="86" x2="340" y2="132" stroke="#3d7a4f" stroke-width="2" marker-end="url(#flecha-verde)"/>
+    <rect x="20" y="135" width="195" height="115" rx="10" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+    <text x="32" y="157" font-size="13" font-weight="600" fill="#1f1f22">A · puerto 8085</text>
+    <rect x="32" y="167" width="130" height="20" rx="10" fill="#8a8780"/>
+    <text x="97" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">RESERVA · PARADO</text>
+    <text x="32" y="207" font-size="11" fill="#1f1f22">versión N, nunca borrado</text>
+    <text x="32" y="223" font-size="11" fill="#1f1f22">copia para volver atrás</text>
+    <text x="32" y="239" font-size="11" fill="#1f1f22">no pulsar «Iniciar»</text>
+    <rect x="255" y="135" width="195" height="115" rx="10" fill="#e2f0e5" stroke="#3d7a4f" stroke-width="1.5"/>
+    <text x="267" y="157" font-size="13" font-weight="600" fill="#1f1f22">B · puerto 8086</text>
+    <rect x="267" y="167" width="90" height="20" rx="10" fill="#3d7a4f"/>
+    <text x="312" y="181" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">PUBLICADO</text>
+    <text x="267" y="207" font-size="11" fill="#1f1f22">versión N+1</text>
+    <text x="267" y="223" font-size="11" fill="#1f1f22">da servicio</text>
+    <text x="16" y="272" font-size="12" fill="#5f5d58">Los papeles se intercambian: la próxima versión machaca A.</text>
+    <text x="16" y="289" font-size="12" fill="#5f5d58">Volver atrás: Cloudflare otra vez al puerto de A y arrancar A.</text>
+  </g>
+</svg>

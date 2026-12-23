@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { EnlaceDeVuelta } from '../../shared/enlace-volver/enlace-volver';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,13 +8,17 @@ import { ColeccionAlta, ColeccionDetalle, ReglaNegocioIncumplida } from '../../c
 import { CatalogoService } from '../../core/services/catalogo';
 import { AvisoVisible } from '../../shared/aviso-visible/aviso-visible';
 
+// Igual que LONGITUD_MAXIMA_DESCRIPCION_COLECCION en el backend (regla
+// COLECCION_DESCRIPCION_DEMASIADO_LARGA).
+export const LONGITUD_MAXIMA_DESCRIPCION = 200;
+
 // Alta y edición de una colección por su fotógrafo propietario
 // (/gestion/:fotografo/portfolios/:portfolio/colecciones/nuevo y .../colecciones/:coleccion/editar).
 // Igual que el formulario del portfolio: comprobaciones básicas para avisar pronto, pero quien
 // decide es el backend; si incumple una regla de negocio se muestra qué se intentaba y por qué no
 // se ha podido. El nombreNormalizado (dirección y carpeta) lo calcula el backend.
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AvisoVisible],
+  imports: [EnlaceDeVuelta, ReactiveFormsModule, RouterLink, AvisoVisible],
   selector: 'app-coleccion-form',
   styleUrl: './coleccion-form.scss',
   templateUrl: './coleccion-form.html',
@@ -22,7 +27,10 @@ export class ColeccionForm {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly catalogoService = inject(CatalogoService);
   private readonly router = inject(Router);
-  private readonly params = inject(ActivatedRoute).snapshot.paramMap;
+  private readonly ruta = inject(ActivatedRoute).snapshot;
+  private readonly params = this.ruta.paramMap;
+  // Se ha llegado desde "Gestionar colecciones" (?desde=gestion): se vuelve allí.
+  protected readonly desdeGestion = this.ruta.queryParamMap?.get('desde') === 'gestion';
 
   protected readonly fotografo = this.params.get('fotografo')!;
   protected readonly portfolio = this.params.get('portfolio')!;
@@ -36,7 +44,7 @@ export class ColeccionForm {
   // tags los borraría); una colección nueva se crea sin tags.
   protected readonly formulario = this.fb.group({
     nombre: ['', Validators.required],
-    descripcion: [''],
+    descripcion: ['', Validators.maxLength(LONGITUD_MAXIMA_DESCRIPCION)],
     tags: [''],
   });
 
@@ -59,10 +67,18 @@ export class ColeccionForm {
     }
   }
 
-  // A dónde vuelve "Cancelar": a la colección que se edita o a las colecciones del portfolio.
-  protected readonly volver = this.coleccionEditada
-    ? ['/', this.fotografo, this.portfolio, this.coleccionEditada]
-    : ['/', this.fotografo, this.portfolio];
+  // "Gestionar colecciones" del portfolio.
+  private readonly gestion = ['/gestion', this.fotografo, 'portfolios', this.portfolio, 'colecciones', 'gestionar'];
+
+  // A dónde vuelve "Cancelar": a "Gestionar colecciones" si se ha llegado desde allí, a la
+  // colección que se edita o a las colecciones del portfolio.
+  protected readonly volver = this.desdeGestion
+    ? this.gestion
+    : this.coleccionEditada
+      ? ['/', this.fotografo, this.portfolio, this.coleccionEditada]
+      : ['/', this.fotografo, this.portfolio];
+
+  protected readonly longitudMaximaDescripcion = LONGITUD_MAXIMA_DESCRIPCION;
 
   protected mostrarError(campo: keyof typeof this.formulario.controls, error: string): boolean {
     const control = this.formulario.controls[campo];
@@ -94,7 +110,9 @@ export class ColeccionForm {
       : this.catalogoService.crearColeccion(this.fotografo, this.portfolio, alta);
     peticion.subscribe({
       next: (coleccion) =>
-        this.router.navigate(['/', this.fotografo, coleccion.portfolio.nombreNormalizado, coleccion.nombreNormalizado]),
+        this.router.navigate(
+          this.desdeGestion ? this.gestion : ['/', this.fotografo, coleccion.portfolio.nombreNormalizado, coleccion.nombreNormalizado],
+        ),
       error: (respuesta: HttpErrorResponse) => {
         this.enviando.set(false);
         if (respuesta.status === 422 && respuesta.error?.tipo === 'reglaNegocioIncumplida') {

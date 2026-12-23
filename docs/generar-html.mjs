@@ -1,6 +1,8 @@
 // Genera docs/documentacion.html: una sola página con todos los documentos Markdown del catálogo
-// (docs/funcional/*.md y docs/tecnica/*.md), con la versión de la aplicación en la cabecera y un menú
-// con las dos secciones y un elemento por documento. Sin dependencias:
+// (docs/tecnica/*.md y, en la funcional, docs/funcional/descripcion/*.md y docs/funcional/uso/*.md),
+// con la versión de la aplicación en la cabecera y un menú con las secciones (y sus subsecciones) y un
+// elemento por documento. Una sección con subsecciones solo lee sus subcarpetas: un .md suelto en su
+// carpeta es un error, para que no quede fuera sin avisar. Sin dependencias:
 //
 //   node docs/generar-html.mjs
 //
@@ -25,7 +27,19 @@ import { fileURLToPath } from 'node:url';
 const docs = path.dirname(fileURLToPath(import.meta.url));
 const SECCIONES = [
   { carpeta: 'tecnica', titulo: 'Documentación técnica', resumen: 'Cómo está hecha la aplicación y cómo se mantiene.' },
-  { carpeta: 'funcional', titulo: 'Documentación funcional', resumen: 'Qué hace la aplicación y con qué condiciones.' },
+  {
+    carpeta: 'funcional',
+    titulo: 'Documentación funcional',
+    resumen: 'Qué hace la aplicación, con qué condiciones y cómo se usa.',
+    subsecciones: [
+      {
+        carpeta: 'descripcion',
+        titulo: 'Descripción de la funcionalidad',
+        resumen: 'Qué se puede hacer en la aplicación y qué no permite: casos de uso y reglas de negocio.',
+      },
+      { carpeta: 'uso', titulo: 'Uso de la aplicación', resumen: 'Cómo se usa, paso a paso: los manuales.' },
+    ],
+  },
 ];
 
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -144,17 +158,36 @@ function convertir(id, markdown, carpeta) {
   return { id, titulo, resumen, apartados, html: cuerpo.join('\n') };
 }
 
-const secciones = SECCIONES.map((seccion) => {
-  const carpeta = path.join(docs, seccion.carpeta);
-  const ficheros = existsSync(carpeta)
+// Documentos de una carpeta (sin entrar en sus subcarpetas), por orden alfabético. Cada uno recuerda su
+// carpeta, de la que cuelgan sus imágenes y desde la que lo vuelven a leer las fusiones.
+const ficherosMd = (carpeta) =>
+  existsSync(carpeta)
     ? readdirSync(carpeta)
         .filter((f) => f.endsWith('.md') && f.toLowerCase() !== 'readme.md')
         .sort()
     : [];
-  return {
-    ...seccion,
-    documentos: ficheros.map((f) => convertir(f.replace(/\.md$/, ''), readFileSync(path.join(carpeta, f), 'utf8'), carpeta)),
-  };
+const leerDocumentos = (carpeta) =>
+  ficherosMd(carpeta).map((f) => ({
+    ...convertir(f.replace(/\.md$/, ''), readFileSync(path.join(carpeta, f), 'utf8'), carpeta),
+    carpeta,
+  }));
+
+// Cada sección tiene grupos de documentos: uno por subsección o, si no tiene, uno solo sin título.
+const secciones = SECCIONES.map((seccion) => {
+  const carpeta = path.join(docs, seccion.carpeta);
+  let grupos;
+  if (seccion.subsecciones) {
+    const sueltos = ficherosMd(carpeta);
+    if (sueltos.length) {
+      throw new Error(
+        `docs/${seccion.carpeta}/ tiene subsecciones: ${sueltos.join(', ')} debe ir en una de sus subcarpetas (${seccion.subsecciones.map((s) => s.carpeta).join(', ')}).`,
+      );
+    }
+    grupos = seccion.subsecciones.map((sub) => ({ ...sub, documentos: leerDocumentos(path.join(carpeta, sub.carpeta)) }));
+  } else {
+    grupos = [{ titulo: null, resumen: null, documentos: leerDocumentos(carpeta) }];
+  }
+  return { ...seccion, grupos, documentos: grupos.flatMap((g) => g.documentos) };
 });
 const ids = secciones.flatMap((s) => s.documentos.map((d) => d.id));
 if (new Set(ids).size !== ids.length) {
@@ -169,40 +202,52 @@ const menu = secciones
   .map(
     (s) => `<section class="menu__seccion">
       <h2>${esc(s.titulo)}</h2>
-      ${
-        s.documentos.length
-          ? `<ul>${s.documentos.map((d) => `<li><a href="#${d.id}" data-doc="${d.id}">${esc(d.titulo)}</a></li>`).join('')}</ul>`
-          : '<p class="menu__vacio">Aún no hay documentos</p>'
-      }
+      ${s.grupos
+        .map(
+          (g) =>
+            (g.titulo ? `<h3>${esc(g.titulo)}</h3>` : '') +
+            (g.documentos.length
+              ? `<ul>${g.documentos.map((d) => `<li><a href="#${d.id}" data-doc="${d.id}">${esc(d.titulo)}</a></li>`).join('')}</ul>`
+              : '<p class="menu__vacio">Aún no hay documentos</p>'),
+        )
+        .join('\n')}
     </section>`,
   )
   .join('\n');
 
+const fichas = (documentos, vacio) =>
+  documentos.length
+    ? `<div class="indice__documentos">${documentos
+        .map((d) => `<a class="ficha" href="#${d.id}"><strong>${esc(d.titulo)}</strong><span>${esc(d.resumen)}</span></a>`)
+        .join('')}</div>`
+    : `<p class="indice__vacio">${vacio}</p>`;
 const indice = secciones
   .map(
     (s) => `<section class="indice__seccion">
       <h2>${esc(s.titulo)}</h2>
       <p>${esc(s.resumen)}</p>
-      ${
-        s.documentos.length
-          ? `<div class="indice__documentos">${s.documentos
-              .map((d) => `<a class="ficha" href="#${d.id}"><strong>${esc(d.titulo)}</strong><span>${esc(d.resumen)}</span></a>`)
-              .join('')}</div>`
-          : '<p class="indice__vacio">Aún no hay documentos en esta sección.</p>'
-      }
+      ${s.grupos
+        .map((g) =>
+          g.titulo
+            ? `<section class="indice__subseccion"><h3>${esc(g.titulo)}</h3><p>${esc(g.resumen)}</p>${fichas(g.documentos, 'Aún no hay documentos en esta subsección.')}</section>`
+            : fichas(g.documentos, 'Aún no hay documentos en esta sección.'),
+        )
+        .join('\n')}
     </section>`,
   )
   .join('\n');
 
 const articulos = secciones
   .flatMap((s) =>
-    s.documentos.map(
+    s.grupos.flatMap((g) =>
+      g.documentos.map(
       (d) => `<article class="documento" id="${d.id}" data-documento>
-      <p class="documento__seccion">${esc(s.titulo)}</p>
+      <p class="documento__seccion">${esc(s.titulo)}${g.titulo ? ` · ${esc(g.titulo)}` : ''}</p>
       <h1>${enLinea(d.titulo)}</h1>
       ${d.apartados.length > 1 ? `<nav class="apartados" aria-label="Apartados de ${esc(d.titulo)}">${d.apartados.map((a) => `<a href="#${d.id}--${ancla(a)}">${esc(a)}</a>`).join('')}</nav>` : ''}
       ${d.html}
     </article>`,
+      ),
     ),
   )
   .join('\n');
@@ -242,6 +287,7 @@ const estilos = `  :root {
   .menu [aria-current="page"] { color: var(--texto); border-left-color: var(--texto); background: var(--superficie); }
   .menu__seccion h2 { margin: 1.5rem 0 0.5rem; font: 600 0.72rem/1.3 Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
   .menu ul { margin: 0; padding: 0; list-style: none; }
+  .menu__seccion h3 { margin: 0.9rem 0 0.3rem; padding: 0 0.6rem; color: var(--apagado); font: 500 0.78rem/1.3 Inter, "Segoe UI", system-ui, sans-serif; }
   .menu__vacio { margin: 0; padding: 0.35rem 0.6rem; color: var(--apagado); font-size: 0.875rem; font-style: italic; }
 
   .contenido { min-width: 0; padding: 2rem clamp(1rem, 3vw, 3rem) 4rem; }
@@ -268,6 +314,9 @@ const estilos = `  :root {
   .indice-casos a:hover { text-decoration: underline; }
   .indice-casos li span { display: inline-block; min-width: 3.5rem; color: var(--apagado); font-variant-numeric: tabular-nums; }
   .indice__seccion p { color: var(--apagado); }
+  .indice__subseccion { margin-top: 1.75rem; }
+  .indice__subseccion h3 { margin: 0 0 0.25rem; font: 600 1rem/1.3 Inter, "Segoe UI", system-ui, sans-serif; }
+  .indice__subseccion p { margin: 0; }
   .indice__documentos { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; margin-top: 1rem; }
   .ficha { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.1rem; border: 1px solid var(--borde); background: var(--superficie); text-decoration: none; }
   .ficha:hover { border-color: var(--apagado); }
@@ -456,7 +505,7 @@ colección, añadir una foto…) son las acciones que describen los casos de uso
 incumple una regla, la aplicación no guarda nada y explica qué se intentaba hacer y por qué no se ha podido.
 
 Cada parte indica la versión de la aplicación a la que corresponde. Esta página se genera a partir de
-\`docs/funcional/casos-de-uso.md\` y \`docs/funcional/reglas-de-negocio.md\` con
+\`docs/funcional/descripcion/casos-de-uso.md\` y \`docs/funcional/descripcion/reglas-de-negocio.md\` con
 \`node docs/generar-html.mjs\`: para cambiarla, se cambian esos documentos y se vuelve a generar.`,
     documentos: ['casos-de-uso', 'reglas-de-negocio'],
     // Documento cuyo apartado empieza con un índice de los casos de uso (filas de las tablas "Id").
@@ -507,13 +556,13 @@ for (const fusion of FUSIONES) {
   let indice = '';
   let tituloIndice = '';
   const partes = fusion.documentos.map((id) => {
-    const seccion = secciones.find((s) => s.documentos.some((d) => d.id === id));
-    if (!seccion) throw new Error(`No existe el documento ${id}, que forma parte de "${fusion.titulo}".`);
-    carpeta = path.join(docs, seccion.carpeta);
+    const doc = secciones.flatMap((s) => s.documentos).find((d) => d.id === id);
+    if (!doc) throw new Error(`No existe el documento ${id}, que forma parte de "${fusion.titulo}".`);
+    carpeta = doc.carpeta;
     const original = readFileSync(path.join(carpeta, `${id}.md`), 'utf8');
     if (fusion.indiceCasos === id) {
       indice = indiceDeCasos(fusion.id, original);
-      tituloIndice = seccion.documentos.find((d) => d.id === id).titulo;
+      tituloIndice = doc.titulo;
     }
     return bajarNivel(original);
   });

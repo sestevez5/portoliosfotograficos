@@ -7,8 +7,8 @@ description: Añade, modifica y elimina recursos (tutoriales, guías, artículos
 
 «Recursos» (`/recursos`) es una sección pública de la web con recursos estáticos sobre fotografía. No hay base de datos, ni API, ni mantenimiento desde la aplicación: cada recurso es un fichero del repositorio que se publica con una versión nueva. El usuario irá aportando recursos nuevos y pidiendo cambios en los que ya están.
 
-- Lista (título, descripción y orden; sin fechas, instrucción nº 8): `frontend/public/recursos/indice.json`.
-- Contenido de cada recurso: `frontend/public/recursos/<id>.html`, un **fragmento** HTML.
+- Lista (título, descripción y orden; sin fechas, instrucción nº 8; `"oculto": true` lo retira sin borrarlo, instrucción nº 11): `frontend/public/recursos/indice.json`.
+- Contenido de cada recurso: `frontend/public/recursos/contenido/<id>.html`, un **fragmento** HTML. Va en la subcarpeta `contenido/` a propósito: en `frontend/public/recursos/<id>.html`, el servidor de desarrollo lo serviría al recargar la página `/recursos/<id>`, sin la aplicación ni sus estilos.
 - Imágenes: `frontend/public/recursos/imagenes/<id>-<nombre>.<ext>`.
 - Estética común: `frontend/public/recursos/estilos.css`. La carga la página del recurso.
 - Páginas: `frontend/src/app/features/recursos/`. `recurso-detalle.ts` inserta el fragmento, ejecuta sus `<script>` y hace que los enlaces `#seccion` bajen a su sección.
@@ -126,7 +126,7 @@ Si el recurso tiene algo que no cubren las piezas comunes (normalmente, las clas
 ## Comprobar
 
 - En `frontend/`, `npx ng build` sin errores ni avisos.
-- `curl` a `http://localhost:4200/recursos/<id>.html` y a `/recursos/indice.json`: deben devolver el fragmento y el JSON. Si devuelven el `index.html`, hay que reiniciar `npm start`, porque `ng serve` no ve los ficheros nuevos de `public/`. Pídeselo al agente **publicador**.
+- `curl` a `http://localhost:4200/recursos/contenido/<id>.html` y a `/recursos/indice.json`: deben devolver el fragmento y el JSON. Si devuelven el `index.html`, hay que reiniciar `npm start`, porque `ng serve` no ve los ficheros nuevos de `public/`. Pídeselo al agente **publicador**.
 - Busca restos que no deberían estar: `style=`, `<body`, `<head`, colores fijos (`#…` o `rgb(` fuera de los datos del script), selectores sin el contenedor e imágenes huérfanas o rutas rotas en `/recursos/imagenes/`.
 - No puedes ver el resultado en un navegador. Dilo claramente, no lo des por comprobado y pide al usuario que lo revise en `http://localhost:4200/recursos/<id>`, en los dos temas y en pantalla estrecha, indicándole qué mirar.
 

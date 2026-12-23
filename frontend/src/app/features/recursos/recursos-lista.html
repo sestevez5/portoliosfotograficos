@@ -18,9 +18,11 @@
 
 @if (recursos(); as lista) {
   <ul class="recursos">
-    @for (r of lista; track r.id) {
+    @for (r of lista; track r.id; let i = $index) {
       <li>
         <a class="recurso" [routerLink]="['/recursos', r.id]">
+          <!-- Numerados según su orden en la lista (indice.json). -->
+          <span class="recurso__numero" aria-hidden="true">{{ i + 1 }}</span>
           <h2>{{ r.titulo }}</h2>
           <p>{{ r.descripcion }}</p>
         </a>

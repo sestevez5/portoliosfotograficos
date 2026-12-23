@@ -1,5 +1,5 @@
 <section class="hero">
-  <a class="back-link" [routerLink]="volver">&larr; Volver al portfolio</a>
+  <app-enlace-volver [ruta]="volver" [texto]="portfolio() ? 'Volver al portfolio &quot;' + portfolio()!.nombre + '&quot;' : 'Volver al portfolio'" />
   <h1>Gestionar colecciones</h1>
   @if (portfolio(); as p) {
     <p>{{ p.nombre }} · {{ colecciones().length }} {{ colecciones().length === 1 ? 'colección' : 'colecciones' }}</p>
@@ -31,6 +31,16 @@
       <p>{{ a.mensaje }}</p>
     </div>
   }
+
+  <!-- Alta de una colección: al crearla (o cancelar) se vuelve aquí (?desde=gestion). -->
+  <div class="barra-gestion">
+    <a
+      class="barra-gestion__boton"
+      [routerLink]="['/gestion', fotografo, 'portfolios', portfolioSegmento, 'colecciones', 'nuevo']"
+      [queryParams]="{ desde: 'gestion' }"
+      >+ Nueva colección</a
+    >
+  </div>
 
   <section class="rejilla" [class.rejilla--guardando]="guardando()" [attr.aria-busy]="guardando()">
     @for (coleccion of colecciones(); track coleccion.nombreNormalizado; let i = $index) {
@@ -80,6 +90,15 @@
             (cambiar)="cambiarVisibilidad(coleccion, $event)"
           />
         </figcaption>
+        <!-- Editar (vuelve aquí al terminar) y Eliminar (con confirmación si tiene fotos). -->
+        <app-coleccion-acciones
+          class="en-tarjeta tarjeta__acciones"
+          [fotografo]="fotografo"
+          [portfolio]="portfolioSegmento"
+          [coleccion]="coleccion"
+          desde="gestion"
+          (eliminado)="alEliminar(coleccion)"
+        />
       </figure>
     } @empty {
       <p class="vacio">Este portfolio aún no tiene colecciones.</p>

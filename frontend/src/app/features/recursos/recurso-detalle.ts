@@ -12,7 +12,7 @@ interface Pagina {
 }
 
 // Un recurso de la sección «Recursos» (/recursos/<id>): su título y su contenido, el fragmento HTML de
-// public/recursos/<id>.html insertado en la página (ver recursos.ts).
+// public/recursos/contenido/<id>.html insertado en la página (ver recursos.ts).
 //
 // Sin encapsulación de estilos: el contenido llega como HTML y no lleva los atributos con los que
 // Angular limita los estilos de un componente. Todos sus selectores cuelgan de .recurso-detalle.

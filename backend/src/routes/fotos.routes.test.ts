@@ -174,11 +174,11 @@ test('cambiar el título de una foto: menos de 20 caracteres; vacío o "Sin tít
   assert.equal((await respuesta.json()).titulo, 'Amanecer en la ría');
   assert.equal(await tituloGuardado(), 'Amanecer en la ría');
 
-  const largo = await titulo('x'.repeat(20));
+  const largo = await titulo('x'.repeat(31));
   assert.equal(largo.status, 422);
   assert.equal((await largo.json()).regla.codigo, 'FOTO_TITULO_DEMASIADO_LARGO');
   assert.equal(await tituloGuardado(), 'Amanecer en la ría');
-  assert.equal((await titulo('x'.repeat(19))).status, 200);
+  assert.equal((await titulo('x'.repeat(30))).status, 200);
 
   for (const sinTitulo of ['', '   ', 'Sin título', null]) {
     await titulo('Algo');

@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+// El texto a la izquierda y "Ver más" a la derecha, en la misma línea.
+.descripcion {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+// Una sola línea: lo que no cabe, con puntos suspensivos.
+.descripcion__texto {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Varias líneas (--lineas): igual, al final de la última; "Ver más", a la altura de esa línea.
+.descripcion--varias {
+  align-items: flex-end;
+
+  .descripcion__texto {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lineas);
+    line-clamp: var(--lineas);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+// "Ver más", a la derecha.
+.descripcion__mas {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-text);
+  }
+}

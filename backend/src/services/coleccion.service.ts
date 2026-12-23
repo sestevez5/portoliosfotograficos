@@ -56,6 +56,7 @@ export function crearColeccion(fotografo: string, portfolio: string, alta: Colec
   const carpetaPortfolio = path.join(f.nombreInformalNormalizado, p.nombreNormalizado);
   enOperacion('CREAR_COLECCION', { nombre, portfolio: p.nombre, fotografo: f.nombreInformal }, () => {
     validar.altaColeccion(p.idPortfolio, carpetaPortfolio, nombre);
+    validar.descripcionColeccion(alta.descripcion);
     validar.tags(nombre, tags);
   });
 
@@ -105,11 +106,15 @@ function modificarColeccion(
 // Edición desde la aplicación (nombre, descripción y tags).
 export function editarColeccion(fotografo: string, portfolio: string, coleccion: string, cambios: ColeccionAlta): ResultadoRenombre {
   const { f, actual } = cargarColeccion(fotografo, portfolio, coleccion);
+  const operacion = { codigo: 'EDITAR_COLECCION' as const, datos: { nombre: actual.nombre, portfolio: actual.nombrePortfolio } };
+  // Solo al editar: renombrar (coleccion:renombrar) conserva la descripción que tenga, aunque sea
+  // de antes de que hubiera límite.
+  enOperacion(operacion.codigo, operacion.datos, () => validar.descripcionColeccion(cambios.descripcion));
   return modificarColeccion(
     f,
     actual,
     { nombre: cambios.nombre.trim(), descripcion: opcional(cambios.descripcion), tags: limpiarTags(cambios.tags) },
-    { codigo: 'EDITAR_COLECCION', datos: { nombre: actual.nombre, portfolio: actual.nombrePortfolio } },
+    operacion,
   );
 }
 

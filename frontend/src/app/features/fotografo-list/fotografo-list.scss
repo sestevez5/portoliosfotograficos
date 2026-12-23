@@ -37,6 +37,10 @@
   text-decoration: none;
 
   h2 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1);
     font-size: 1.5rem;
     margin-bottom: var(--space-1);
   }
@@ -57,11 +61,31 @@
   line-clamp: 2;
 }
 
+// Los totales a la izquierda y las acciones a la derecha, en la misma fila.
+// Si en una tarjeta estrecha no caben, las acciones bajan de línea, pero siguen a la derecha.
+.fotografo-card__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  min-height: 2rem;
+
+  app-fotografo-acciones {
+    margin-left: auto;
+  }
+}
+
+// "Tú", a la derecha del nombre, en la tarjeta del fotógrafo con la sesión iniciada.
+.fotografo-card__propio {
+  flex-shrink: 0;
+  font-size: 1.125rem;
+  color: var(--color-text);
+}
+
 .fotografo-card__meta {
-  display: block;
-  margin-top: var(--space-2);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-text-muted);
 }

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="958" height="418" rx="18" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="2"/>
+  <text x="30" y="40" font-size="20" font-weight="600" fill="#1f1f22">Ramas: trabajo → develop → main (con tag)</text>
+
+  <!-- Etiquetas de las ramas -->
+  <text x="30" y="98" font-size="15" font-weight="600" fill="#3d7a4f">main</text>
+  <text x="30" y="116" font-size="11" fill="#5f5d58">solo versiones</text>
+  <text x="30" y="208" font-size="15" font-weight="600" fill="#2f5d8a">develop</text>
+  <text x="30" y="226" font-size="11" fill="#5f5d58">integración</text>
+  <text x="30" y="318" font-size="15" font-weight="600" fill="#b07a2a">feature/&lt;tema&gt;</text>
+  <text x="30" y="336" font-size="11" fill="#5f5d58">o fix/&lt;tema&gt;</text>
+
+  <!-- Líneas -->
+  <line x1="170" y1="100" x2="930" y2="100" stroke="#3d7a4f" stroke-width="3"/>
+  <line x1="170" y1="210" x2="660" y2="210" stroke="#2f5d8a" stroke-width="3"/>
+  <line x1="860" y1="210" x2="930" y2="210" stroke="#2f5d8a" stroke-width="3"/>
+  <line x1="200" y1="109" x2="200" y2="201" stroke="#2f5d8a" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M280,210 C315,210 300,320 340,320 L490,320 C530,320 520,210 560,210" fill="none" stroke="#b07a2a" stroke-width="3"/>
+  <path d="M660,210 C710,210 700,100 760,100" fill="none" stroke="#2f5d8a" stroke-width="3"/>
+  <path d="M760,100 C810,100 800,210 860,210" fill="none" stroke="#2f5d8a" stroke-width="2.5" stroke-dasharray="6 5"/>
+
+  <!-- Commits -->
+  <circle cx="200" cy="100" r="9" fill="#ffffff" stroke="#3d7a4f" stroke-width="3"/>
+  <circle cx="760" cy="100" r="11" fill="#3d7a4f" stroke="#3d7a4f" stroke-width="3"/>
+  <circle cx="200" cy="210" r="9" fill="#ffffff" stroke="#2f5d8a" stroke-width="3"/>
+  <circle cx="280" cy="210" r="9" fill="#ffffff" stroke="#2f5d8a" stroke-width="3"/>
+  <circle cx="560" cy="210" r="11" fill="#2f5d8a" stroke="#2f5d8a" stroke-width="3"/>
+  <circle cx="660" cy="210" r="9" fill="#ffffff" stroke="#2f5d8a" stroke-width="3"/>
+  <circle cx="860" cy="210" r="9" fill="#ffffff" stroke="#2f5d8a" stroke-width="3"/>
+  <circle cx="340" cy="320" r="9" fill="#ffffff" stroke="#b07a2a" stroke-width="3"/>
+  <circle cx="415" cy="320" r="9" fill="#ffffff" stroke="#b07a2a" stroke-width="3"/>
+  <circle cx="490" cy="320" r="9" fill="#ffffff" stroke="#b07a2a" stroke-width="3"/>
+
+  <!-- Tags -->
+  <rect x="170" y="56" width="60" height="22" rx="4" fill="#e2f0e5" stroke="#3d7a4f"/>
+  <text x="200" y="72" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">v2.9.0</text>
+  <rect x="726" y="56" width="68" height="22" rx="4" fill="#e2f0e5" stroke="#3d7a4f"/>
+  <text x="760" y="72" font-size="12" font-weight="600" fill="#1f1f22" text-anchor="middle">vX.Y.Z</text>
+  <text x="802" y="72" font-size="12" fill="#1f1f22">Release X.Y.Z (--no-ff)</text>
+
+  <!-- Rótulos -->
+  <text x="270" y="190" font-size="12" fill="#5f5d58">sale de develop</text>
+  <text x="560" y="186" font-size="12" fill="#1f1f22" text-anchor="middle">Fusiona feature/&lt;tema&gt; (--no-ff)</text>
+  <text x="640" y="242" font-size="12" font-weight="600" fill="#1f1f22">Versión X.Y.Z</text>
+  <text x="640" y="258" font-size="11" fill="#5f5d58">package.json, CHANGELOG, docs</text>
+  <text x="880" y="242" font-size="12" fill="#1f1f22" text-anchor="middle">develop = main</text>
+  <text x="880" y="258" font-size="11" fill="#5f5d58" text-anchor="middle">(--ff-only)</text>
+  <text x="415" y="352" font-size="12" fill="#5f5d58" text-anchor="middle">commits del cambio; antes de fusionar: typecheck, tests y build</text>
+
+  <rect x="30" y="374" width="900" height="30" rx="6" fill="#f6e0dd" stroke="#a8463d"/>
+  <text x="44" y="394" font-size="13" font-weight="600" fill="#a8463d">Nunca se fusiona una rama de trabajo directamente en main: siempre pasa antes por develop.</text>
+</svg>

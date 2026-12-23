@@ -1,6 +1,13 @@
+// Centrada, con el mismo margen a izquierda y derecha, y más ancha que antes (46rem); con un
+// máximo para que las líneas de texto no se hagan demasiado largas en pantallas grandes.
+:host {
+  display: block;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
 .hero {
   padding: var(--space-4) 0 var(--space-4);
-  max-width: 46rem; // el mismo ancho que la lista
 
   h1 {
     font-size: clamp(2.5rem, 5vw, 3.5rem);
@@ -40,21 +47,24 @@
 
 // Una lista sobria, de lectura: cada recurso separado del siguiente por una línea fina.
 .recursos {
-  max-width: 46rem;
   padding-bottom: var(--space-5);
   border-top: 1px solid var(--color-border);
 }
 
+// El número en su columna, a la izquierda; el título y la descripción, alineados en la otra.
 .recurso {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  align-items: baseline;
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
   text-decoration: none;
 
   h2 {
+    grid-column: 2;
     font-size: 1.75rem;
     transition: color var(--transition);
   }
@@ -63,6 +73,21 @@
   &:focus-visible h2 {
     color: var(--color-text-muted);
   }
+}
+
+// Número del recurso, a la izquierda del título, más tenue.
+.recurso__numero {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 1.5ch;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.recurso p {
+  grid-column: 2;
 }
 
 .empty-state {

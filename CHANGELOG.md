@@ -7,6 +7,53 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [2.10.0] - 2026-12-23
+
+### Añadido
+
+- **Límites de longitud**: la descripción de un portfolio y la de una colección admiten como máximo 200
+  caracteres, con un contador en el formulario (reglas `PORTFOLIO_DESCRIPCION_DEMASIADO_LARGA` y
+  `COLECCION_DESCRIPCION_DEMASIADO_LARGA`), y el título de una foto, 30 caracteres (regla
+  `FOTO_TITULO_DEMASIADO_LARGO`). Se validan también en la importación de JSON. Las descripciones anteriores
+  más largas se conservan hasta que se edita el portfolio o la colección.
+- **Descripciones largas con «Ver más»** (componente `descripcion-ampliable`): en las cabeceras de fotógrafo,
+  portfolio y colección, en las tarjetas de portfolio y en los títulos de las fotos se muestra lo que cabe y,
+  si no cabe, «Ver más» abre el texto completo en un diálogo (también en pantallas táctiles).
+- La API devuelve `photoCount` (número de fotos) en cada portfolio.
+
+### Cambiado
+
+- **«Gestionar portfolios» y «Gestionar colecciones»**: «+ Nuevo portfolio» / «+ Nueva colección» encima de la
+  cuadrícula y «Editar» y «Eliminar» en cada elemento. Las páginas de consulta ya no llevan esos botones en
+  las tarjetas.
+- **Cabeceras de fotógrafo, portfolio y colección rediseñadas**: fondo destacado, título más compacto (el del
+  fotógrafo, solo su nombre), fila de totales («N portfolios - M colecciones - K fotos», «N colecciones -
+  M fotos» o «N fotos») con los iconos de compartir, editar y eliminar a la derecha, y debajo una franja con la
+  etiqueta «Portfolios», «Colecciones» o «Fotos» y una llave inglesa para gestionarlos, que sustituye a
+  «+ Nuevo portfolio» y «+ Nueva colección».
+- **Portada**: en cada tarjeta de fotógrafo, los iconos de compartir, editar y eliminar van en la fila de los
+  totales, y «Tú», junto al nombre.
+- **Enlace «Volver»** en la fila del logo del fotógrafo en todas las páginas, con textos nuevos («Volver a la
+  lista de fotógrafos», «Volver a la lista de portfolios de "…"», «Volver al portfolio "…"»…).
+- **Sección «Recursos» habilitada**, con la lista centrada y numerada. Por ahora solo se muestra el recurso de
+  nitidez, enfoque y profundidad de campo (los demás están ocultos con `"oculto": true` en `indice.json`). En
+  el simulador de nitidez («Pruébalo tú») se quita la opción «Verás la foto en…».
+- Documentación reorganizada en `docs/funcional/descripcion/` (casos de uso y reglas de negocio) y
+  `docs/funcional/uso/` (manuales), y actualizada; nuevas guías técnicas sobre el ciclo de vida del desarrollo
+  y GitHub Container Registry, y la guía de instalación en el NAS incluye `PUBLIC_URL` y el correo en el
+  Compose.
+
+### Corregido
+
+- **Vista limpia** (el enlace de compartir): se ve como la vería un visitante aunque la abra su autor (con los
+  totales y las secciones, pero sin compartir, editar, eliminar ni gestionar, y sin lo oculto), y toda la
+  navegación desde ella se mantiene así; «Volver» solo lleva dentro de lo compartido.
+- Un recurso se veía sin estilos al recargar su página.
+
+### Notas de despliegue
+
+- No hay cambios en la base de datos ni pasos obligatorios: basta con `docker compose pull && docker compose up -d`.
+
 ## [2.9.0] - 2026-12-19
 
 ### Añadido
@@ -477,6 +524,7 @@ Primera versión estable.
 - Despliegue con Docker Compose en el NAS usando imágenes publicadas en GHCR.
 - Datos de prueba: 8 fotógrafos adicionales con colecciones y fotos de relleno.
 
+[2.10.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.10.0
 [2.9.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.9.0
 [2.8.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.8.0
 [2.7.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.7.0

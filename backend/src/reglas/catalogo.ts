@@ -47,6 +47,7 @@ export const REGLAS = {
 
   // ---------------- Portfolios ----------------
   PORTFOLIO_NOMBRE_OBLIGATORIO: 'El nombre del portfolio es obligatorio.',
+  PORTFOLIO_DESCRIPCION_DEMASIADO_LARGA: 'La descripción del portfolio no puede tener más de {maximo} caracteres (tiene {longitud}).',
   PORTFOLIO_NOMBRE_DUPLICADO: 'Ya existe otro portfolio con el mismo nombre ("{nombre}") para este fotógrafo.',
   PORTFOLIO_CARPETA_OCUPADA:
     'Ya existe la carpeta "{carpeta}" en la del fotógrafo; no se puede usar para el portfolio "{nombre}".',
@@ -60,6 +61,7 @@ export const REGLAS = {
   COLECCION_NOMBRE_OBLIGATORIO: 'El nombre dla colección es obligatorio.',
   CARPETA_EN_USO:
     'No se ha podido renombrar ni mover la carpeta de fotos "{carpeta}" porque otro programa la está usando (por ejemplo, el explorador de archivos o un editor con algo suyo abierto). Ciérralo y vuelve a intentarlo.',
+  COLECCION_DESCRIPCION_DEMASIADO_LARGA: 'La descripción de la colección no puede tener más de {maximo} caracteres (tiene {longitud}).',
   COLECCION_NOMBRE_DUPLICADO: 'Ya existe otra colección con el mismo nombre ("{nombre}") en este portfolio.',
   COLECCION_CARPETA_OCUPADA:
     'Ya existe la carpeta "{carpeta}" en la del portfolio; no se puede usar para la colección "{nombre}".',
@@ -79,7 +81,7 @@ export const REGLAS = {
   FOTO_ORDEN_NO_VALIDO:
     'El nuevo orden debe incluir exactamente las fotos de la colección "{coleccion}", cada una una sola vez (puede que otra persona la haya cambiado: recarga la página).',
   FOTO_FORMATO_NO_VALIDO: 'El fichero "{nombreFichero}" no es una imagen JPEG, PNG o WebP de como máximo {maximo} MB.',
-  FOTO_TITULO_DEMASIADO_LARGO: 'El título de una foto debe tener menos de {limite} caracteres ("{titulo}" tiene {longitud}).',
+  FOTO_TITULO_DEMASIADO_LARGO: 'El título de una foto no puede tener más de {maximo} caracteres ("{titulo}" tiene {longitud}).',
 
   // ---------------- Comunes ----------------
   // El nombre normalizado es también el nombre de la carpeta (ver utils/normalizar-nombre.ts).

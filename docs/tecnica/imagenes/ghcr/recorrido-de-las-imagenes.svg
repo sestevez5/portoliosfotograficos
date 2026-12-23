@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f5d58"/>
+    </marker>
+    <marker id="flecha-verde" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d7a4f"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="498" rx="18" fill="#f7f6f2" stroke="#d6d2c8" stroke-width="2"/>
+  <text x="30" y="42" font-size="20" font-weight="600" fill="#1f1f22">El recorrido de una imagen: del código al contenedor</text>
+
+  <!-- 1. Repositorio -->
+  <rect x="20" y="70" width="175" height="200" rx="12" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="34" y="97" font-size="15" font-weight="600" fill="#1f1f22">1. Repositorio</text>
+  <text x="34" y="117" font-size="12" fill="#5f5d58">GitHub, código</text>
+  <text x="34" y="143" font-size="12" fill="#1f1f22">git push origin main</text>
+  <text x="34" y="161" font-size="12" fill="#5f5d58">(commit «Release</text>
+  <text x="34" y="179" font-size="12" fill="#5f5d58">X.Y.Z», sha df1f043…</text>
+  <text x="34" y="197" font-size="12" fill="#5f5d58">en la 2.9.0)</text>
+  <text x="34" y="223" font-size="12" fill="#5f5d58">Solo un push a main</text>
+  <text x="34" y="241" font-size="12" fill="#5f5d58">pone el proceso en</text>
+  <text x="34" y="259" font-size="12" fill="#5f5d58">marcha.</text>
+
+  <line x1="195" y1="170" x2="223" y2="170" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <!-- 2. Actions -->
+  <rect x="226" y="70" width="190" height="200" rx="12" fill="#ebeae6" stroke="#8a8780" stroke-width="1.5"/>
+  <text x="240" y="97" font-size="15" font-weight="600" fill="#1f1f22">2. GitHub Actions</text>
+  <text x="240" y="117" font-size="12" fill="#5f5d58">docker-publish.yml</text>
+  <text x="240" y="143" font-size="12" fill="#1f1f22">a. Descarga el código</text>
+  <text x="240" y="163" font-size="12" fill="#1f1f22">b. Login en ghcr.io con</text>
+  <text x="256" y="181" font-size="12" fill="#1f1f22">GITHUB_TOKEN</text>
+  <text x="240" y="201" font-size="12" fill="#1f1f22">c. Build del backend</text>
+  <text x="256" y="219" font-size="12" fill="#1f1f22">y push</text>
+  <text x="240" y="239" font-size="12" fill="#1f1f22">d. Build del frontend</text>
+  <text x="256" y="257" font-size="12" fill="#1f1f22">y push</text>
+
+  <line x1="416" y1="170" x2="444" y2="170" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <!-- 3. ghcr.io -->
+  <rect x="447" y="70" width="330" height="330" rx="12" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1.5"/>
+  <text x="461" y="97" font-size="15" font-weight="600" fill="#1f1f22">3. ghcr.io (público)</text>
+  <text x="461" y="117" font-size="12" fill="#5f5d58">Paquete …-backend (y otro igual, …-frontend)</text>
+
+  <!-- versión 2.9.0 -->
+  <rect x="461" y="132" width="302" height="62" rx="8" fill="#ffffff" stroke="#2f5d8a" stroke-width="1"/>
+  <text x="473" y="153" font-size="12" font-weight="600" fill="#1f1f22">Imagen de la 2.9.0</text>
+  <rect x="473" y="164" width="138" height="20" rx="10" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1"/>
+  <text x="542" y="178" font-size="11" fill="#1f1f22" text-anchor="middle">:df1f043c…</text>
+  <rect x="621" y="164" width="70" height="20" rx="10" fill="#3d7a4f"/>
+  <text x="656" y="178" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">:latest</text>
+
+  <!-- versión 2.8.0 -->
+  <rect x="461" y="210" width="302" height="62" rx="8" fill="#ffffff" stroke="#2f5d8a" stroke-width="1"/>
+  <text x="473" y="231" font-size="12" font-weight="600" fill="#1f1f22">Imagen de la 2.8.0</text>
+  <rect x="473" y="242" width="138" height="20" rx="10" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1"/>
+  <text x="542" y="256" font-size="11" fill="#1f1f22" text-anchor="middle">:91120ea3…</text>
+  <rect x="621" y="242" width="70" height="20" rx="10" fill="none" stroke="#3d7a4f" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="656" y="256" font-size="11" fill="#3d7a4f" text-anchor="middle">latest</text>
+  <path d="M 700 252 C 735 252, 735 174, 700 174" fill="none" stroke="#3d7a4f" stroke-width="1.5" marker-end="url(#flecha-verde)"/>
+
+  <!-- versión 2.7.0 -->
+  <rect x="461" y="288" width="302" height="62" rx="8" fill="#ffffff" stroke="#2f5d8a" stroke-width="1"/>
+  <text x="473" y="309" font-size="12" font-weight="600" fill="#1f1f22">Imagen de la 2.7.0</text>
+  <rect x="473" y="320" width="138" height="20" rx="10" fill="#e3ecf5" stroke="#2f5d8a" stroke-width="1"/>
+  <text x="542" y="334" font-size="11" fill="#1f1f22" text-anchor="middle">:3dfc65ba…</text>
+
+  <text x="461" y="372" font-size="12" fill="#5f5d58">latest pasa a la imagen nueva en cada push</text>
+  <text x="461" y="390" font-size="12" fill="#5f5d58">a main; las etiquetas sha no se mueven nunca.</text>
+
+  <line x1="777" y1="170" x2="805" y2="170" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="791" y="160" font-size="11" fill="#1f1f22" text-anchor="middle">pull</text>
+
+  <!-- 4. NAS -->
+  <rect x="808" y="70" width="172" height="330" rx="12" fill="#f6ecd9" stroke="#b07a2a" stroke-width="1.5"/>
+  <text x="822" y="97" font-size="15" font-weight="600" fill="#1f1f22">4. NAS</text>
+  <text x="822" y="117" font-size="12" fill="#5f5d58">Compose del proyecto</text>
+  <text x="822" y="143" font-size="12" fill="#1f1f22">image: …:df1f043c…</text>
+  <text x="822" y="169" font-size="12" fill="#1f1f22">docker compose pull</text>
+  <text x="822" y="187" font-size="12" fill="#5f5d58">descarga la imagen</text>
+  <text x="822" y="211" font-size="12" fill="#1f1f22">docker compose up -d</text>
+  <text x="822" y="229" font-size="12" fill="#5f5d58">crea los contenedores</text>
+  <line x1="894" y1="240" x2="894" y2="262" stroke="#5f5d58" stroke-width="2" marker-end="url(#flecha)"/>
+  <rect x="822" y="266" width="144" height="40" rx="8" fill="#ffffff" stroke="#b07a2a" stroke-width="1"/>
+  <text x="894" y="291" font-size="12" fill="#1f1f22" text-anchor="middle">contenedor backend</text>
+  <rect x="822" y="314" width="144" height="40" rx="8" fill="#ffffff" stroke="#b07a2a" stroke-width="1"/>
+  <text x="894" y="339" font-size="12" fill="#1f1f22" text-anchor="middle">contenedor frontend</text>
+  <text x="822" y="378" font-size="12" fill="#5f5d58">Sin código fuente</text>
+  <text x="822" y="394" font-size="12" fill="#5f5d58">y sin compilar nada.</text>
+
+  <text x="30" y="436" font-size="12" fill="#1f1f22">Nombre completo: ghcr.io/sestevez5/portoliosfotograficos-backend (y …-frontend). Etiquetas de cada push: latest y el sha completo del commit.</text>
+  <text x="30" y="458" font-size="12" fill="#5f5d58">En el dibujo, el sha va recortado; en el Compose se escribe entero (40 caracteres): git rev-parse vX.Y.Z^{commit}.</text>
+  <text x="30" y="480" font-size="12" fill="#5f5d58">Lo que construye Actions se guarda en ghcr.io; el NAS solo lo descarga. Las imágenes son públicas: el NAS no necesita docker login.</text>
+</svg>
