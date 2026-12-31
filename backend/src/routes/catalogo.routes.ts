@@ -43,7 +43,7 @@ import { cambiarPortada, cambiarVisibilidadColeccion, crearColeccion, editarCole
 import { anyadirFoto, cambiarTituloFoto, eliminarFoto, ordenarFotos, TAMANYO_MAXIMO_FOTO_MB as TAMANYO_MAXIMO_FOTO_COLECCION_MB } from '../services/foto.service.js';
 import { cambiarPortadaPortfolio, cambiarVisibilidadPortfolio, crearPortfolio, editarPortfolio, eliminarPortfolio, ordenarPortfolios } from '../services/portfolio.service.js';
 import { AccesoRestringido, RecursoNoEncontrado } from '../errores.js';
-import { asegurarLogo } from '../services/logo.service.js';
+import { asegurarLogo, urlLogo } from '../services/logo.service.js';
 import { AUTOR, COLABORADORES, FECHA_VERSION_APLICACION, VERSION_APLICACION } from '../config/version.js';
 import { FECHA_ESQUEMA, VERSION_ESQUEMA } from '../db/conexion.js';
 import { resumirMetadatos } from '../utils/metadatos-foto.js';
@@ -89,7 +89,7 @@ function toFotografoPublico(f: FotografoFila): FotografoPublico {
     primerApellido: f.primerApellido,
     ...opcional('segundoApellido', f.segundoApellido),
     descripcion: f.descripcion,
-    logoUrl: `/api/fotografos/${f.nombreInformalNormalizado}/logo`,
+    logoUrl: urlLogo(f.nombreInformalNormalizado),
   };
 }
 
