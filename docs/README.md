@@ -18,6 +18,7 @@ Cómo está hecha la aplicación y cómo se mantiene.
 - [Ciclo de vida del desarrollo y del despliegue](tecnica/ciclo-de-vida-del-desarrollo.md) — el código en pocas palabras, el trabajo con ramas de git, la publicación de versiones, la construcción de las imágenes Docker y el despliegue en el NAS con el pivote entre dos proyectos. Para quien desarrolla y despliega la aplicación.
 - [GitHub Container Registry (ghcr.io)](tecnica/ghcr.md) — qué es un registro de imágenes y ghcr.io, cómo llegan a él las imágenes del proyecto y cómo se consultan, se descargan, se fijan por versión y se vuelve a una anterior. Para el autor y los colaboradores que usan Docker sin haber trabajado con un registro.
 - [Instalación en un NAS UGREEN](tecnica/instalacion-nas-ugreen.md) — instalar (con la interfaz de la aplicación Docker o por SSH), actualizar, hacer copias y mantener la aplicación en un NAS UGREEN con UGOS Pro y Docker. Para quien administra el NAS.
+- [Despliegue de la 2.10.0 en el NAS](tecnica/despliegue-nas-2.10.0.md) — paso a paso del despliegue de la versión 2.10.0 con el pivote entre los dos proyectos: copia de los datos al proyecto en reserva, pruebas en la red local, corte en Cloudflare y vuelta atrás. Para quien administra el NAS.
 
 ## Documentación funcional (`funcional/`)
 
