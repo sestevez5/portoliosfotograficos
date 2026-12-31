@@ -1,24 +1,31 @@
 import { Component, inject } from '@angular/core';
-import { MarcoService } from '../../core/services/marco';
+import { Marco, MarcoService } from '../../core/services/marco';
 
-// Selector del marco de las fotos (con marco / sin marco) de la franja superior, junto al del tema y
-// con su mismo aspecto (sus estilos). Solo se muestra en la página de una colección (app.html).
+// Selector del marco de las fotos de la franja superior, junto al del tema y con su mismo aspecto
+// (sus estilos): "Sin marco" y tres grosores, cada uno dibujado como un cuadrado con el borde de ese
+// grosor (fino, medio, grueso). Solo se muestra en la página de una colección (app.html).
 @Component({
   selector: 'app-selector-marco',
-  styleUrl: '../selector-tema/selector-tema.scss',
+  styleUrls: ['../selector-tema/selector-tema.scss', './selector-marco.scss'],
   template: `
-    <div class="selector" role="radiogroup" aria-label="Fotos">
-      @for (opcion of opciones; track opcion.texto) {
+    <div class="selector" role="radiogroup" aria-label="Marco de las fotos">
+      @for (opcion of opciones; track opcion.marco) {
         <button
           type="button"
           role="radio"
           class="selector__opcion"
-          [class.selector__opcion--activa]="marco.conMarco() === opcion.conMarco"
-          [attr.aria-checked]="marco.conMarco() === opcion.conMarco"
+          [class.selector__opcion--grosor]="opcion.marco !== 'sin'"
+          [class.selector__opcion--activa]="marco.marco() === opcion.marco"
+          [attr.aria-checked]="marco.marco() === opcion.marco"
+          [attr.aria-label]="opcion.titulo"
           [title]="opcion.titulo"
-          (click)="marco.elegir(opcion.conMarco)"
+          (click)="marco.elegir(opcion.marco)"
         >
-          {{ opcion.texto }}
+          @if (opcion.marco === 'sin') {
+            Sin marco
+          } @else {
+            <span class="muestra" [class]="'muestra muestra--' + opcion.marco" aria-hidden="true"></span>
+          }
         </button>
       }
     </div>
@@ -27,8 +34,10 @@ import { MarcoService } from '../../core/services/marco';
 export class SelectorMarco {
   protected readonly marco = inject(MarcoService);
 
-  protected readonly opciones = [
-    { conMarco: true, texto: 'Con marco', titulo: 'Fotos con marco' },
-    { conMarco: false, texto: 'Sin marco', titulo: 'Fotos sin marco' },
+  protected readonly opciones: readonly { marco: Marco; titulo: string }[] = [
+    { marco: 'sin', titulo: 'Fotos sin marco' },
+    { marco: 'fino', titulo: 'Marco fino' },
+    { marco: 'medio', titulo: 'Marco medio' },
+    { marco: 'grueso', titulo: 'Marco grueso' },
   ];
 }

@@ -21,7 +21,9 @@
   <script>
     try {
       if (localStorage.getItem('tema') === 'claro') document.documentElement.dataset['tema'] = 'claro';
-      if (localStorage.getItem('marco') === 'con') document.documentElement.dataset['marco'] = 'con';
+      var marco = localStorage.getItem('marco');
+      if (marco === 'con') marco = 'medio';
+      if (marco === 'fino' || marco === 'medio' || marco === 'grueso') document.documentElement.dataset['marco'] = marco;
     } catch {}
   </script>
 </head>

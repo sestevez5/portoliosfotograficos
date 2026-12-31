@@ -54,17 +54,16 @@
   transition: transform var(--transition);
 }
 
-// "Con marco" (data-marco="con" en <html>, core/services/marco.ts): un borde del color opuesto al
-// fondo, algo más grueso que en las miniaturas y proporcional a la pantalla, alrededor del recuadro
-// (con zoom sigue rodeando la zona visible). Se descuenta del tamaño máximo para que quepa igual.
-$marco-visor: clamp(0.5rem, 1.2vmin, 1rem);
-
-:host-context([data-marco='con']) .lightbox__ventana {
-  border: $marco-visor solid var(--color-marco);
+// Con marco (data-marco en <html>, core/services/marco.ts): un borde del color opuesto al fondo, del
+// grosor elegido (--marco-visor, styles.scss: algo más grueso que en las miniaturas y proporcional a
+// la pantalla), alrededor del recuadro (con zoom sigue rodeando la zona visible). Se descuenta del
+// tamaño máximo para que quepa igual.
+:host-context([data-marco]) .lightbox__ventana {
+  border: var(--marco-visor) solid var(--color-marco);
 
   img {
-    max-width: calc(var(--visor-ancho-max) - 2 * #{$marco-visor});
-    max-height: calc(90vh - 2 * #{$marco-visor});
+    max-width: calc(var(--visor-ancho-max) - 2 * var(--marco-visor));
+    max-height: calc(90vh - 2 * var(--marco-visor));
   }
 }
 

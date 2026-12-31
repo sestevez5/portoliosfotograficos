@@ -22,7 +22,7 @@
 
   // Fondo del visor de fotos (casi opaco).
   --color-visor-fondo: rgba(0, 0, 0, 0.97);
-  // Marco de las fotos de una colección, si se elige "Con marco" (data-marco="con"): el opuesto al fondo.
+  // Marco de las fotos de una colección, si se elige uno (data-marco en <html>): el opuesto al fondo.
   --color-marco: #ffffff;
   // Rectángulo del minimapa del visor que marca la zona ampliada (igual en los dos temas).
   --color-minimapa-zona: #e53935;
@@ -69,6 +69,23 @@
   --sombra-menu: 0 16px 40px rgba(20, 20, 20, 0.12);
 
   --filtro-logo: invert(1);
+}
+
+// Grosor del marco de las fotos de una colección (core/services/marco.ts): en las miniaturas de su
+// página y en el visor, donde es algo más grueso y proporcional a la pantalla.
+:root[data-marco='fino'] {
+  --marco-miniatura: 0.2rem;
+  --marco-visor: clamp(0.25rem, 0.6vmin, 0.5rem);
+}
+
+:root[data-marco='medio'] {
+  --marco-miniatura: 0.4rem;
+  --marco-visor: clamp(0.5rem, 1.2vmin, 1rem);
+}
+
+:root[data-marco='grueso'] {
+  --marco-miniatura: 0.8rem;
+  --marco-visor: clamp(1rem, 2.4vmin, 2rem);
 }
 
 // Descripción del fotógrafo (cabecera de su página y su tarjeta en la portada): la cursiva de la
