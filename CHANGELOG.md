@@ -7,6 +7,30 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [2.11.0] - 2026-12-31
+
+### Añadido
+
+- **Marco de las fotos con tres grosores**: en la página de una colección, el selector de la franja superior
+  ofrece «Sin marco» y marco fino, medio o grueso, cada uno con una muestra gráfica de su grosor, en las
+  miniaturas y en el visor. Se recuerda en el navegador; quien tenía elegido el marco de antes lo ve como medio.
+- Nuevo recurso **«RGB frente a HSL y HSV: dos maneras de describir un color»**, visible en «Recursos».
+- Documentación: guía paso a paso del despliegue de la 2.10.0 en el NAS (`docs/tecnica/despliegue-nas-2.10.0.md`).
+
+### Cambiado
+
+- **Logos de fotógrafo más nítidos**: el trazo se adelgaza sobre los vectores (dependencia nueva `clipper-lib`)
+  en lugar de con un filtro SVG de erosión, que cortaba las líneas finas y dejaba los bordes dentados. Los
+  logos guardados se regeneran solos al pedirlos y `logoUrl` lleva `?v=2` para que los navegadores no usen el
+  de su caché.
+- En la página de una colección, bajo las fotos sin título ya no aparece «Sin título»: no se muestra nada.
+- Manuales, casos de uso y `CLAUDE.md` puestos al día.
+
+### Notas de despliegue
+
+- No hay cambios en la base de datos (el esquema sigue en la versión 20), ni en el Compose ni en las variables:
+  basta con `docker compose pull && docker compose up -d`. Los logos se regeneran solos.
+
 ## [2.10.0] - 2026-12-23
 
 ### Añadido
@@ -524,6 +548,7 @@ Primera versión estable.
 - Despliegue con Docker Compose en el NAS usando imágenes publicadas en GHCR.
 - Datos de prueba: 8 fotógrafos adicionales con colecciones y fotos de relleno.
 
+[2.11.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.11.0
 [2.10.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.10.0
 [2.9.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.9.0
 [2.8.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.8.0

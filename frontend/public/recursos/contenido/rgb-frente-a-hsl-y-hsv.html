@@ -1,0 +1,456 @@
+<!--
+  «RGB frente a HSL y HSV: dos maneras de describir un color».
+  Fragmento de la sección «Recursos», escrito para la web. Compara la codificación RGB (cuánta luz roja,
+  verde y azul) con las basadas en el tono (HSL y HSV/HSB: qué color, cuán puro y cuán claro): en qué se
+  parecen, qué ventajas tiene cada una y cuándo conviene en fotografía. El título y la entradilla los pone
+  la página (indice.json). La estética común está en /recursos/estilos.css; aquí solo los estilos de sus
+  dibujos, muestras y simulación, limitados a .hue. Los colores de las figuras y de las muestras son
+  contenido (son los colores de los que habla el texto), así que los pone el script como datos.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: muestras de color, rótulos de los dibujos y simulación. */
+  .hue .muestra { display: inline-block; width: 2.6em; height: 1.3em; border: 1px solid var(--rule); vertical-align: middle; }
+  .hue .lbl { font: 15px var(--font-body); fill: var(--text2); text-anchor: middle; }
+  .hue .lbl-t { font-weight: 600; fill: var(--text); }
+  .hue .lbl-izq { text-anchor: start; }
+  .hue .borde { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .hue .guia { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+  .hue .resultado { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: 12px; padding: 14px 8px 0; }
+  .hue .resultado .color { min-height: 10rem; border: 1px solid var(--rule); }
+  .hue .resultado .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  .hue .resultado .datos div { padding: 0.5em 0.8em; background: var(--bg); border: 1px solid var(--rule); }
+  .hue .resultado small { display: block; font-size: 0.78rem; color: var(--text2); }
+  .hue .resultado b { font: 600 1.1rem var(--font-body); font-variant-numeric: tabular-nums; color: var(--accent); }
+  @media (max-width: 600px) {
+    .hue .resultado { grid-template-columns: 1fr; }
+    .hue .resultado .color { min-height: 5rem; }
+    .hue .resultado .datos { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="hue">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#dos-formas">Dos maneras de describir lo mismo</a></li>
+    <li><a href="#tono">Tono, saturación y luminosidad</a></li>
+    <li><a href="#hsl-hsv">HSL y HSV: primos, no gemelos</a></li>
+    <li><a href="#conversion">De RGB a tono y vuelta</a></li>
+    <li><a href="#semejanzas">En qué se parecen</a></li>
+    <li><a href="#ventajas">Ventajas y límites de cada una</a></li>
+    <li><a href="#fotografia">Cuándo usar cada una al editar</a></li>
+    <li><a href="#simulacion">Pruébalo tú</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>Si editas fotos, ya usas las dos codificaciones aunque no lo sepas. Las curvas por canales, el balance de blancos o el histograma hablan en rojo, verde y azul: en RGB. El panel que deja oscurecer solo el azul del cielo, el que desatura los verdes de un paisaje o el selector de color de cualquier programa hablan de tono, saturación y luminosidad: en HSL o en HSV.</p>
+<p>Las dos describen exactamente los mismos colores, pero cada una pone a mano cosas distintas. Entender en qué se diferencian ayuda a elegir la herramienta adecuada para cada ajuste, a no estropear un color al tocar otro y a entender por qué algunos controles se comportan de forma extraña con los colores muy oscuros o casi grises. Este tutorial es para quien quiera editar el color con intención en lugar de mover controles a ver qué pasa. Conviene conocer antes el modelo RGB: que cada píxel son tres números, de 0 a 255, que dicen cuánta luz roja, verde y azul tiene.</p>
+
+<h2 id="dos-formas"><span class="n">1</span>Dos maneras de describir lo mismo</h2>
+<p>Imagina que tienes que indicar a alguien dónde está una ciudad. Puedes darle sus coordenadas en un mapa cuadriculado («tantos kilómetros al este y tantos al norte») o decirle hacia dónde mirar y a qué distancia está («al nordeste, a 40 kilómetros»). Las dos descripciones llevan al mismo sitio y se pueden traducir de una a otra, pero cada una resulta más cómoda para una tarea.</p>
+<p>Con el color pasa lo mismo. <strong>RGB</strong> describe un color por sus ingredientes: cuánta luz roja, cuánta verde y cuánta azul hay que mezclar. Es la manera en que trabajan las pantallas y los sensores, pero no la manera en que pensamos. Nadie describe un color diciendo «mucho rojo, la mitad de verde y nada de azul»: decimos «naranja intenso».</p>
+<p>Las codificaciones basadas en el <strong>tono</strong> describen el color como lo diríamos con palabras: <em>qué color es</em> (el tono), <em>cuán vivo o apagado está</em> (la saturación) y <em>cuán claro u oscuro es</em> (la luminosidad o el valor). Las dos más usadas son <strong>HSL</strong> (del inglés <em>hue, saturation, lightness</em>) y <strong>HSV</strong> (<em>hue, saturation, value</em>), que algunos programas llaman <strong>HSB</strong> (<em>brightness</em>, brillo): HSV y HSB son lo mismo.</p>
+<div class="key"><b>No son colores distintos, son descripciones distintas.</b> Un color se puede escribir en RGB, en HSL o en HSV y sigue siendo el mismo color. Lo que cambia es qué preguntas responden directamente sus tres números.</div>
+
+<h2 id="tono"><span class="n">2</span>Tono, saturación y luminosidad</h2>
+<h3>El tono: una vuelta completa</h3>
+<p>Los colores puros se pueden ordenar en un círculo en el que cada uno da paso al siguiente sin saltos: rojo, amarillo, verde, cian, azul, magenta y de nuevo rojo. El <strong>tono</strong> es la posición en ese círculo y se mide en grados, de 0 a 360. El rojo está en 0° (y en 360°, que es el mismo punto), el amarillo en 60°, el verde en 120°, el cian en 180°, el azul en 240° y el magenta en 300°.</p>
+
+<figure>
+  <svg class="scene" id="fig-rueda" viewBox="0 0 760 480" role="img" aria-label="Círculo de tonos con el rojo en 0 grados, el amarillo en 60, el verde en 120, el cian en 180, el azul en 240 y el magenta en 300; en el centro, gris, donde la saturación es cero"></svg>
+  <figcaption><b>Figura 1.</b> El círculo de tonos. Los primarios de la luz (rojo, verde y azul) y sus mezclas (amarillo, cian y magenta) quedan repartidos cada 60°. Los colores opuestos, a 180°, son complementarios. En el centro, donde la saturación es cero, solo hay grises y el tono deja de importar.</figcaption>
+</figure>
+
+<p>Una consecuencia muy útil: <strong>los colores complementarios están a 180°</strong>. El complementario del naranja (30°) es el azul celeste (210°), y el del verde (120°), el magenta (300°). En RGB averiguarlo exige hacer cuentas; con el tono basta con sumar media vuelta.</p>
+
+<h3>La saturación: de vivo a gris</h3>
+<p>La <strong>saturación</strong> dice cuánto color hay frente a gris. Al 100 % el color es tan puro como permite la pantalla; al 0 % ha perdido todo su color y queda un gris de la misma claridad. Un cielo despejado a mediodía está muy saturado; el mismo cielo en un día de niebla, poco.</p>
+
+<h3>La luminosidad o el valor: de oscuro a claro</h3>
+<p>El tercer número dice cuán claro es el color. Aquí es donde HSL y HSV se separan: cada una lo define de una manera, y eso cambia también el significado de la saturación. Lo vemos en la siguiente sección.</p>
+
+<h2 id="hsl-hsv"><span class="n">3</span>HSL y HSV: primos, no gemelos</h2>
+<p>Las dos comparten el tono, pero miden la claridad de forma distinta:</p>
+<ul>
+  <li>En <strong>HSL</strong>, la <strong>luminosidad</strong> (L) va del negro (0 %) al blanco (100 %), y el color más puro está justo en medio, al 50 %. Subir la luminosidad es como añadir blanco; bajarla, como añadir negro.</li>
+  <li>En <strong>HSV</strong>, el <strong>valor</strong> (V) va del negro (0 %) al color más intenso posible (100 %). No llega al blanco: para aclarar hacia el blanco hay que bajar la saturación. Es como una lámpara de color con un regulador: al 100 % luce con toda su fuerza.</li>
+</ul>
+
+<figure>
+  <svg class="scene" id="fig-franjas" viewBox="0 0 760 370" role="img" aria-label="Tres franjas con el tono naranja: la luminosidad de HSL va del negro al naranja y al blanco; el valor de HSV va del negro al naranja; la saturación va del gris al naranja"></svg>
+  <figcaption><b>Figura 2.</b> El mismo tono (30°, naranja) recorrido de tres maneras. Arriba, la luminosidad de HSL: del negro al naranja puro, que está en el 50 %, y de ahí al blanco. En medio, el valor de HSV: del negro al naranja puro, que está en el 100 %. Abajo, la saturación: del gris al naranja.</figcaption>
+</figure>
+
+<p>Por eso un mismo color tiene <strong>dos saturaciones distintas</strong> según se exprese en HSL o en HSV. Un tono de piel claro, por ejemplo, <span class="muestra" data-color="224,172,140"></span> <code>(224, 172, 140)</code>, tiene una saturación del 58 % en HSL y del 37 % en HSV. Ninguna está mal: miden cosas distintas.</p>
+
+<table>
+  <thead><tr><th></th><th>HSL</th><th>HSV (HSB)</th></tr></thead>
+  <tbody>
+    <tr><td>Tercer número</td><td>Luminosidad: del negro al blanco</td><td>Valor: del negro al color más intenso</td></tr>
+    <tr><td>Dónde está el color puro</td><td>L = 50 %</td><td>V = 100 %</td></tr>
+    <tr><td>El blanco</td><td>L = 100 % (con cualquier tono y saturación)</td><td>V = 100 % y S = 0 %</td></tr>
+    <tr><td>Se parece a…</td><td>Mezclar el color con blanco o con negro</td><td>Una luz de color con un regulador</td></tr>
+    <tr><td>Dónde se ve</td><td>CSS de las páginas web, paneles de color de los editores</td><td>Selectores de color de Photoshop, GIMP y muchos programas de dibujo</td></tr>
+  </tbody>
+</table>
+
+<h2 id="conversion"><span class="n">4</span>De RGB a tono y vuelta</h2>
+<p>Pasar de RGB a HSL o HSV no tiene misterio y no se pierde nada por el camino. Basta con mirar el canal más alto y el más bajo:</p>
+<ul>
+  <li>El <strong>canal más alto</strong> dice hacia qué zona del círculo cae el tono, y el del medio, hacia qué lado de esa zona.</li>
+  <li>La <strong>diferencia entre el más alto y el más bajo</strong> es la cantidad de color frente a gris. Si los tres canales son iguales, la diferencia es cero: es un gris, y su tono no existe.</li>
+  <li>El <strong>valor</strong> de HSV es el canal más alto. La <strong>luminosidad</strong> de HSL es la media entre el más alto y el más bajo.</li>
+</ul>
+<p>Veamos el naranja <span class="muestra" data-color="255,128,0"></span> <code>#FF8000</code>, que en RGB es <code>(255, 128, 0)</code>:</p>
+<ul>
+  <li>El canal más alto es el rojo (255) y el más bajo, el azul (0): la diferencia es la máxima posible, así que la saturación es del <strong>100 %</strong> en las dos codificaciones.</li>
+  <li>El verde está a medio camino (128 de 255), así que el tono queda a medio camino entre el rojo (0°) y el amarillo (60°): <strong>30°</strong>.</li>
+  <li>El valor es el canal más alto: 255, es decir, <strong>V = 100 %</strong>. La luminosidad es la media entre 255 y 0: <strong>L = 50 %</strong>.</li>
+</ul>
+<p>En HSL es <code>hsl(30°, 100 %, 50 %)</code> y en HSV, <code>hsv(30°, 100 %, 100 %)</code>. Las tres descripciones son el mismo naranja.</p>
+
+<details>
+  <summary>Para curiosos: las fórmulas</summary>
+  <p>Con los canales divididos por 255 (de 0 a 1), sean <em>M</em> el mayor, <em>m</em> el menor y <em>C</em> = <em>M</em> − <em>m</em> (el croma). El tono, si <em>C</em> no es cero, es 60° × ((G − B) / <em>C</em>, módulo 6) si el mayor es el rojo; 60° × ((B − R) / <em>C</em> + 2) si es el verde, y 60° × ((R − G) / <em>C</em> + 4) si es el azul.</p>
+  <p>En HSV: V = <em>M</em> y S = <em>C</em> / V (cero si V es cero). En HSL: L = (<em>M</em> + <em>m</em>) / 2 y S = <em>C</em> / (1 − |2L − 1|) (cero si L es 0 o 1). El camino de vuelta deshace estos pasos. Como los canales RGB son números enteros, ir y volver puede mover un color una unidad por redondeo, nada que se aprecie a la vista.</p>
+</details>
+
+<h2 id="semejanzas"><span class="n">5</span>En qué se parecen</h2>
+<p>Antes de ver qué aporta cada una, conviene tener claro todo lo que comparten, porque desmonta algunas ideas equivocadas:</p>
+<ul>
+  <li><strong>Describen exactamente los mismos colores.</strong> HSL y HSV no son «más amplias» ni «más ricas» que RGB: son la misma información reordenada. No permiten colores que RGB no tenga, ni al revés.</li>
+  <li><strong>Usan tres números.</strong> Igual que el ojo tiene tres tipos de conos, cualquier descripción del color necesita tres datos.</li>
+  <li><strong>Se pasa de una a otra sin perder nada</strong>, salvo el redondeo de una unidad. Por eso los programas pueden mostrar el mismo color en las tres a la vez.</li>
+  <li><strong>Dependen del espacio de color.</strong> HSL y HSV se calculan a partir de los números RGB, así que heredan su significado: el mismo <code>hsl(30°, 100 %, 50 %)</code> es un naranja algo distinto en sRGB que en Display P3, igual que le pasa a <code>(255, 128, 0)</code>.</li>
+  <li><strong>Ninguna se ajusta a cómo percibimos.</strong> Ni RGB ni HSL ni HSV reparten los colores según la vista. Lo vemos con detalle en la sección siguiente.</li>
+</ul>
+<div class="key"><b>Elegir entre RGB y HSL o HSV no cambia la calidad del color.</b> Cambia lo cómodo que resulta pensar y ajustar un color concreto.</div>
+
+<h2 id="ventajas"><span class="n">6</span>Ventajas y límites de cada una</h2>
+<h3>Lo que hace bien RGB</h3>
+<ul>
+  <li><strong>Es el idioma de la máquina.</strong> Los sensores miden luz roja, verde y azul, y las pantallas la emiten. Las fotos se guardan en RGB y cualquier otra codificación es un cálculo hecho a partir de él.</li>
+  <li><strong>Mezclar y promediar es natural.</strong> Sumar luces, fundir dos imágenes o reducir una foto son operaciones sencillas canal a canal.</li>
+  <li><strong>Dice si un canal se quema.</strong> Un 255 en un canal significa que esa luz ha llegado al máximo: es lo que muestra el histograma por canales y lo que vigila quien revela una foto.</li>
+  <li><strong>Corrige dominantes.</strong> Una foto amarillenta tiene poco azul y mucho rojo y verde: las curvas por canales y el balance de blancos lo corrigen justo donde se produce.</li>
+</ul>
+
+<h3>Lo que hacen bien HSL y HSV</h3>
+<ul>
+  <li><strong>Son intuitivas.</strong> Cada número responde a una pregunta que nos hacemos al mirar: qué color, cuán vivo, cuán claro. Ajustar uno sin estropear los otros es fácil.</li>
+  <li><strong>Permiten editar por colores.</strong> Como el tono es un solo número, es fácil decir «todo lo que esté entre 200° y 250°», es decir, los azules, y oscurecer solo el cielo o desaturar solo los verdes.</li>
+  <li><strong>Hacen armonías en un instante.</strong> Complementarios a 180°, análogos a unos 30°, tríadas a 120°: el círculo de tonos convierte la teoría del color en sumas.</li>
+  <li><strong>Separan el color de la claridad.</strong> Se puede cambiar un color por otro conservando su luminosidad, o igualar la saturación de varias prendas sin tocar su tono.</li>
+</ul>
+
+<h3>Sus límites</h3>
+<p><strong>RGB es poco intuitivo:</strong> para hacer un color «un poco más apagado» hay que mover los tres canales a la vez y en proporciones distintas, y es difícil adivinar el color a partir de sus números.</p>
+<p><strong>HSL y HSV tienen dos trampas.</strong> La primera: con colores muy oscuros o casi grises, el tono se vuelve inestable, porque en un gris no existe. Un pequeño cambio en un píxel casi neutro puede hacer saltar su tono de un extremo a otro del círculo, y por eso los ajustes por tono a veces dejan manchas en las sombras o en las zonas neutras.</p>
+<p>La segunda, más importante: <strong>la misma luminosidad no significa la misma claridad a la vista</strong>. Todos los colores puros tienen L = 50 % en HSL y V = 100 % en HSV, pero el ojo ve el amarillo mucho más claro que el azul.</p>
+
+<figure>
+  <svg class="scene" id="fig-claridad" viewBox="0 0 760 290" role="img" aria-label="Seis colores puros con la misma luminosidad en HSL y, debajo, el gris de la claridad con que los percibe el ojo: el amarillo muy claro, el azul muy oscuro"></svg>
+  <figcaption><b>Figura 3.</b> Arriba, seis colores con exactamente la misma luminosidad en HSL (L = 50 %) y la misma saturación. Debajo, el gris con la claridad que percibe el ojo en cada uno, y su valor de 0 (negro) a 100 (blanco). El amarillo es casi blanco y el azul, muy oscuro: la luminosidad de HSL no mide lo que vemos.</figcaption>
+</figure>
+
+<p>Por eso, si conviertes a blanco y negro una foto pensando solo en la luminosidad de HSL, el cielo azul y las flores amarillas no quedarán como esperas. Por eso los programas de revelado usan por debajo, para estos ajustes, modelos que sí intentan imitar la vista.</p>
+
+<details>
+  <summary>Para curiosos: modelos que imitan la vista</summary>
+  <p>Para resolver esa trampa existen espacios de color perceptuales, como <strong>CIELAB</strong> y su versión polar <strong>LCh</strong>, o el más reciente <strong>OKLCH</strong>. También usan un tono en grados, un croma parecido a la saturación y una claridad, pero calculados para que distancias iguales en los números se vean como diferencias iguales. En ellos, un amarillo y un azul con la misma claridad sí se ven igual de claros. Los programas de revelado los usan internamente en muchos de sus ajustes de color, aunque en la pantalla los llamen igualmente «tono, saturación y luminancia».</p>
+</details>
+
+<table>
+  <thead><tr><th></th><th>RGB</th><th>HSL / HSV</th></tr></thead>
+  <tbody>
+    <tr><td>Qué dicen sus números</td><td>Cuánta luz roja, verde y azul hay</td><td>Qué color, cuán vivo y cuán claro</td></tr>
+    <tr><td>Intuición</td><td>Baja: cuesta imaginar el color</td><td>Alta: se describe como con palabras</td></tr>
+    <tr><td>Uso natural</td><td>Captura, almacenamiento, pantalla, mezclas</td><td>Elegir colores, editar por tonos, armonías</td></tr>
+    <tr><td>Punto débil</td><td>Cambiar «un poco» un color obliga a mover los tres canales</td><td>Tono inestable en los grises; la luminosidad no es la claridad percibida</td></tr>
+    <tr><td>En fotografía</td><td>Histograma, curvas por canal, balance de blancos</td><td>Mezclador de color, selección por tono, ajustes selectivos</td></tr>
+  </tbody>
+</table>
+
+<h2 id="fotografia"><span class="n">7</span>Cuándo usar cada una al editar</h2>
+<p>Una regla práctica: <strong>RGB para corregir, tono para interpretar</strong>.</p>
+<ul>
+  <li><strong>Corregir una dominante</strong> (una foto verdosa bajo fluorescentes, amarillenta con bombillas): balance de blancos o curvas por canales. El problema está en la proporción entre rojo, verde y azul, y ahí se arregla.</li>
+  <li><strong>Vigilar las luces quemadas</strong>: el histograma por canales. Un canal pegado a la derecha indica que ese color ha perdido detalle aunque el histograma general parezca correcto.</li>
+  <li><strong>Oscurecer el cielo, desaturar la vegetación o cambiar el color de una prenda</strong>: el mezclador de color o panel HSL. Se elige el tono y se ajusta su saturación o su luminancia sin tocar el resto.</li>
+  <li><strong>Igualar tonos de piel</strong> en una serie de retratos: también por tono y saturación, que separan el color de la piel de su claridad.</li>
+  <li><strong>Elegir el color de un texto o de un marco</strong> que acompañe a una foto: HSL o HSV, buscando el complementario o un tono análogo al dominante de la imagen.</li>
+  <li><strong>Convertir a blanco y negro</strong>: el mezclador de blanco y negro trabaja por tonos, pero recuerda la figura 3: el punto de partida de cada color no es el mismo, y el amarillo ya sale muy claro sin tocarlo.</li>
+</ul>
+<p class="note">Los nombres cambian según el programa: «HSL», «Mezclador de color», «Color selectivo», «Tono/Saturación». La idea es la misma: elegir colores por su tono.</p>
+
+<h2 id="simulacion"><span class="n">8</span>Pruébalo tú</h2>
+<p>Mueve el tono, la saturación y el tercer control, y observa el color y sus números en las tres codificaciones. Cambia entre HSL y HSV para ver cómo cambia el significado del tercer control: en HSL, al subirlo llegas al blanco; en HSV, al color más intenso. Prueba a bajar la saturación a cero y a mover el tono: no cambia nada, porque un gris no tiene tono.</p>
+
+<div class="sim" id="simulacion-tono">
+  <div class="controls">
+    <div class="row">
+      <span class="name">Codificación</span>
+      <button type="button" data-modo="hsl">HSL</button><button type="button" data-modo="hsv">HSV (HSB)</button>
+    </div>
+    <div class="row">
+      <span class="name">Tono (H)</span>
+      <input type="range" id="ctl-h" min="0" max="359" step="1" aria-label="Tono, de 0 a 359 grados">
+      <output id="out-h"></output>
+    </div>
+    <div class="row">
+      <span class="name">Saturación (S)</span>
+      <input type="range" id="ctl-s" min="0" max="100" step="1" aria-label="Saturación, de 0 a 100 por ciento">
+      <output id="out-s"></output>
+    </div>
+    <div class="row">
+      <span class="name" id="nombre-tercero">Luminosidad (L)</span>
+      <input type="range" id="ctl-t" min="0" max="100" step="1" aria-labelledby="nombre-tercero">
+      <output id="out-t"></output>
+    </div>
+    <div class="row">
+      <span class="name">Probar</span>
+      <button type="button" id="btn-complementario">Girar el tono 180°</button><button type="button" data-rgb="255,128,0">Naranja</button><button type="button" data-rgb="224,172,140">Piel clara</button><button type="button" data-rgb="70,130,180">Azul acero</button><button type="button" data-rgb="128,128,128">Gris</button>
+    </div>
+  </div>
+  <div class="resultado">
+    <div class="color" id="color-tono" role="img" aria-label="Color resultante"></div>
+    <div class="datos">
+      <div><small>RGB (R, G, B)</small><b id="v-rgb" aria-live="polite"></b></div>
+      <div><small>Hexadecimal</small><b id="v-hex"></b></div>
+      <div><small>HSL (tono, saturación, luminosidad)</small><b id="v-hsl"></b></div>
+      <div><small>HSV (tono, saturación, valor)</small><b id="v-hsv"></b></div>
+    </div>
+  </div>
+  <div class="status" id="estado-tono" aria-live="polite"></div>
+</div>
+<p class="note">Los colores se ven según tu pantalla y su ajuste. Los números son los mismos en cualquier pantalla, pero el color exacto que producen puede variar.</p>
+
+<h2 id="resumen"><span class="n">9</span>En resumen</h2>
+<ul>
+  <li><strong>RGB</strong> describe un color por sus ingredientes (cuánta luz roja, verde y azul); <strong>HSL</strong> y <strong>HSV</strong>, por lo que vemos: <strong>tono</strong>, <strong>saturación</strong> y claridad.</li>
+  <li>El <strong>tono</strong> es un ángulo de 0° a 360°: rojo 0°, amarillo 60°, verde 120°, cian 180°, azul 240° y magenta 300°. Los <strong>complementarios</strong> están a 180°.</li>
+  <li>En <strong>HSL</strong> la luminosidad va del negro al blanco y el color puro está en el 50 %; en <strong>HSV</strong> (HSB) el valor va del negro al color más intenso, en el 100 %. Por eso un mismo color tiene saturaciones distintas en una y otra.</li>
+  <li>Las tres describen <strong>los mismos colores</strong>, se convierten sin pérdidas y dependen del espacio de color.</li>
+  <li>RGB es el idioma de sensores y pantallas y sirve para <strong>corregir</strong> (dominantes, canales quemados); HSL y HSV sirven para <strong>interpretar</strong> (editar por colores, elegir armonías).</li>
+  <li>Cuidado: en los grises el tono no existe, y la luminosidad de HSL <strong>no es la claridad percibida</strong>: un amarillo y un azul con la misma L se ven muy distintos.</li>
+</ul>
+
+<p class="pie">Los dibujos son esquemas simplificados y los colores de las muestras dependen de la pantalla en la que se vean. Los cálculos de la simulación y de las figuras usan las fórmulas habituales sobre sRGB.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function el(padre, tipo, atributos, texto){
+    const e = document.createElementNS(NS, tipo);
+    for (const k in atributos) e.setAttribute(k, atributos[k]);
+    if (texto !== undefined) e.textContent = texto;
+    padre.appendChild(e);
+    return e;
+  }
+
+  // Conversiones entre codificaciones. RGB de 0 a 255; tono en grados; S, L y V de 0 a 1.
+  function hsl2rgb(h, s, l){
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    return desdeCroma(h, c, l - c / 2);
+  }
+  function hsv2rgb(h, s, v){
+    const c = v * s;
+    return desdeCroma(h, c, v - c);
+  }
+  function desdeCroma(h, c, m){
+    const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    const tramos = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]];
+    const [r, g, b] = tramos[Math.floor(((h % 360) + 360) % 360 / 60)];
+    return [r, g, b].map(v => Math.round((v + m) * 255));
+  }
+  function analizar(rgb){
+    const [r, g, b] = rgb.map(v => v / 255);
+    const M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m;
+    let h = 0;
+    if (c > 0) {
+      if (M === r) h = 60 * (((g - b) / c) % 6);
+      else if (M === g) h = 60 * ((b - r) / c + 2);
+      else h = 60 * ((r - g) / c + 4);
+    }
+    h = (h + 360) % 360;
+    const l = (M + m) / 2;
+    return {
+      h, croma: c,
+      hsl: [h, (l === 0 || l === 1) ? 0 : c / (1 - Math.abs(2 * l - 1)), l],
+      hsv: [h, M === 0 ? 0 : c / M, M]
+    };
+  }
+  // Claridad percibida (L* de CIELAB, de 0 a 100) y su gris equivalente en sRGB.
+  const lineal = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const gamma = v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  function claridad(rgb){
+    const y = 0.2126 * lineal(rgb[0]) + 0.7152 * lineal(rgb[1]) + 0.0722 * lineal(rgb[2]);
+    const f = y > 216 / 24389 ? Math.cbrt(y) : (24389 / 27 * y + 16) / 116;
+    return {y, l: 116 * f - 16};
+  }
+
+  const css = rgb => 'rgb(' + rgb.join(', ') + ')';
+  const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
+  const hex = rgb => '#' + rgb.map(hex2).join('');
+  const pct = v => Math.round(v * 100) + ' %';
+  const grados = v => Math.round(v) % 360 + '°';
+
+  // Muestras del texto: el color es el dato del que habla la frase.
+  document.querySelectorAll('.hue .muestra[data-color]').forEach(m => {
+    const rgb = m.dataset.color.split(',').map(Number);
+    m.style.background = css(rgb);
+    m.title = hex(rgb);
+  });
+
+  // Figura 1: círculo de tonos.
+  (function(){
+    const svg = document.getElementById('fig-rueda');
+    if (!svg) return;
+    const cx = 380, cy = 240, rExt = 165, rInt = 95;
+    const punto = (ang, r) => [cx + r * Math.sin(ang * Math.PI / 180), cy - r * Math.cos(ang * Math.PI / 180)];
+    for (let a = 0; a < 360; a += 2) {
+      const [x1, y1] = punto(a - 0.6, rExt), [x2, y2] = punto(a + 2.6, rExt);
+      const [x3, y3] = punto(a + 2.6, rInt), [x4, y4] = punto(a - 0.6, rInt);
+      el(svg, 'path', {d: `M${x1} ${y1}A${rExt} ${rExt} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${rInt} ${rInt} 0 0 0 ${x4} ${y4}Z`, fill: css(hsl2rgb(a + 1, 1, 0.5))});
+    }
+    el(svg, 'circle', {cx, cy, r: rInt - 14, fill: css([128, 128, 128])});
+    el(svg, 'text', {x: cx, y: cy - 4, class: 'lbl lbl-t'}, 'S = 0 %');
+    el(svg, 'text', {x: cx, y: cy + 18, class: 'lbl'}, 'solo grises');
+    [[0, 'Rojo'], [60, 'Amarillo'], [120, 'Verde'], [180, 'Cian'], [240, 'Azul'], [300, 'Magenta']].forEach(([a, nombre]) => {
+      const [x1, y1] = punto(a, rExt + 6), [x2, y2] = punto(a, rExt + 22);
+      el(svg, 'line', {x1, y1, x2, y2, class: 'guia'});
+      const [tx, ty] = punto(a, rExt + 44);
+      el(svg, 'text', {x: tx, y: ty - 2, class: 'lbl lbl-t'}, nombre);
+      el(svg, 'text', {x: tx, y: ty + 17, class: 'lbl'}, a + '°');
+    });
+  })();
+
+  // Figura 2: el mismo tono recorrido por la luminosidad (HSL), el valor (HSV) y la saturación.
+  (function(){
+    const svg = document.getElementById('fig-franjas');
+    if (!svg) return;
+    const x0 = 60, ancho = 640, pasos = 21, w = ancho / pasos, h = 46;
+    const filas = [
+      {titulo: 'HSL · luminosidad de 0 a 100 % (S = 100 %)', color: t => hsl2rgb(30, 1, t), marca: 0.5, texto: 'color puro: L = 50 %'},
+      {titulo: 'HSV · valor de 0 a 100 % (S = 100 %)', color: t => hsv2rgb(30, 1, t), marca: 1, texto: 'color puro: V = 100 %'},
+      {titulo: 'Saturación de 0 a 100 % (HSL, L = 50 %)', color: t => hsl2rgb(30, t, 0.5), marca: 0, texto: 'gris: S = 0 %'}
+    ];
+    filas.forEach((f, i) => {
+      const y = 34 + i * 120;
+      el(svg, 'text', {x: x0, y: y - 10, class: 'lbl lbl-t lbl-izq'}, f.titulo);
+      for (let k = 0; k < pasos; k++) el(svg, 'rect', {x: x0 + k * w, y, width: w + 0.5, height: h, fill: css(f.color(k / (pasos - 1)))});
+      el(svg, 'rect', {x: x0, y, width: ancho, height: h, class: 'borde'});
+      const xm = x0 + f.marca * (pasos - 1) * w + w / 2;
+      el(svg, 'line', {x1: xm, y1: y + h + 2, x2: xm, y2: y + h + 14, class: 'guia'});
+      el(svg, 'text', {x: Math.min(Math.max(xm, x0 + 80), x0 + ancho - 80), y: y + h + 30, class: 'lbl'}, f.texto);
+    });
+  })();
+
+  // Figura 3: misma luminosidad HSL, distinta claridad percibida.
+  (function(){
+    const svg = document.getElementById('fig-claridad');
+    if (!svg) return;
+    const tonos = [[60, 'Amarillo'], [180, 'Cian'], [120, 'Verde'], [300, 'Magenta'], [0, 'Rojo'], [240, 'Azul']];
+    const x0 = 40, paso = 116, lado = 92;
+    el(svg, 'text', {x: 10, y: 22, class: 'lbl lbl-izq'}, 'L = 50 % en HSL');
+    el(svg, 'text', {x: 10, y: 178, class: 'lbl lbl-izq'}, 'Claridad percibida');
+    tonos.forEach(([h, nombre], i) => {
+      const x = x0 + i * paso + (paso - lado) / 2;
+      const rgb = hsl2rgb(h, 1, 0.5);
+      const {y, l} = claridad(rgb);
+      const gris = gamma(y);
+      el(svg, 'rect', {x, y: 34, width: lado, height: 70, fill: css(rgb)});
+      el(svg, 'text', {x: x + lado / 2, y: 126, class: 'lbl lbl-t'}, nombre);
+      el(svg, 'rect', {x, y: 190, width: lado, height: 56, fill: css([gris, gris, gris])});
+      el(svg, 'rect', {x, y: 190, width: lado, height: 56, class: 'borde'});
+      el(svg, 'text', {x: x + lado / 2, y: 270, class: 'lbl'}, Math.round(l) + ' / 100');
+    });
+  })();
+
+  // Simulación: tono, saturación y luminosidad o valor; el color en RGB, hexadecimal, HSL y HSV.
+  const caja = document.getElementById('simulacion-tono');
+  if (!caja) return;
+  const ctlH = document.getElementById('ctl-h'), ctlS = document.getElementById('ctl-s'), ctlT = document.getElementById('ctl-t');
+  const outH = document.getElementById('out-h'), outS = document.getElementById('out-s'), outT = document.getElementById('out-t');
+  const nombreTercero = document.getElementById('nombre-tercero');
+  const muestra = document.getElementById('color-tono');
+  const vRgb = document.getElementById('v-rgb'), vHex = document.getElementById('v-hex');
+  const vHsl = document.getElementById('v-hsl'), vHsv = document.getElementById('v-hsv');
+  const estado = document.getElementById('estado-tono');
+  let modo = 'hsl';
+  let rgb = [255, 128, 0];
+  let tono = 30;
+
+  function chip(texto, tipo){
+    const c = document.createElement('span');
+    c.className = 'chip' + (tipo ? ' ' + tipo : '');
+    c.textContent = texto;
+    estado.appendChild(c);
+  }
+
+  // Coloca los controles según el color actual y el modo (conserva el tono si el color es gris).
+  function colocar(){
+    const a = analizar(rgb);
+    if (a.croma > 0) tono = a.h;
+    const [, s, t] = a[modo];
+    ctlH.value = Math.round(tono) % 360;
+    ctlS.value = Math.round(s * 100);
+    ctlT.value = Math.round(t * 100);
+  }
+
+  function pintar(){
+    const a = analizar(rgb);
+    muestra.style.background = css(rgb);
+    vRgb.textContent = rgb.join(', ');
+    vHex.textContent = hex(rgb);
+    const h = a.croma > 0 ? grados(a.h) : '—';
+    vHsl.textContent = h + ', ' + pct(a.hsl[1]) + ', ' + pct(a.hsl[2]);
+    vHsv.textContent = h + ', ' + pct(a.hsv[1]) + ', ' + pct(a.hsv[2]);
+    outH.textContent = ctlH.value + '°';
+    outS.textContent = ctlS.value + ' %';
+    outT.textContent = ctlT.value + ' %';
+    nombreTercero.textContent = modo === 'hsl' ? 'Luminosidad (L)' : 'Valor (V)';
+    caja.querySelectorAll('[data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === modo));
+
+    estado.innerHTML = '';
+    if (a.croma === 0) chip('Es un gris: el tono no existe y moverlo no cambia nada');
+    else if (a.hsv[1] === 1 && a.hsv[2] === 1) chip('Color puro: S = 100 % y ' + (modo === 'hsl' ? 'L = 50 %' : 'V = 100 %'), 'ok');
+    if (rgb.every(v => v === 255)) chip('Blanco');
+    if (rgb.every(v => v === 0)) chip('Negro');
+    const l = claridad(rgb).l;
+    chip('Claridad percibida: ' + Math.round(l) + ' / 100');
+  }
+
+  function desdeControles(){
+    tono = +ctlH.value;
+    const s = ctlS.value / 100, t = ctlT.value / 100;
+    rgb = modo === 'hsl' ? hsl2rgb(tono, s, t) : hsv2rgb(tono, s, t);
+    pintar();
+  }
+
+  [ctlH, ctlS, ctlT].forEach(c => c.addEventListener('input', desdeControles));
+  caja.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => {
+    modo = b.dataset.modo;
+    colocar();
+    pintar();
+  }));
+  caja.querySelectorAll('[data-rgb]').forEach(b => b.addEventListener('click', () => {
+    rgb = b.dataset.rgb.split(',').map(Number);
+    colocar();
+    pintar();
+  }));
+  document.getElementById('btn-complementario').addEventListener('click', () => {
+    ctlH.value = (+ctlH.value + 180) % 360;
+    desdeControles();
+  });
+
+  colocar();
+  pintar();
+})();
+</script>

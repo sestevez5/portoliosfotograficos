@@ -19,7 +19,7 @@ Los botones de mantenimiento ("Editar", "Eliminar", "Gestionar portfolios", "+ N
 En la franja superior de todas las páginas están:
 
 - A la izquierda, "Portfolios fotográficos.", que lleva siempre a la portada.
-- A la derecha, el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Con marco" / "Sin marco") ; según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de").
+- A la derecha, el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Sin marco" y los tres grosores) ; según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de").
 
 En las páginas de un fotógrafo, de sus portfolios y de sus colecciones aparece además, bajo la franja, la firma del fotógrafo (su logo); pulsarla lleva a su página.
 
@@ -32,7 +32,7 @@ Cada nombre (de fotógrafo, de portfolio o de colección) forma parte de la dire
 1. Entra en la portada. Verás el título "Fotógrafos" y una tarjeta por fotógrafo, con su nombre, su descripción y cuántos portfolios y colecciones tiene. Si has iniciado sesión como fotógrafo, tu tarjeta está resaltada, lleva la marca "Tú" a la derecha de tu nombre y, en la fila del número de portfolios y colecciones, a la derecha, los iconos para compartir tu página, editar tus datos y eliminarte.
 2. Pulsa la tarjeta de un fotógrafo. Su página (con su nombre como título) muestra una tarjeta por portfolio: un recuadro con su nombre sobre su foto de portada, muy tenue, de fondo, y, debajo, su descripción en una línea (si no cabe entera, termina en puntos suspensivos: pulsa "Ver más", a la derecha, para leerla entera en una ventana, que se cierra con "Cerrar") y su número de colecciones. La portada es la de la colección marcada con la estrella en "Gestionar colecciones" (o, si no hay ninguna marcada, la de la primera colección).
 3. Pulsa un portfolio. Su página ("Portfolio: …") muestra, bajo el nombre, su descripción en dos líneas como máximo (si no cabe, termina en puntos suspensivos: pulsa "Ver más", a la derecha, para leerla entera en una ventana, que se cierra con "Cerrar") y sus colecciones, cada una con su portada (o "Sin fotos") y su nombre.
-4. Pulsa una colección. Su página ("Colección: "…"") muestra su descripción igual que la del portfolio (dos líneas y "Ver más") y todas sus fotos en una cuadrícula, cada una con su título debajo ("Sin título" si no lo tiene; si es demasiado largo para la línea, "Ver más" lo muestra entero).
+4. Pulsa una colección. Su página ("Colección: "…"") muestra su descripción igual que la del portfolio (dos líneas y "Ver más") y todas sus fotos en una cuadrícula, cada una con su título debajo (si no lo tiene, no aparece nada; si es demasiado largo para la línea, "Ver más" lo muestra entero).
 5. Para volver atrás usa el enlace de la parte superior, a la izquierda de la firma del fotógrafo: "← Volver a la lista de fotógrafos", "← Volver a la lista de portfolios de \"(nombre del fotógrafo)\"" o "← Volver al portfolio \"(su nombre)\"".
 
 ![La portada, con una tarjeta por fotógrafo](imagenes/manual-de-usuario/portada.webp)
@@ -100,12 +100,12 @@ Solo se muestran los que tenga la foto: las que se subieron antes de que la apli
 
 ### Cómo ver las fotos con marco o sin él
 
-1. En la página de una colección, en la franja superior, pulsa "Con marco" o "Sin marco". Este selector solo aparece en las páginas de las colecciones.
-2. Con marco, cada foto lleva un borde del color opuesto al fondo: blanco con el tema oscuro y negro con el claro. Se aplica a las miniaturas de la colección y al visor a pantalla completa.
+1. En la página de una colección, en la franja superior, pulsa "Sin marco" o uno de los tres rectángulos que tiene a su derecha: el marco fino, el medio y el grueso (cada uno dibujado con el borde de ese grosor; al pasar el ratón por encima se ve su nombre). Este selector solo aparece en las páginas de las colecciones.
+2. Con marco, cada foto lleva un borde del grosor elegido y del color opuesto al fondo: blanco con el tema oscuro y negro con el claro. Se aplica a las miniaturas de la colección y al visor a pantalla completa.
 
 El navegador recuerda la elección para las siguientes visitas, en todas las colecciones.
 
-![La página de una colección con "Con marco" elegido en la franja superior: cada foto lleva un borde blanco](imagenes/manual-de-usuario/coleccion-con-marco.webp)
+![La página de una colección con marco elegido en la franja superior: cada foto lleva un borde blanco](imagenes/manual-de-usuario/coleccion-con-marco.webp)
 
 ### Cómo cambiar entre el tema oscuro y el claro
 

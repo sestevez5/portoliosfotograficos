@@ -12,28 +12,38 @@ describe('SelectorMarco', () => {
     await fixture.whenStable();
     return fixture;
   };
-  const opcion = (elemento: HTMLElement, texto: string) =>
-    [...elemento.querySelectorAll('button')].find((b) => b.textContent!.trim() === texto)!;
+  const opcion = (elemento: HTMLElement, titulo: string) =>
+    [...elemento.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === titulo)!;
 
   it('por defecto, las fotos van sin marco', async () => {
     const elemento: HTMLElement = (await crear()).nativeElement;
-    expect(opcion(elemento, 'Sin marco').getAttribute('aria-checked')).toBe('true');
+    expect(opcion(elemento, 'Fotos sin marco').getAttribute('aria-checked')).toBe('true');
     expect(document.documentElement.dataset['marco']).toBeUndefined();
   });
 
-  it('elegir "Con marco" lo aplica a la página y lo recuerda; "Sin marco" lo quita', async () => {
+  it('ofrece tres grosores: aplica el elegido a la página y lo recuerda; "Sin marco" lo quita', async () => {
     const fixture = await crear();
     const elemento: HTMLElement = fixture.nativeElement;
 
-    opcion(elemento, 'Con marco').click();
-    await fixture.whenStable();
-    expect(document.documentElement.dataset['marco']).toBe('con');
-    expect(localStorage.getItem('marco')).toBe('con');
-    expect(opcion(elemento, 'Con marco').getAttribute('aria-checked')).toBe('true');
+    for (const [titulo, valor] of [['Marco fino', 'fino'], ['Marco medio', 'medio'], ['Marco grueso', 'grueso']]) {
+      opcion(elemento, titulo).click();
+      await fixture.whenStable();
+      expect(document.documentElement.dataset['marco']).toBe(valor);
+      expect(localStorage.getItem('marco')).toBe(valor);
+      expect(opcion(elemento, titulo).getAttribute('aria-checked')).toBe('true');
+    }
 
-    opcion(elemento, 'Sin marco').click();
+    opcion(elemento, 'Fotos sin marco').click();
     await fixture.whenStable();
     expect(document.documentElement.dataset['marco']).toBeUndefined();
     expect(localStorage.getItem('marco')).toBe('sin');
+  });
+
+  it('el "con marco" guardado antes de los grosores se abre como marco medio', async () => {
+    localStorage.setItem('marco', 'con');
+    TestBed.resetTestingModule();
+    const elemento: HTMLElement = (await crear()).nativeElement;
+    expect(opcion(elemento, 'Marco medio').getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.dataset['marco']).toBe('medio');
   });
 });

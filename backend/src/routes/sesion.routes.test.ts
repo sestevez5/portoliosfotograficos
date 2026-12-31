@@ -68,7 +68,7 @@ test('el registro crea usuario, fotógrafo y carpeta, y deja la sesión iniciada
     usuario: 'ana.uno',
     email: 'ana@example.com',
     rol: 'usuario',
-    fotografo: { nombreInformal: 'Ana Uno', nombreInformalNormalizado: 'ana-uno', logoUrl: '/api/fotografos/ana-uno/logo' },
+    fotografo: { nombreInformal: 'Ana Uno', nombreInformalNormalizado: 'ana-uno', logoUrl: '/api/fotografos/ana-uno/logo?v=2' },
   };
   assert.deepEqual((await respuesta.json()).usuario, esperado);
   assert.deepEqual(await sesion(cookie), esperado);
@@ -141,7 +141,7 @@ test('"Mi perfil" devuelve los datos del usuario y de su fotógrafo; sin sesión
     nombre: 'Ana',
     primerApellido: 'Uno',
     descripcion: '',
-    logoUrl: '/api/fotografos/ana-uno/logo',
+    logoUrl: '/api/fotografos/ana-uno/logo?v=2',
     portfolioCount: 0,
     collectionCount: 0,
   });

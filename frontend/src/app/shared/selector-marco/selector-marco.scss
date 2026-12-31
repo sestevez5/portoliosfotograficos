@@ -1,0 +1,26 @@
+// Botones de grosor del selector del marco: un cuadrado (la foto) con el borde del grosor que
+// representa, en el color del texto (el del fondo si es el elegido).
+.selector__opcion--grosor {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.5rem;
+}
+
+.muestra {
+  display: block;
+  width: 0.875rem;
+  height: 0.6875rem;
+  border: solid currentColor;
+}
+
+.muestra--fino {
+  border-width: 1px;
+}
+
+.muestra--medio {
+  border-width: 2px;
+}
+
+.muestra--grueso {
+  border-width: 3.5px;
+}

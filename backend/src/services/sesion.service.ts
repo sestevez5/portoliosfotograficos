@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { urlLogo } from './logo.service.js';
 import { SinSesion } from '../errores.js';
 import {
   cambiarContrasenya,
@@ -74,7 +75,7 @@ export function usuarioDeSesion(token: string | undefined): UsuarioSesion | null
         fotografo: {
           nombreInformal: fila.nombreInformal,
           nombreInformalNormalizado: fila.nombreInformalNormalizado,
-          logoUrl: `/api/fotografos/${fila.nombreInformalNormalizado}/logo`,
+          logoUrl: urlLogo(fila.nombreInformalNormalizado),
         },
       }),
   };
@@ -118,7 +119,7 @@ export function perfilDeSesion(token: string | undefined): Perfil {
         primerApellido: fila.primerApellido!,
         ...sinNulos('segundoApellido', fila.segundoApellido),
         descripcion: fila.descripcion ?? '',
-        logoUrl: `/api/fotografos/${fila.nombreInformalNormalizado}/logo`,
+        logoUrl: urlLogo(fila.nombreInformalNormalizado!),
         portfolioCount: fila.portfolioCount,
         collectionCount: fila.collectionCount,
       },

@@ -3,42 +3,50 @@ import { DOCUMENT, Service, effect, inject, signal } from '@angular/core';
 const CLAVE = 'marco';
 
 // Marco de las fotos de una colección (miniaturas de su página y visor a pantalla completa): sin
-// marco por defecto; con marco, data-marco="con" en <html>, y las fotos llevan un borde del color
-// --color-marco de styles.scss, el opuesto al fondo del tema (blanco en el oscuro, negro en el claro).
+// marco por defecto o con uno de tres grosores. Con marco, data-marco="fino" | "medio" | "grueso" en
+// <html>, y las fotos llevan un borde del color --color-marco (el opuesto al fondo del tema: blanco en
+// el oscuro, negro en el claro) y del grosor --marco-miniatura / --marco-visor de styles.scss.
 // Se elige en la franja superior (shared/selector-marco/, solo en la página de una colección) y se
 // recuerda en este navegador (localStorage); index.html la aplica antes de pintar, como el tema.
+export type Marco = 'sin' | 'fino' | 'medio' | 'grueso';
+
+const MARCOS: readonly Marco[] = ['sin', 'fino', 'medio', 'grueso'];
+
 @Service()
 export class MarcoService {
   private readonly documento = inject(DOCUMENT);
 
-  readonly conMarco = signal<boolean>(leerGuardado());
+  readonly marco = signal<Marco>(leerGuardado());
 
   constructor() {
     effect(() => {
-      const conMarco = this.conMarco();
+      const marco = this.marco();
       const raiz = this.documento.documentElement;
-      if (conMarco) {
-        raiz.dataset['marco'] = 'con';
-      } else {
+      if (marco === 'sin') {
         delete raiz.dataset['marco'];
+      } else {
+        raiz.dataset['marco'] = marco;
       }
       try {
-        localStorage.setItem(CLAVE, conMarco ? 'con' : 'sin');
+        localStorage.setItem(CLAVE, marco);
       } catch {
         // Sin almacenamiento (p. ej. navegación privada estricta): dura hasta recargar.
       }
     });
   }
 
-  elegir(conMarco: boolean): void {
-    this.conMarco.set(conMarco);
+  elegir(marco: Marco): void {
+    this.marco.set(marco);
   }
 }
 
-function leerGuardado(): boolean {
+function leerGuardado(): Marco {
   try {
-    return localStorage.getItem(CLAVE) === 'con';
+    const guardado = localStorage.getItem(CLAVE);
+    // "con" es el valor de antes de los grosores: era el grosor medio.
+    if (guardado === 'con') return 'medio';
+    return MARCOS.includes(guardado as Marco) ? (guardado as Marco) : 'sin';
   } catch {
-    return false;
+    return 'sin';
   }
 }
