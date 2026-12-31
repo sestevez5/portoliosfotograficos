@@ -30,7 +30,7 @@ describe('ColeccionDetail', () => {
 });
 
 describe('ColeccionDetail: títulos de las fotos', () => {
-  it('muestra el título bajo cada foto y "Sin título" si no lo tiene', async () => {
+  it('muestra el título bajo cada foto y nada si no lo tiene', async () => {
     const params = convertToParamMap({ fotografo: 'ana-uno', portfolio: 'viajes', coleccion: 'mar' });
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
@@ -66,7 +66,9 @@ describe('ColeccionDetail: títulos de las fotos', () => {
       );
     await fixture.whenStable();
 
-    const titulos = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.photo-grid__titulo .descripcion__texto, .photo-grid__sin-titulo')].map((t) => t.textContent?.trim());
-    expect(titulos).toEqual(['Amanecer en la ría', 'Sin título']);
+    const raiz = fixture.nativeElement as HTMLElement;
+    const titulos = [...raiz.querySelectorAll('.photo-grid__foto')].map((f) => f.querySelector('.photo-grid__titulo .descripcion__texto')?.textContent?.trim() ?? null);
+    expect(titulos).toEqual(['Amanecer en la ría', null]);
+    expect(raiz.textContent).not.toContain('Sin título');
   });
 });

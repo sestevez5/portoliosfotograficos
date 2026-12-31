@@ -57,14 +57,12 @@
         <button class="photo-grid__item" type="button" (click)="openLightbox(i)">
           <img [appFotoReducida]="foto.url" tamanyos="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 25vw" [alt]="textoAlternativo(foto, a, i)" [prioritaria]="i < 4" />
         </button>
-        <!-- Su título en una línea (si no cabe, "…" y "Ver más", que lo abre entero) o "Sin título". -->
-        <figcaption class="photo-grid__titulo">
-          @if (foto.titulo) {
+        <!-- Su título en una línea (si no cabe, "…" y "Ver más", que lo abre entero); sin título, nada. -->
+        @if (foto.titulo) {
+          <figcaption class="photo-grid__titulo">
             <app-descripcion-ampliable etiqueta="Título" [titulo]="'Foto ' + (i + 1)" [texto]="foto.titulo" />
-          } @else {
-            <span class="photo-grid__sin-titulo">Sin título</span>
-          }
-        </figcaption>
+          </figcaption>
+        }
       </figure>
     }
   </section>
