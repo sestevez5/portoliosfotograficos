@@ -11,6 +11,11 @@
     "oculto": true
   },
   {
+    "id": "rgb-frente-a-hsl-y-hsv",
+    "titulo": "RGB frente a HSL y HSV: dos maneras de describir un color",
+    "descripcion": "Qué son el tono, la saturación y la luminosidad, en qué se parecen y en qué se diferencian de RGB, qué ventajas tiene cada codificación y cuándo conviene cada una al editar fotos."
+  },
+  {
     "id": "bases-numericas",
     "titulo": "Bases numéricas: del decimal al hexadecimal",
     "descripcion": "Binario, bytes y hexadecimal explicados desde cero, para entender los códigos de color que usan los editores de fotografía.",
