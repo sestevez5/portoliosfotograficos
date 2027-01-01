@@ -4,7 +4,7 @@ Catálogo de todo lo que la aplicación no permite: cada regla con su código, l
 recibe el usuario y las operaciones en las que se comprueba. Para quien necesita saber qué restricciones
 aplica la aplicación, y para quien las mantiene.
 
-Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Los códigos y los mensajes de
+Corresponde a la versión 2.12.0 de la aplicación, a 1 de enero de 2027. Los códigos y los mensajes de
 este documento están copiados tal cual del catálogo del código.
 
 ## Cómo están organizadas
@@ -12,8 +12,8 @@ este documento están copiados tal cual del catálogo del código.
 Las reglas no están repartidas por el código: se definen en un único fichero,
 `backend/src/reglas/catalogo.ts`, que contiene dos listas.
 
-- **Reglas** (42): un código y el mensaje que explica qué se ha incumplido.
-- **Operaciones** (31): un código y la descripción de lo que se intentaba hacer.
+- **Reglas** (45): un código y el mensaje que explica qué se ha incumplido.
+- **Operaciones** (33): un código y la descripción de lo que se intentaba hacer.
 
 Cuando una operación incumple una regla, no se guarda nada y el usuario recibe las dos cosas juntas:
 "No se ha podido *operación*. *Regla*." Por ejemplo: *No se ha podido crear el portfolio "Viajes" del
@@ -23,7 +23,7 @@ Los textos entre llaves de los mensajes, como `{nombre}`, se sustituyen por el d
 
 La comprobación de casi todas las reglas está también en un solo sitio, `backend/src/reglas/validaciones.ts`.
 Algunas se comprueban junto a la operación a la que pertenecen: `PRIMER_USO_COMPLETADO` (en
-`services/administrador.service.ts`); `USUARIO_CONTRASENYA_REPETIDA` (en `services/administrador.service.ts` y
+`services/administrador.service.ts`); `RECURSO_NO_VALIDO` (en `services/configuracion.service.ts`); `USUARIO_CONTRASENYA_REPETIDA` (en `services/administrador.service.ts` y
 `services/sesion.service.ts`); `USUARIO_CONTRASENYA_ACTUAL_INCORRECTA` y `USUARIO_ADMINISTRADOR_NO_RENOMBRABLE`
 (en `services/sesion.service.ts`, al editar la cuenta); `RECUPERACION_ENLACE_NO_VALIDO` (en
 `services/recuperacion.service.ts`); `USUARIO_FOTO_NO_VALIDA` (en `services/foto-perfil.service.ts`);
@@ -64,11 +64,12 @@ el mismo: "Ciudad de noche", "ciudad de Noche" y "Ciudad-de noche" coinciden.
 | `USUARIO_FOTO_NO_VALIDA` | La foto de perfil es una imagen JPEG de 2 MB como máximo. | La foto de perfil debe ser una imagen JPEG de como máximo {maximo} MB. | `CAMBIAR_FOTO_PERFIL` |
 | `RECUPERACION_ENLACE_NO_VALIDO` | El enlace del correo para recuperar la contraseña debe existir, no haber caducado (dura 60 minutos) ni haberse usado ya; pedir otro anula el anterior. | El enlace para recuperar la contraseña no es válido o ha caducado (dura {minutos} minutos y solo sirve una vez). Pide otro desde "¿Has olvidado tu contraseña?". | `RESTABLECER_CONTRASENYA` |
 
-## Administrador y primer uso
+## Administrador, primer uso y administración
 
 | Código | Qué exige | Mensaje | Se comprueba en |
 |---|---|---|---|
 | `PRIMER_USO_COMPLETADO` | La configuración inicial de la aplicación solo se completa una vez. | La aplicación ya está configurada: el primer uso ya se completó. | `COMPLETAR_PRIMER_USO` |
+| `RECURSO_NO_VALIDO` | El identificador de un recurso de «Recursos» (el de su dirección, `/recursos/<id>`) solo tiene letras minúsculas sin tildes, números y guiones, sin guiones al principio, al final ni seguidos. No se comprueba que el recurso exista: la lista de recursos es de la web. | El recurso "{recurso}" no es válido: su identificador solo puede tener letras minúsculas sin tildes, números y guiones. | `CAMBIAR_VISIBILIDAD_RECURSO` |
 
 ## Fotógrafos
 
@@ -137,6 +138,8 @@ instalación.
 | `REGISTRAR_USUARIO` | Registrar al usuario "{usuario}" | Web | Sí |
 | `COMPLETAR_PRIMER_USO` | Completar la configuración inicial de la aplicación | Web | Sí |
 | `CAMBIAR_CONTRASENYA_ADMINISTRADOR` | Cambiar la contraseña del administrador | Web | Sí |
+| `CAMBIAR_MODO_MANTENIMIENTO` | {accion} el modo mantenimiento (`{accion}` es "Activar" o "Desactivar") | Web («Administración») | No, hoy ninguna |
+| `CAMBIAR_VISIBILIDAD_RECURSO` | Cambiar la visibilidad del recurso "{recurso}" | Web («Administración») | Sí (`RECURSO_NO_VALIDO`) |
 | `EDITAR_CUENTA` | Modificar la cuenta del usuario "{usuario}" | Web ("Editar cuenta") | Sí |
 | `SOLICITAR_RECUPERACION` | Pedir un enlace para recuperar la contraseña | Web | Sí |
 | `RESTABLECER_CONTRASENYA` | Cambiar la contraseña con el enlace de recuperación | Web | Sí |
@@ -175,6 +178,11 @@ Otros rechazos de la aplicación no son reglas de negocio y no tienen código en
 - **Lo bloqueado.** Entrar en un portfolio o una colección bloqueados sin ser su dueño ni el administrador
   responde "acceso restringido" (y sus fotos, "no encontrado").
 - **Sin sesión.** "Mi perfil", "Editar cuenta" y cualquier modificación exigen haber iniciado sesión.
+- **Modo mantenimiento.** Mientras el administrador lo tiene activado, cualquier petición de quien no es el
+  administrador se rechaza con el estado 503 y el mensaje "Se están realizando labores de mantenimiento.
+  Sentimos las molestias." (también las fotos, `robots.txt`, `sitemap.xml` y las páginas, para que los
+  buscadores vuelvan más tarde). Solo quedan libres la consulta del estado de la aplicación, "Acerca de" y la
+  sesión; iniciarla, solo al administrador (en `backend/src/routes/mantenimiento.ts`).
 - **Peticiones mal formadas.** Un dato del tipo equivocado (un número donde va un texto) se rechaza como
   petición incorrecta, no como regla.
 - **Restricciones de la base de datos.** Los valores únicos y obligatorios están también en la base de

@@ -2,13 +2,13 @@
 
 Cómo se hace, paso a paso, cada gestión de la aplicación que está al alcance de un fotógrafo: ver el catálogo, su cuenta y sus datos, y el mantenimiento de sus portfolios, colecciones y fotos. Para fotógrafos.
 
-Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Las capturas de pantalla están hechas con datos inventados. Este manual se puede abrir también desde la propia aplicación (ver "Acerca de la aplicación").
+Corresponde a la versión 2.12.0 de la aplicación, a 1 de enero de 2027. Las capturas de pantalla están hechas con datos inventados. Este manual se puede abrir también desde la propia aplicación (ver "Acerca de la aplicación").
 
 ## Quién puede hacer qué
 
 | Usuario | Quién es | Qué puede hacer |
 |---|---|---|
-| **Visitante** | Cualquiera que entra sin iniciar sesión. | Ver el catálogo (lo que no esté oculto), cambiar el tema, registrarse e iniciar sesión. |
+| **Visitante** | Cualquiera que entra sin iniciar sesión. | Ver el catálogo (lo que no esté oculto), leer los recursos publicados, cambiar el tema, registrarse e iniciar sesión. |
 | **Fotógrafo** | Quien se ha registrado y ha iniciado sesión. | Lo mismo que el visitante y, además, mantener lo suyo: sus datos, su foto de perfil, sus portfolios, sus colecciones y sus fotos. Ve y entra también en lo que él mismo ha ocultado o bloqueado. |
 
 Los botones de mantenimiento ("Editar", "Eliminar", "Gestionar portfolios", "+ Nuevo portfolio", etc.) solo aparecen a quien puede usarlos. Si alguien escribe a mano la dirección de una página de mantenimiento sin tener permiso, la aplicación le devuelve a la portada.
@@ -18,7 +18,7 @@ Los botones de mantenimiento ("Editar", "Eliminar", "Gestionar portfolios", "+ N
 En la franja superior de todas las páginas están:
 
 - A la izquierda, "Portfolios fotográficos.", que lleva siempre a la portada.
-- A la derecha, el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Sin marco" y los tres grosores); según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de").
+- A la derecha, "Recursos" (los tutoriales sobre fotografía), el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Sin marco" y los tres grosores); según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de").
 
 En las páginas de un fotógrafo, de sus portfolios y de sus colecciones aparece además, bajo la franja, la firma del fotógrafo (su logo); pulsarla lleva a su página.
 
@@ -113,6 +113,20 @@ El navegador recuerda la elección para las siguientes visitas, en todas las col
 ![La página de un portfolio con el tema claro](imagenes/manual-de-usuario/tema-claro.webp)
 
 Si has iniciado sesión y tienes un tema preferido en tu cuenta (ver "Cómo editar tu cuenta"), ese tema se aplica cada vez que inicias sesión, aunque antes hubieras elegido el otro en la franja superior.
+
+### Cómo leer los recursos
+
+"Recursos" reúne tutoriales sobre fotografía (la nitidez y la profundidad de campo, los modelos de color…).
+
+1. En la franja superior, pulsa "Recursos". Se abre la lista de recursos, numerados, cada uno con su título y una descripción breve.
+2. Pulsa el que quieras leer. Se abre en su propia página.
+3. Pulsa "← Recursos", arriba, para volver a la lista.
+
+La lista solo muestra los recursos que ha publicado el administrador, y es la misma para todos, con o sin sesión.
+
+### Si la aplicación está en mantenimiento
+
+Mientras el administrador hace labores de mantenimiento, cualquier página muestra solo el aviso "Se están realizando labores de mantenimiento. Sentimos las molestias.", tanto si has iniciado sesión como si no, y no se puede iniciar sesión ni hacer ningún cambio. No hace falta hacer nada: la página lo comprueba cada minuto y, cuando termina el mantenimiento, se recarga sola y vuelve a mostrar la aplicación. Tu sesión, si la tenías, sigue iniciada.
 
 ## Cuenta y sesión
 

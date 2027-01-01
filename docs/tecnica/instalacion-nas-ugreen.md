@@ -116,7 +116,7 @@ services:
     networks:
       - portfolio
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/tags"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/estado"]
       interval: 5s
       timeout: 3s
       retries: 5

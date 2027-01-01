@@ -38,5 +38,5 @@ Los casos de uso y las reglas de negocio se publican también juntos en una sola
 
 Cómo se usa, paso a paso.
 
-- [Manual de usuario](funcional/uso/manual-de-usuario.md) — cómo se hace, paso a paso, cada gestión de la aplicación: ver el catálogo, la cuenta y la sesión, los portfolios, las colecciones y las fotos, y la administración. Para quien usa la aplicación: visitantes, fotógrafos y el administrador.
+- [Manual de usuario](funcional/uso/manual-de-usuario.md) — cómo se hace, paso a paso, cada gestión de la aplicación: ver el catálogo y los recursos, la cuenta y la sesión, los portfolios, las colecciones y las fotos, y la administración (modo mantenimiento y recursos publicados incluidos). Para quien usa la aplicación: visitantes, fotógrafos y el administrador.
 - [Manual del fotógrafo](funcional/uso/manual-del-fotografo.md) — el manual de usuario sin las gestiones del administrador: ver el catálogo, la cuenta y la sesión, sus datos, y sus portfolios, colecciones y fotos. Para fotógrafos. También en su propia página: [manual-del-fotografo.html](manual-del-fotografo.html).

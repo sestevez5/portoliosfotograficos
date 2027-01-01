@@ -7,6 +7,46 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [2.12.0] - 2027-01-01
+
+### Añadido
+
+- **Página «Administración»** (`/admin`, solo el administrador, con su opción en el menú del usuario): reúne
+  el modo mantenimiento, la elección de qué recursos se publican en «Recursos» y los enlaces al alta de un
+  fotógrafo y al cambio de la contraseña del administrador.
+- **Modo mantenimiento**: mientras está activado, los demás solo ven «Se están realizando labores de
+  mantenimiento. Sentimos las molestias.» (la página comprueba cada minuto si sigue y se recarga al terminar).
+  La API, las fotos, `robots.txt`, `sitemap.xml` y las páginas responden 503 con `Retry-After`, para que los
+  buscadores vuelvan más tarde. El administrador entra escribiendo `/admin` (sin sesión lleva a
+  `/admin/entrar`) y ve la aplicación con normalidad y la marca «En mantenimiento» en la franja superior.
+- **Recursos publicados**: el administrador elige qué recursos ven todos; los que no elige siguen lo que diga
+  su índice.
+- Nuevo recurso **«RGB frente a CIELAB»**.
+- Documentación: guía paso a paso del despliegue de la 2.11.0 en el NAS (`docs/tecnica/despliegue-nas-2.11.0.md`).
+
+### Cambiado
+
+- La lista de «Recursos» muestra solo los publicados, también al administrador (la lista completa, con la
+  opción de abrir los ocultos, está en «Administración»).
+- El alta de fotógrafos y el cambio de contraseña del administrador se abren desde «Administración».
+- Base de datos: esquema 21 (tablas `configuracion` y `visibilidadRecursos`), con migración automática desde
+  la 20.
+- El healthcheck del backend en `docker-compose.yml` consulta ahora `/api/estado` en lugar de `/api/tags`,
+  que en modo mantenimiento respondería 503, dejaría el backend como *unhealthy* y el frontend sin arrancar.
+- Documentación funcional puesta al día: casos de uso, reglas de negocio, manual de usuario y manual del
+  fotógrafo, además de `CLAUDE.md` y la guía de instalación en el NAS.
+
+### Notas de despliegue
+
+- La 2.11.0 no llegó a desplegarse en el NAS: sus cambios (marcos de tres grosores, logos más nítidos) llegan
+  con esta versión.
+- La base de datos se migra sola del esquema 20 al 21 al arrancar; conviene hacer antes una copia o
+  instantánea de la carpeta `contenido`.
+- **Quien use su propio `docker-compose.yml` en el NAS debe cambiar el healthcheck del backend** a
+  `http://localhost:3000/api/estado` (antes `/api/tags`); si no, al activar el modo mantenimiento el backend
+  quedaría *unhealthy* y el frontend no arrancaría. Sin variables de entorno nuevas.
+- Después: `docker compose pull && docker compose up -d`.
+
 ## [2.11.0] - 2026-12-31
 
 ### Añadido
@@ -548,6 +588,7 @@ Primera versión estable.
 - Despliegue con Docker Compose en el NAS usando imágenes publicadas en GHCR.
 - Datos de prueba: 8 fotógrafos adicionales con colecciones y fotos de relleno.
 
+[2.12.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.12.0
 [2.11.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.11.0
 [2.10.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.10.0
 [2.9.0]: https://github.com/sestevez5/portoliosfotograficos/releases/tag/v2.9.0

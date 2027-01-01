@@ -2,15 +2,15 @@
 
 Cómo se hace, paso a paso, cada gestión de la aplicación: para quien visita el catálogo, para el fotógrafo que mantiene sus portfolios, colecciones y fotos, y para el administrador.
 
-Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026. Las capturas de pantalla están hechas con datos inventados.
+Corresponde a la versión 2.12.0 de la aplicación, a 1 de enero de 2027. Las capturas de pantalla están hechas con datos inventados.
 
 ## Quién puede hacer qué
 
 | Usuario | Quién es | Qué puede hacer |
 |---|---|---|
-| **Visitante** | Cualquiera que entra sin iniciar sesión. | Ver el catálogo (lo que no esté oculto ni bloqueado), cambiar el tema, registrarse, iniciar sesión y recuperar su contraseña. |
+| **Visitante** | Cualquiera que entra sin iniciar sesión. | Ver el catálogo (lo que no esté oculto ni bloqueado), leer los recursos publicados, cambiar el tema, registrarse, iniciar sesión y recuperar su contraseña. |
 | **Fotógrafo** | Quien se ha registrado (o ha dado de alta el administrador) y ha iniciado sesión. | Lo mismo que el visitante y, además, mantener lo suyo: sus datos, su foto de perfil, sus portfolios, sus colecciones y sus fotos. Ve y entra también en lo que él mismo ha ocultado o bloqueado. |
-| **Administrador** | El usuario `admin`, gestor de la aplicación. No tiene página de fotógrafo. | Todo lo que puede hacer un fotógrafo, pero sobre cualquier fotógrafo; además, dar de alta fotógrafos y cambiar su propia contraseña. Ve y entra en todo, también en lo oculto o bloqueado. |
+| **Administrador** | El usuario `admin`, gestor de la aplicación. No tiene página de fotógrafo. | Todo lo que puede hacer un fotógrafo, pero sobre cualquier fotógrafo; además, dar de alta fotógrafos, cambiar su propia contraseña y, en «Administración», activar el modo mantenimiento y elegir qué recursos se publican. Ve y entra en todo, también en lo oculto o bloqueado. |
 
 Los botones de mantenimiento ("Editar", "Eliminar", "Gestionar portfolios", "+ Nuevo portfolio", etc.) solo aparecen a quien puede usarlos. Si alguien escribe a mano la dirección de una página de mantenimiento sin tener permiso, la aplicación le devuelve a la portada.
 
@@ -19,7 +19,7 @@ Los botones de mantenimiento ("Editar", "Eliminar", "Gestionar portfolios", "+ N
 En la franja superior de todas las páginas están:
 
 - A la izquierda, "Portfolios fotográficos.", que lleva siempre a la portada.
-- A la derecha, el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Sin marco" y los tres grosores) ; según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de").
+- A la derecha, "Recursos" (los tutoriales sobre fotografía), el selector de tema ("Oscuro" / "Claro"), en la página de una colección el del marco de las fotos ("Sin marco" y los tres grosores); según haya sesión o no, "Iniciar sesión" o el menú del usuario (su foto o sus iniciales, su nombre y una flecha), y, al final, el botón "?" ("Acerca de"). Con el modo mantenimiento activado, el administrador ve además, delante de todo ello, la marca "En mantenimiento", que lleva a «Administración».
 
 En las páginas de un fotógrafo, de sus portfolios y de sus colecciones aparece además, bajo la franja, la firma del fotógrafo (su logo); pulsarla lleva a su página.
 
@@ -117,6 +117,20 @@ El navegador recuerda la elección para las siguientes visitas, en todas las col
 ![La página de un portfolio con el tema claro](imagenes/manual-de-usuario/tema-claro.webp)
 
 Si has iniciado sesión y tienes un tema preferido en tu cuenta (ver "Cómo editar tu cuenta"), ese tema se aplica cada vez que inicias sesión, aunque antes hubieras elegido el otro en la franja superior.
+
+### Cómo leer los recursos
+
+"Recursos" reúne tutoriales sobre fotografía (la nitidez y la profundidad de campo, los modelos de color…).
+
+1. En la franja superior, pulsa "Recursos". Se abre la lista de recursos, numerados, cada uno con su título y una descripción breve.
+2. Pulsa el que quieras leer. Se abre en su propia página.
+3. Pulsa "← Recursos", arriba, para volver a la lista.
+
+La lista solo muestra los recursos que ha publicado el administrador, y es la misma para todos, con o sin sesión. Si alguien escribe la dirección de un recurso que no está publicado, ve "Recurso no encontrado.".
+
+### Si la aplicación está en mantenimiento
+
+Mientras el administrador hace labores de mantenimiento, cualquier página muestra solo el aviso "Se están realizando labores de mantenimiento. Sentimos las molestias.", tanto si has iniciado sesión como si no, y no se puede iniciar sesión. No hace falta hacer nada: la página lo comprueba cada minuto y, cuando termina el mantenimiento, se recarga sola y vuelve a mostrar la aplicación.
 
 ## Cuenta y sesión
 
@@ -418,11 +432,51 @@ La primera vez que se usa la aplicación, cualquier página lleva a la bienvenid
 
 Si las credenciales no son correctas, aparece "No se ha podido completar la configuración" con el motivo. La contraseña nueva debe ser distinta de la actual. El primer uso solo se completa una vez.
 
+### Cómo abrir «Administración»
+
+«Administración» reúne lo que solo puede cambiar el administrador: el modo mantenimiento, los recursos publicados y los enlaces a dar de alta un fotógrafo y a cambiar su contraseña.
+
+1. Con la sesión del administrador iniciada, pulsa tu nombre en la franja superior para abrir el menú.
+2. Pulsa "Administración". También se llega escribiendo la dirección `/admin`.
+
+Si escribes `/admin` sin haber iniciado sesión, la aplicación te lleva a "Acceso del administrador" para que entres (ver "Cómo entrar con el modo mantenimiento activado"). Si otro usuario escribe esa dirección, vuelve a la portada. "← Volver a la lista de fotógrafos", arriba, lleva a la portada.
+
+### Cómo activar y desactivar el modo mantenimiento
+
+Con el modo mantenimiento activado, solo el administrador puede usar la aplicación; todos los demás, con o sin sesión, ven únicamente el aviso "Se están realizando labores de mantenimiento. Sentimos las molestias." (ver "Si la aplicación está en mantenimiento"). Sirve para hacer cambios o revisiones sin que nadie use la aplicación a medias. Los buscadores reciben también la indicación de que vuelvan más tarde.
+
+1. En «Administración», en el apartado "Modo mantenimiento", mira el "Estado": "activado" o "desactivado". Encima está el aviso que verán los demás.
+2. Pulsa "Activar el modo mantenimiento".
+3. En el diálogo "¿Activar el modo mantenimiento?" pulsa "Sí, activar" (o "Cancelar"). El estado pasa a "activado" y en la franja superior aparece la marca "En mantenimiento", que lleva a «Administración». Tú sigues viendo y usando la aplicación con normalidad.
+4. Para terminar, pulsa "Desactivar el modo mantenimiento" (no pide confirmación). Quien tenga el aviso en pantalla vuelve a ver la aplicación en menos de un minuto, sin hacer nada.
+
+Si no se puede cambiar, aparece arriba "No se ha podido cambiar el modo mantenimiento." y el estado no cambia.
+
+### Cómo entrar con el modo mantenimiento activado
+
+Mientras está activado, la aplicación no muestra "Iniciar sesión" a nadie. Si has cerrado la sesión (o la abres en otro navegador):
+
+1. Escribe la dirección `/admin` (o la de otra página del administrador).
+2. Se abre "Acceso del administrador", con el diálogo "Iniciar sesión". Escribe el usuario y la contraseña del administrador y pulsa "Entrar". Si has cerrado el diálogo, vuelve a abrirlo con "Iniciar sesión".
+3. Se abre «Administración» (o la página que habías escrito).
+
+"Acceso del administrador" es solo para el administrador: cualquier otro usuario que intente entrar ahí con el modo mantenimiento activado se queda sin sesión y sigue viendo el aviso.
+
+### Cómo elegir qué recursos se publican
+
+Los recursos que no están publicados no aparecen en "Recursos" para nadie, tampoco para el administrador: la lista de "Recursos" es la misma para todos.
+
+1. En «Administración», busca el apartado "Recursos": la lista completa de recursos, numerados, cada uno con un interruptor, su título, su estado ("Visible" u "Oculto") y "Ver".
+2. Para revisar uno antes de publicarlo, pulsa "Ver": se abre su página, aunque esté oculto, con la marca "Oculto" sobre el título.
+3. Pulsa el interruptor de un recurso para publicarlo ("Visible") o retirarlo ("Oculto"). Se guarda en ese momento.
+
+Cada versión de la aplicación trae sus recursos, unos publicados y otros no; mientras no cambies uno, sigue como viene. Si no se puede guardar, aparece arriba "No se ha podido cambiar la visibilidad de «…»." y el interruptor vuelve a como estaba.
+
 ### Cómo cambiar la contraseña del administrador
 
-Se puede cambiar en "Editar cuenta", como cualquier usuario (ver "Cómo editar tu cuenta"), o en una página propia, que no tiene enlace en la interfaz:
+Se puede cambiar en "Editar cuenta", como cualquier usuario (ver "Cómo editar tu cuenta"), o en una página propia:
 
-1. Con la sesión del administrador iniciada, entra en la dirección `/admin/contrasenya`.
+1. En «Administración», pulsa "Cambiar la contraseña del administrador", en "Otras opciones" (o escribe la dirección `/admin/contrasenya`).
 2. Escribe la "Contraseña actual", la "Contraseña nueva" (al menos 8 caracteres y distinta de la actual) y repítela.
 3. Pulsa "Cambiar contraseña". Aparece "La contraseña se ha cambiado.". "Volver" lleva a la portada.
 
@@ -432,9 +486,9 @@ Si la contraseña actual no es correcta o la nueva no cumple los requisitos, apa
 
 ### Cómo dar de alta un fotógrafo
 
-Lo normal es que cada fotógrafo se registre él mismo. El administrador también puede darlo de alta, desde una página que no tiene enlace en la interfaz.
+Lo normal es que cada fotógrafo se registre él mismo. El administrador también puede darlo de alta.
 
-1. Con la sesión del administrador iniciada, entra en la dirección `/admin/fotografos/nuevo`.
+1. En «Administración», pulsa "Dar de alta un fotógrafo", en "Otras opciones" (o escribe la dirección `/admin/fotografos/nuevo`).
 2. En "Nuevo fotógrafo", rellena los mismos datos que en el registro, salvo el usuario: la foto de perfil, el nombre informal, el nombre y el primer apellido (obligatorios), y el segundo apellido, el correo, la descripción y la contraseña (opcionales).
 3. Pulsa "Crear fotógrafo". Se abre la página del nuevo fotógrafo.
 
