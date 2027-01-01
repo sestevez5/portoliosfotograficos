@@ -43,7 +43,7 @@ const esRegla = (codigo: string) => (error: unknown) =>
 
 test('en una BD nueva la aplicación está en su primer uso', async () => {
   assert.equal(esPrimerUso(), true);
-  assert.deepEqual(await (await fetch(`${api}/estado`)).json(), { primerUso: true });
+  assert.deepEqual(await (await fetch(`${api}/estado`)).json(), { primerUso: true, mantenimiento: false });
 });
 
 test('el primer uso rechaza credenciales incorrectas o una contraseña nueva que no vale, sin cambiar nada', () => {

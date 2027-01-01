@@ -6,6 +6,7 @@ import { gestionarErrores } from './gestionar-errores.js';
 import { seoRouter } from './routes/seo.routes.js';
 import { soloFotosVisibles } from './routes/fotos-visibles.routes.js';
 import { servirMiniaturas, tipoAvif } from './routes/miniaturas.routes.js';
+import { cerrarEnMantenimiento } from './routes/mantenimiento.js';
 import { borrarAnchosObsoletos, generarMiniaturasPendientes } from './services/miniatura.service.js';
 
 const PORT = process.env.PORT ?? 3000;
@@ -23,7 +24,8 @@ app.use(seoRouter);
 // Solo las fotos de las colecciones que puede ver quien las pide (soloFotosVisibles). Con ?ancho=<ancho>, la miniatura de la foto; sin él, la original. dotfiles: 'ignore' no sirve nada
 // con un segmento que empiece por punto (papeleras, subidas a medias); por defecto express.static
 // sí serviría los ficheros de dentro de una carpeta con punto.
-app.use('/photos', soloFotosVisibles, servirMiniaturas, express.static(fotosDir, { dotfiles: 'ignore', setHeaders: tipoAvif }));
+// En modo mantenimiento, solo para el administrador (routes/mantenimiento.ts).
+app.use('/photos', cerrarEnMantenimiento, soloFotosVisibles, servirMiniaturas, express.static(fotosDir, { dotfiles: 'ignore', setHeaders: tipoAvif }));
 app.use(gestionarErrores);
 
 app.listen(PORT, () => {

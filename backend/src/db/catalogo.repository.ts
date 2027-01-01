@@ -322,6 +322,17 @@ const consultas = {
     "DELETE FROM recuperacionesContrasenya WHERE fechaExpiracion <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now')",
   ),
 
+  // Configuración de la aplicación («Administración»; ver services/configuracion.service.ts).
+  modoMantenimiento: db.prepare('SELECT modoMantenimiento FROM configuracion WHERE idConfiguracion = 1'),
+  cambiarModoMantenimiento: db.prepare(
+    "UPDATE configuracion SET modoMantenimiento = ?, fechaModificacion = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE idConfiguracion = 1",
+  ),
+  visibilidadRecursos: db.prepare('SELECT recurso, visible FROM visibilidadRecursos ORDER BY recurso'),
+  cambiarVisibilidadRecurso: db.prepare(`
+    INSERT INTO visibilidadRecursos (recurso, visible) VALUES (@recurso, @visible)
+    ON CONFLICT (recurso) DO UPDATE SET visible = excluded.visible, fechaModificacion = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+  `),
+
   registrarAcceso: db.prepare(
     "UPDATE usuarios SET fechaUltimoAcceso = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE idUsuario = ?",
   ),
@@ -601,6 +612,29 @@ export function cambiarContrasenya(idUsuario: number, passwordHash: string): voi
 
 export function registrarAcceso(idUsuario: number): void {
   consultas.registrarAcceso.run(idUsuario);
+}
+
+// ---------------- Configuración de la aplicación ----------------
+
+export function leerModoMantenimiento(): boolean {
+  const fila = consultas.modoMantenimiento.get() as { modoMantenimiento: number } | undefined;
+  return fila?.modoMantenimiento === 1;
+}
+
+export function guardarModoMantenimiento(activo: boolean): void {
+  consultas.cambiarModoMantenimiento.run(activo ? 1 : 0);
+}
+
+// Solo los recursos cuya visibilidad ha elegido el administrador (los demás, la de indice.json).
+export function leerVisibilidadRecursos(): { recurso: string; visible: boolean }[] {
+  return (consultas.visibilidadRecursos.all() as { recurso: string; visible: number }[]).map((f) => ({
+    recurso: f.recurso,
+    visible: f.visible === 1,
+  }));
+}
+
+export function guardarVisibilidadRecurso(recurso: string, visible: boolean): void {
+  consultas.cambiarVisibilidadRecurso.run({ recurso, visible: visible ? 1 : 0 });
 }
 
 // ---------------- Sesiones ----------------

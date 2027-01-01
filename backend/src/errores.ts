@@ -26,6 +26,17 @@ export class AccesoRestringido extends Error {
   }
 }
 
+// La aplicación está en modo mantenimiento («Administración») y quien pide no es el administrador. La
+// API lo responde con 503, tipo "mantenimiento" y este mensaje, que la web muestra tal cual.
+export const MENSAJE_MANTENIMIENTO = 'Se están realizando labores de mantenimiento. Sentimos las molestias.';
+
+export class EnMantenimiento extends Error {
+  constructor() {
+    super(MENSAJE_MANTENIMIENTO);
+    this.name = 'EnMantenimiento';
+  }
+}
+
 // La operación necesita la sesión iniciada y no la hay (o ha caducado). La API lo responde con 401.
 export class SinSesion extends Error {
   constructor(mensaje = 'Hay que iniciar sesión.') {

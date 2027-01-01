@@ -86,7 +86,21 @@ Registro acumulado de las indicaciones que valen para **todos** los recursos de 
 - **Alcance**: la lista de recursos, también para los que se añadan.
 - **Aplicación**: `recursos-lista.html` y `.scss`: el número es su posición en `indice.json` (1, 2, 3…), así que se renumera solo al reordenar o añadir; va en su propia columna (`.recurso__numero`, rejilla de dos columnas), con la letra de los títulos y más tenue, y el título y la descripción quedan alineados en la otra.
 
-## 11. Recursos ocultos (2026-12-23)
+## 11. Recursos ocultos (2026-12-23) — Sustituida en parte por la nº 12
 - **Pide**: ocultar por ahora todos los recursos salvo el primero (nitidez).
 - **Alcance**: la lista y la página de cada recurso; cualquier recurso se puede ocultar o volver a mostrar.
 - **Aplicación**: `indice.json` admite `"oculto": true` en una entrada; `recursos.ts` (`RecursosService`) los quita de la lista, así que no salen en `/recursos`, su dirección responde «no encontrado» y no cuentan en la numeración. Su fichero y sus imágenes se conservan. Hoy están ocultos todos salvo `nitidez-enfoque-profundidad-de-campo`. Para volver a mostrar uno, se quita su `"oculto": true`.
+
+## 12. Qué recursos ven todos lo elige el administrador (2026-12-31) — Modificada por la nº 13
+- **Pide**: que el administrador pueda elegir, desde la aplicación, qué recursos pueden ver los usuarios.
+- **Alcance**: todos los recursos, actuales y futuros. Sustituye a la nº 11 en cómo se ocultan o se muestran: ya no hace falta editar `indice.json` ni publicar una versión.
+- **Aplicación**:
+  - «Administración» (`/admin`, opción del menú del administrador) tiene un interruptor por recurso. La elección se guarda en la base de datos (tabla `visibilidadRecursos`; `GET /api/recursos/visibilidad` y `PUT /api/admin/recursos/:recurso/visibilidad`).
+  - `"oculto": true` en `indice.json` es ahora solo la **visibilidad inicial**: la que tiene el recurso mientras el administrador no elija otra. Un recurso nuevo entra visible salvo que lleve `"oculto": true`; si se quiere revisar antes de mostrarlo, se añade con `"oculto": true` y el administrador lo hace visible cuando quiera.
+  - El administrador ve todos los recursos en `/recursos`, con la marca «Oculto» en los que los demás no ven, y puede abrirlos; para los demás, los ocultos no salen en la lista ni cuentan en la numeración, y su dirección responde «Recurso no encontrado». El fichero del fragmento sigue siendo público (lo sirve la web como estático): ocultar no es una protección, solo deja de mostrarlo.
+  - Lógica en `frontend/src/app/features/recursos/recursos.ts` (`todos()` y `recursos()`).
+
+## 13. En «Recursos» el administrador ve solo los publicados (2026-12-31)
+- **Pide**: que el administrador vea en «Recursos» solo los recursos publicados, como los demás, y todos solo en el mantenimiento de recursos, para habilitarlos y deshabilitarlos.
+- **Alcance**: la lista de «Recursos» y «Administración». Modifica la nº 12, en la que el administrador veía también los ocultos en «Recursos», marcados.
+- **Aplicación**: `RecursosService.recursos()` devuelve los visibles para todos y `recursos-lista` ya no lleva la marca «Oculto». La lista completa, con su interruptor, solo está en «Administración» (`/admin`), donde «Ver» abre cualquier recurso: `recurso(id)` deja abrir uno oculto solo al administrador, con la marca «Oculto» en su cabecera, para revisarlo antes de publicarlo. Para los demás, su dirección responde «Recurso no encontrado».

@@ -34,6 +34,11 @@ export function vistaDe(req: Request): Vista {
   return usuario.rol === 'administrador' ? VER_TODO : (usuario.fotografo?.nombreInformalNormalizado ?? null);
 }
 
+// Si quien hace la petición es el administrador (con la sesión iniciada).
+export function esAdministrador(req: Request): boolean {
+  return usuarioDeSesion(tokenDeSesion(req))?.rol === 'administrador';
+}
+
 function exigirSesion(req: Request): UsuarioSesion {
   const usuario = usuarioDeSesion(tokenDeSesion(req));
   if (!usuario) {

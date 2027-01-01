@@ -3,15 +3,15 @@
 Lista de todo lo que un usuario puede hacer hoy en la aplicación, con una descripción breve y las
 condiciones para poder hacerlo. Pensada para quien necesita saber qué hace la aplicación sin leer el código.
 
-Corresponde a la versión 2.8.0 de la aplicación, a 19 de noviembre de 2026.
+Corresponde a la versión 2.12.0 de la aplicación, a 1 de enero de 2027.
 
 ## Actores
 
 | Actor | Quién es | Qué puede hacer, en resumen |
 |---|---|---|
-| **Visitante** | Cualquiera que entra sin iniciar sesión. | Consultar el catálogo visible, registrarse, iniciar sesión y recuperar su contraseña. |
+| **Visitante** | Cualquiera que entra sin iniciar sesión. | Consultar el catálogo visible y los recursos publicados, registrarse, iniciar sesión y recuperar su contraseña. |
 | **Fotógrafo** | Usuario registrado, con su página de fotógrafo. | Lo del visitante, más gestionar su cuenta y lo suyo: sus datos, su foto de perfil, sus portfolios, colecciones y fotos. |
-| **Administrador** | El usuario especial `admin`. Solo hay uno y no tiene página de fotógrafo. | Gestionar lo de cualquier fotógrafo, dar de alta fotógrafos y configurar la aplicación en su primer uso. |
+| **Administrador** | El usuario especial `admin`. Solo hay uno y no tiene página de fotógrafo. | Gestionar lo de cualquier fotógrafo, dar de alta fotógrafos, configurar la aplicación en su primer uso y, en «Administración», activar el modo mantenimiento y elegir qué recursos se publican. |
 
 En las tablas, **dueño** es el fotógrafo al que pertenece lo que se modifica. Donde dice "dueño o
 administrador", cualquier otro usuario con sesión recibe un rechazo por falta de permiso, y un visitante,
@@ -40,6 +40,10 @@ Se aplican a varios casos de uso y no se repiten en cada uno:
   archivos de Windows).
 - **Primer uso.** Hasta que el administrador completa el primer uso (CU-32), cualquier dirección lleva a
   la pantalla de bienvenida y no se puede usar nada más.
+- **Modo mantenimiento.** Mientras el administrador lo tiene activado (CU-44), nadie más puede usar la
+  aplicación, tenga o no la sesión iniciada: cualquier página muestra solo el aviso "Se están realizando
+  labores de mantenimiento. Sentimos las molestias." y no se puede iniciar sesión. Ninguno de los casos de
+  uso de este documento está disponible entonces, salvo para el administrador.
 
 ## Consulta del catálogo
 
@@ -56,6 +60,7 @@ Se aplican a varios casos de uso y no se repiten en cada uno:
 | CU-39 | Ver una página en su vista limpia | Añadiendo `?limpia=true` a la dirección de un fotógrafo, un portfolio o una colección, la página se muestra sin la aplicación alrededor (sin franja superior ni "Volver") y como la vería cualquiera que no sea su autor, aunque la abra él: con sus totales y sus secciones, pero sin compartir, editar, eliminar ni gestionar, sin las marcas de oculto y sin lo oculto; lo bloqueado se ve con el candado y sin poder entrar. Lo que se abre desde ella (sus portfolios, sus colecciones) también se ve en su vista limpia, y "Volver" solo aparece para regresar a una página de lo compartido. Al volver atrás se respeta cómo se vio cada página. | Todos | Solo en las páginas de fotógrafo, portfolio y colección. Se llega con el enlace de CU-40 o escribiéndolo; la navegación solo lo conserva al entrar desde una vista limpia. |
 | CU-40 | Compartir una página | Icono de la página de un fotógrafo, un portfolio o una colección, solo para su dueño o el administrador, bajo la descripción, a la derecha, junto a los iconos de editar y eliminar (en la misma fila, a la izquierda, lo que contiene): muestra el enlace de esa página en su vista limpia (CU-39) con un botón para copiarlo. Al pegarlo en WhatsApp, Facebook o LinkedIn sale con su título, su descripción y su portada. | Todos | La vista previa al compartir solo funciona con lo visible y si la web es accesible desde Internet en la dirección configurada. |
 | CU-41 | Consultar "Acerca de" y el manual del fotógrafo | Botón "?" de la franja superior: versión de la aplicación y de la base de datos con sus fechas, autor y colaboradores, y desde ahí el manual del fotógrafo en un diálogo. | Todos | Ninguna. |
+| CU-42 | Leer los recursos | "Recursos", en la franja superior: una lista numerada de tutoriales sobre fotografía (título y descripción); cada uno se abre en su propia página ("← Recursos" vuelve a la lista). | Todos | Solo aparecen los recursos publicados, los mismos para todos, también para el administrador (CU-45). La dirección de uno no publicado responde "Recurso no encontrado.", salvo al administrador. |
 
 ## Cuenta y sesión
 
@@ -115,9 +120,13 @@ Todo se hace en "Gestionar fotos", desde la página de la colección (la llave i
 | Id | Caso de uso | Descripción | Quién | Restricciones |
 |---|---|---|---|---|
 | CU-32 | Completar el primer uso | Pantalla de bienvenida de una instalación nueva: pide las credenciales del administrador (`admin` / `admin` de inicio) y ofrece cambiar la contraseña. Al terminar, deja su sesión iniciada. | Administrador | Solo una vez: después ya no está disponible. La contraseña nueva, si se indica, de 8 caracteres o más. |
-| CU-33 | Cambiar la contraseña del administrador | Pide la contraseña actual y la nueva. También se puede cambiar en "Editar cuenta" (CU-11). | Administrador | Contraseña actual correcta y nueva de 8 caracteres o más y distinta de la actual. No tiene enlace en la web: se entra por su dirección, `/admin/contrasenya`. |
-| CU-34 | Dar de alta un fotógrafo | El mismo formulario que el registro, sin elegir el nombre de usuario: lo calcula la aplicación (inicial del nombre más las tres primeras letras del primer apellido, con un número si se repite). | Administrador | Nombre informal, nombre y primer apellido obligatorios; correo y contraseña opcionales. Las mismas reglas de formato y duplicados que CU-07. No tiene enlace en la web: se entra por `/admin/fotografos/nuevo`. |
+| CU-33 | Cambiar la contraseña del administrador | Pide la contraseña actual y la nueva. Se llega con "Cambiar la contraseña del administrador" en «Administración» (CU-43) o por su dirección, `/admin/contrasenya`. También se puede cambiar en "Editar cuenta" (CU-11). | Administrador | Contraseña actual correcta y nueva de 8 caracteres o más y distinta de la actual. |
+| CU-34 | Dar de alta un fotógrafo | El mismo formulario que el registro, sin elegir el nombre de usuario: lo calcula la aplicación (inicial del nombre más las tres primeras letras del primer apellido, con un número si se repite). Se llega con "Dar de alta un fotógrafo" en «Administración» (CU-43) o por su dirección, `/admin/fotografos/nuevo`. | Administrador | Nombre informal, nombre y primer apellido obligatorios; correo y contraseña opcionales. Las mismas reglas de formato y duplicados que CU-07. |
 | CU-35 | Gestionar lo de cualquier fotógrafo | El administrador puede hacer los casos CU-12 a CU-31 sobre cualquier fotógrafo, y ve y entra en todo lo bloqueado u oculto. | Administrador | Ninguna más que las de cada caso. |
+| CU-43 | Abrir «Administración» | Opción "Administración" del menú del usuario (o la dirección `/admin`): reúne el modo mantenimiento (CU-44), los recursos publicados (CU-45) y los enlaces "Dar de alta un fotógrafo" (CU-34) y "Cambiar la contraseña del administrador" (CU-33). | Administrador | Sesión del administrador. Sin sesión, `/admin` lleva a la entrada del administrador (CU-46); con la sesión de otro usuario, a la portada. |
+| CU-44 | Activar o desactivar el modo mantenimiento | En «Administración», "Activar el modo mantenimiento" (pide confirmación: "¿Activar el modo mantenimiento?", "Sí, activar") o "Desactivar el modo mantenimiento" (sin confirmación). La página muestra el estado ("activado" o "desactivado") y el aviso que verán los demás. Mientras está activado, nadie más puede usar la aplicación (ver "Modo mantenimiento" en las restricciones comunes), los buscadores reciben la indicación de volver más tarde y el administrador ve la web con normalidad, con la marca "En mantenimiento" en la franja superior, que lleva a «Administración». Al desactivarlo, quien tenía el aviso en pantalla vuelve a ver la aplicación en menos de un minuto, sin hacer nada. | Administrador | Ninguna más. |
+| CU-45 | Elegir qué recursos se publican | En «Administración», la lista completa de recursos, numerada, cada uno con su título, un interruptor y su estado ("Visible" u "Oculto"). El interruptor lo publica o lo retira en ese momento; "Ver" abre el recurso, aunque esté oculto (con la marca "Oculto"), para revisarlo antes de publicarlo. | Administrador | Un recurso que el administrador no ha cambiado nunca tiene la visibilidad con la que viene en la versión instalada. Los recursos no se crean desde la web: llegan con cada versión. |
+| CU-46 | Entrar como administrador con el modo mantenimiento activado | Escribiendo la dirección `/admin` (o la de otra página del administrador): sin sesión, lleva a "Acceso del administrador" (`/admin/entrar`), la única página que se muestra en mantenimiento, que abre "Iniciar sesión" y, al entrar, lleva a la página pedida o a «Administración». | Administrador | No tiene enlace en la web. En mantenimiento, cualquier otro usuario que intente iniciar sesión se queda sin ella; si ya tiene una sesión iniciada, la página le indica que es solo para el administrador. |
 
 ## Fuera de alcance
 

@@ -16,9 +16,17 @@ export const puedeGestionarFotografo: CanActivateFn = (ruta) => {
     .pipe(map(() => (sesion.puedeGestionar(ruta.paramMap.get('fotografo')) ? true : router.createUrlTree(['/']))));
 };
 
-// /admin/fotografos/nuevo y /admin/contrasenya: solo el administrador.
-export const soloAdministrador: CanActivateFn = () => {
+// /admin, /admin/fotografos/nuevo y /admin/contrasenya: solo el administrador. Sin sesión, a la
+// entrada del administrador (/admin/entrar), que vuelve después a la página pedida: así también se
+// puede entrar con el modo mantenimiento activado, cuando la portada solo muestra el aviso. Con la
+// sesión de otro usuario, a la portada.
+export const soloAdministrador: CanActivateFn = (_ruta, estado) => {
   const router = inject(Router);
   const sesion = inject(SesionService);
-  return sesion.comprobar().pipe(map(() => (sesion.esAdministrador() ? true : router.createUrlTree(['/']))));
+  return sesion.comprobar().pipe(
+    map((usuario) => {
+      if (sesion.esAdministrador()) return true;
+      return usuario ? router.createUrlTree(['/']) : router.createUrlTree(['/admin/entrar'], { queryParams: { volver: estado.url } });
+    }),
+  );
 };

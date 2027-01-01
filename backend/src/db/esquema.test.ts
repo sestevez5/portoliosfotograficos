@@ -25,9 +25,9 @@ const cuenta = (db: Database.Database, tabla: string) => (db.prepare(`SELECT cou
 
 test('una BD nueva se crea con el esquema actual, solo con el administrador y en su primer uso', () => {
   const db = nueva('nueva');
-  assert.equal(db.pragma('user_version', { simple: true }), 20);
+  assert.equal(db.pragma('user_version', { simple: true }), 21);
   const tablas = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as { name: string }[]).map((t) => t.name);
-  assert.deepEqual(tablas, ['coleccionTags', 'colecciones', 'fotografos', 'fotos', 'portfolios', 'recuperacionesContrasenya', 'sesiones', 'usuarios']);
+  assert.deepEqual(tablas, ['coleccionTags', 'colecciones', 'configuracion', 'fotografos', 'fotos', 'portfolios', 'recuperacionesContrasenya', 'sesiones', 'usuarios', 'visibilidadRecursos']);
 
   const administrador = db.prepare('SELECT idUsuario, usuario, passwordHash, rol, fechaUltimoAcceso FROM usuarios').get() as {
     idUsuario: number;
@@ -57,7 +57,7 @@ test('una BD de otra versión del esquema no se abre (para no perder datos)', ()
   const otra = new Database(ruta);
   otra.exec('CREATE TABLE cualquiera (x); PRAGMA user_version = 14;');
   otra.close();
-  assert.throws(() => abrirBaseDatos(ruta), /versión 14 del esquema y la aplicación espera la 20/);
+  assert.throws(() => abrirBaseDatos(ruta), /versión 14 del esquema y la aplicación espera la 21/);
 });
 
 test('una BD de la versión 15 se migra a la actual conservando sus datos', () => {
@@ -73,7 +73,7 @@ test('una BD de la versión 15 se migra a la actual conservando sus datos', () =
   v15.close();
 
   const db = abrirBaseDatos(ruta);
-  assert.equal(db.pragma('user_version', { simple: true }), 20);
+  assert.equal(db.pragma('user_version', { simple: true }), 21);
   // Lo que ya había sigue visible para todos.
   assert.deepEqual(db.prepare('SELECT nombre, idColeccionPortada, visibilidad FROM portfolios').all(), [
     { nombre: 'Viajes', idColeccionPortada: null, visibilidad: 'visible' },
@@ -94,7 +94,7 @@ test('de la versión 18 a la 19, lo oculto sigue oculto y lo demás pasa a visib
   v18.close();
 
   const db = abrirBaseDatos(ruta);
-  assert.equal(db.pragma('user_version', { simple: true }), 20);
+  assert.equal(db.pragma('user_version', { simple: true }), 21);
   assert.deepEqual(db.prepare('SELECT nombre, visibilidad FROM portfolios ORDER BY idPortfolio').all(), [
     { nombre: 'Viajes', visibilidad: 'visible' },
     { nombre: 'Bodas', visibilidad: 'oculto' },
@@ -123,9 +123,30 @@ test('de la versión 19 a la 20 se añade la tabla de los enlaces para recuperar
   v19.close();
 
   const db = abrirBaseDatos(ruta);
-  assert.equal(db.pragma('user_version', { simple: true }), 20);
+  assert.equal(db.pragma('user_version', { simple: true }), 21);
   assert.equal(cuenta(db, 'usuarios'), 1);
   assert.equal(cuenta(db, 'recuperacionesContrasenya'), 0);
+  db.close();
+});
+
+test('de la versión 20 a la 21 se añaden la configuración (sin modo mantenimiento) y la visibilidad de los recursos', () => {
+  const ruta = path.join(datos, 'version-20.db');
+  const v20 = new Database(ruta);
+  v20.exec(`CREATE TABLE usuarios (idUsuario INTEGER PRIMARY KEY, usuario TEXT NOT NULL);
+    INSERT INTO usuarios (usuario) VALUES ('anun');
+    PRAGMA user_version = 20;`);
+  v20.close();
+
+  const db = abrirBaseDatos(ruta);
+  assert.equal(db.pragma('user_version', { simple: true }), 21);
+  assert.equal(cuenta(db, 'usuarios'), 1);
+  assert.deepEqual(db.prepare('SELECT idConfiguracion, modoMantenimiento FROM configuracion').all(), [
+    { idConfiguracion: 1, modoMantenimiento: 0 },
+  ]);
+  assert.equal(cuenta(db, 'visibilidadRecursos'), 0);
+  // Una sola fila de configuración, y el modo mantenimiento solo admite 0 o 1.
+  assert.throws(() => db.prepare('INSERT INTO configuracion (idConfiguracion) VALUES (2)').run(), /CHECK constraint failed/);
+  assert.throws(() => db.prepare('UPDATE configuracion SET modoMantenimiento = 2').run(), /CHECK constraint failed/);
   db.close();
 });
 

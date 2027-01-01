@@ -4,17 +4,20 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { catchError, filter, map, of, switchMap } from 'rxjs';
 import { nombreCompleto } from './core/models/catalogo.model';
 import { CatalogoService } from './core/services/catalogo';
+import { MantenimientoService } from './core/services/mantenimiento';
+import { SesionService } from './core/services/sesion';
 import { SeoService } from './core/services/seo';
 import { VistaLimpiaService, esVistaLimpia } from './core/services/vista-limpia';
 import { VolverService, textoEnlace } from './core/services/volver';
 import { AcercaDe } from './shared/acerca-de/acerca-de';
+import { AvisoMantenimiento } from './shared/aviso-mantenimiento/aviso-mantenimiento';
 import { SelectorTema } from './shared/selector-tema/selector-tema';
 import { SelectorMarco } from './shared/selector-marco/selector-marco';
 import { Notificacion } from './shared/notificacion/notificacion';
 import { UsuarioSesion } from './shared/usuario-sesion/usuario-sesion';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, AcercaDe, Notificacion, SelectorTema, SelectorMarco, UsuarioSesion],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, AcercaDe, AvisoMantenimiento, Notificacion, SelectorTema, SelectorMarco, UsuarioSesion],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -33,6 +36,14 @@ export class App {
 
   protected readonly nombreCompleto = nombreCompleto;
 
+  private readonly mantenimiento = inject(MantenimientoService);
+  private readonly sesion = inject(SesionService);
+
+  constructor() {
+    // Hace falta saber pronto si quien mira es el administrador (modo mantenimiento).
+    this.sesion.comprobar().subscribe();
+  }
+
   // Ruta activa más interna, tras cada navegación (null antes de la primera).
   private readonly rutaActiva = toSignal(
     this.router.events.pipe(
@@ -47,6 +58,20 @@ export class App {
     ),
     { initialValue: null },
   );
+
+  // Modo mantenimiento («Administración»): quien no es el administrador solo ve el aviso, salvo en la
+  // entrada del administrador (/admin/entrar, data.accesoEnMantenimiento), que se muestra sin la franja
+  // superior. Mientras no se sabe quién mira o qué página es, no se pinta nada (para no enseñar un
+  // momento la página ni el aviso a quien no corresponde).
+  protected readonly cerrada = computed(() => this.mantenimiento.activo() === true && !this.sesion.esAdministrador());
+  protected readonly pendiente = computed(
+    () => this.mantenimiento.activo() === true && (!this.sesion.comprobada() || this.rutaActiva() === null),
+  );
+  protected readonly mostrarAviso = computed(
+    () => this.cerrada() && this.rutaActiva()?.data['accesoEnMantenimiento'] !== true,
+  );
+  // Para el administrador, una marca en la franja superior le recuerda que está activado.
+  protected readonly avisoAdministrador = computed(() => this.mantenimiento.activo() === true && this.sesion.esAdministrador());
 
   // Segmento de URL del fotógrafo presente en la ruta activa (null en la portada).
   private readonly segmentoFotografo = computed(() => this.rutaActiva()?.paramMap.get('fotografo') ?? null);

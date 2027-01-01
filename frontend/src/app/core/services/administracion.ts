@@ -1,32 +1,50 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, shareReplay, tap } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
 import { CambioContrasenya, EstadoAplicacion, PrimerUso } from '../models/catalogo.model';
+import { MantenimientoService } from './mantenimiento';
 import { SesionService } from './sesion';
 
-// Administrador de la aplicación ("admin") y primer uso. Mientras el administrador no ha entrado
-// nunca, la aplicación está en su primer uso: el guard primerUsoPendiente lleva a la pantalla de
-// bienvenida. Todavía no hay sesiones: cada operación envía las credenciales que necesita.
+// Administrador de la aplicación ("admin"): primer uso y «Administración».
+//
+// Primer uso: mientras el administrador no ha entrado nunca, el guard primerUsoPendiente lleva a la
+// pantalla de bienvenida.
+//
+// «Administración» (/admin): el modo mantenimiento (MantenimientoService) y qué recursos ven todos.
 @Service()
 export class AdministracionService {
   private readonly http = inject(HttpClient);
   private readonly sesion = inject(SesionService);
+  private readonly mantenimiento = inject(MantenimientoService);
   private readonly baseUrl = `${API_BASE_URL}/api`;
 
-  // Se pregunta al backend una sola vez y se recuerda (null = aún no se sabe). Solo puede pasar de
-  // pendiente a completado, y eso lo hace completarPrimerUso().
+  // El estado se pregunta al backend una vez al arrancar (lo espera el guard primerUsoPendiente) y se
+  // recuerda. El primer uso solo puede pasar de pendiente a completado, y eso lo hace
+  // completarPrimerUso(); el modo mantenimiento se sigue en MantenimientoService.
   private primerUso: boolean | null = null;
+  private estadoInicial: Observable<EstadoAplicacion | null> | null = null;
 
-  // Si no se puede consultar (p. ej. backend caído) no se bloquea la navegación.
+  // Consulta el estado ahora mismo (null si no se puede: p. ej. el backend no responde).
+  consultarEstado(): Observable<EstadoAplicacion | null> {
+    return this.http.get<EstadoAplicacion>(`${this.baseUrl}/estado`).pipe(
+      tap((estado) => this.mantenimiento.activo.set(estado.mantenimiento)),
+      catchError(() => {
+        this.mantenimiento.activo.update((activo) => activo ?? false);
+        return of(null);
+      }),
+    );
+  }
+
+  // Si no se puede consultar no se bloquea la navegación.
   primerUsoPendiente(): Observable<boolean> {
     if (this.primerUso !== null) {
       return of(this.primerUso);
     }
-    return this.http.get<EstadoAplicacion>(`${this.baseUrl}/estado`).pipe(
-      map((estado) => estado.primerUso),
+    this.estadoInicial ??= this.consultarEstado().pipe(shareReplay(1));
+    return this.estadoInicial.pipe(
+      map((estado) => estado?.primerUso ?? false),
       tap((pendiente) => (this.primerUso = pendiente)),
-      catchError(() => of(false)),
     );
   }
 
@@ -43,5 +61,17 @@ export class AdministracionService {
 
   cambiarContrasenya(datos: CambioContrasenya): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/admin/contrasenya`, datos);
+  }
+
+  // Activa o desactiva el modo mantenimiento (solo el administrador; 403 si no lo es).
+  cambiarModoMantenimiento(activo: boolean): Observable<void> {
+    return this.http
+      .put<void>(`${this.baseUrl}/admin/mantenimiento`, { activo })
+      .pipe(tap(() => this.mantenimiento.activo.set(activo)));
+  }
+
+  // Que un recurso lo vean todos (visible) o solo el administrador.
+  cambiarVisibilidadRecurso(recurso: string, visible: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/admin/recursos/${encodeURIComponent(recurso)}/visibilidad`, { visible });
   }
 }

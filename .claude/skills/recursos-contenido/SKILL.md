@@ -7,7 +7,7 @@ description: Añade, modifica y elimina recursos (tutoriales, guías, artículos
 
 «Recursos» (`/recursos`) es una sección pública de la web con recursos estáticos sobre fotografía. No hay base de datos, ni API, ni mantenimiento desde la aplicación: cada recurso es un fichero del repositorio que se publica con una versión nueva. El usuario irá aportando recursos nuevos y pidiendo cambios en los que ya están.
 
-- Lista (título, descripción y orden; sin fechas, instrucción nº 8; `"oculto": true` lo retira sin borrarlo, instrucción nº 11): `frontend/public/recursos/indice.json`.
+- Lista (título, descripción y orden; sin fechas, instrucción nº 8; `"oculto": true` es solo su visibilidad inicial: qué recursos ven todos lo elige el administrador en «Administración», instrucción nº 12): `frontend/public/recursos/indice.json`.
 - Contenido de cada recurso: `frontend/public/recursos/contenido/<id>.html`, un **fragmento** HTML. Va en la subcarpeta `contenido/` a propósito: en `frontend/public/recursos/<id>.html`, el servidor de desarrollo lo serviría al recargar la página `/recursos/<id>`, sin la aplicación ni sus estilos.
 - Imágenes: `frontend/public/recursos/imagenes/<id>-<nombre>.<ext>`.
 - Estética común: `frontend/public/recursos/estilos.css`. La carga la página del recurso.

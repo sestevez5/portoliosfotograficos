@@ -42,7 +42,14 @@ import { exigirAdministrador, exigirDuenyoOAdministrador, tokenDeSesion, vistaDe
 import { cambiarPortada, cambiarVisibilidadColeccion, crearColeccion, editarColeccion, eliminarColeccion, ordenarColecciones } from '../services/coleccion.service.js';
 import { anyadirFoto, cambiarTituloFoto, eliminarFoto, ordenarFotos, TAMANYO_MAXIMO_FOTO_MB as TAMANYO_MAXIMO_FOTO_COLECCION_MB } from '../services/foto.service.js';
 import { cambiarPortadaPortfolio, cambiarVisibilidadPortfolio, crearPortfolio, editarPortfolio, eliminarPortfolio, ordenarPortfolios } from '../services/portfolio.service.js';
-import { AccesoRestringido, RecursoNoEncontrado } from '../errores.js';
+import { AccesoRestringido, EnMantenimiento, RecursoNoEncontrado } from '../errores.js';
+import {
+  cambiarModoMantenimiento,
+  cambiarVisibilidadRecurso,
+  enMantenimiento,
+  visibilidadRecursos,
+} from '../services/configuracion.service.js';
+import { cerrarApiEnMantenimiento } from './mantenimiento.js';
 import { asegurarLogo, urlLogo } from '../services/logo.service.js';
 import { AUTOR, COLABORADORES, FECHA_VERSION_APLICACION, VERSION_APLICACION } from '../config/version.js';
 import { FECHA_ESQUEMA, VERSION_ESQUEMA } from '../db/conexion.js';
@@ -142,6 +149,9 @@ function tagDeQuery(tag: unknown): string | undefined {
 }
 
 export const catalogoRouter = Router();
+
+// En modo mantenimiento, solo el administrador (salvo el estado, "Acerca de" y la sesión).
+catalogoRouter.use(cerrarApiEnMantenimiento);
 
 catalogoRouter.get('/colecciones', (req, res) => {
   const colecciones: ColeccionEnCatalogo[] = listarColecciones({ tag: tagDeQuery(req.query.tag) }, vistaDe(req)).map((coleccion) => ({
@@ -248,7 +258,40 @@ function leerOrden(cuerpo: unknown): string[] | null {
 // sesiones: cada operación comprueba las credenciales que recibe (422 si no son correctas).
 
 catalogoRouter.get('/estado', (_req, res) => {
-  res.json({ primerUso: esPrimerUso() });
+  res.json({ primerUso: esPrimerUso(), mantenimiento: enMantenimiento() });
+});
+
+// ---------------- Administración ----------------
+// Configuración de la aplicación que cambia el administrador (ver services/configuracion.service.ts).
+
+// Activar o desactivar el modo mantenimiento: { activo: true | false }. 204.
+catalogoRouter.put('/admin/mantenimiento', express.json({ limit: '1kb' }), (req, res) => {
+  exigirAdministrador(req);
+  const activo = (req.body as { activo?: unknown } | undefined)?.activo;
+  if (typeof activo !== 'boolean') {
+    res.status(400).json({ message: "El campo 'activo' debe ser true o false" });
+    return;
+  }
+  cambiarModoMantenimiento(activo);
+  res.status(204).end();
+});
+
+// Los recursos cuya visibilidad ha elegido el administrador (los demás tienen la de
+// public/recursos/indice.json). Libre: la web lo necesita para saber qué recursos mostrar.
+catalogoRouter.get('/recursos/visibilidad', (_req, res) => {
+  res.json(visibilidadRecursos());
+});
+
+// Que un recurso lo vean todos o solo el administrador: { visible: true | false }. 204.
+catalogoRouter.put('/admin/recursos/:recurso/visibilidad', express.json({ limit: '1kb' }), (req, res) => {
+  exigirAdministrador(req);
+  const visible = (req.body as { visible?: unknown } | undefined)?.visible;
+  if (typeof visible !== 'boolean') {
+    res.status(400).json({ message: "El campo 'visible' debe ser true o false" });
+    return;
+  }
+  cambiarVisibilidadRecurso(req.params.recurso, visible);
+  res.status(204).end();
 });
 
 // "Acerca de" (botón "?" de la franja superior): versión de la aplicación y del esquema de la base de
@@ -305,6 +348,11 @@ catalogoRouter.post('/sesion', express.json({ limit: '5kb' }), (req, res) => {
     return;
   }
   const token = iniciarSesion(textos.usuario ?? '', textos.contrasenya ?? '');
+  // En modo mantenimiento solo puede entrar el administrador: a los demás no se les deja la sesión.
+  if (enMantenimiento() && usuarioDeSesion(token)?.rol !== 'administrador') {
+    cerrarSesion(token);
+    throw new EnMantenimiento();
+  }
   enviarSesion(req, res, token);
   res.json({ usuario: usuarioDeSesion(token) });
 });

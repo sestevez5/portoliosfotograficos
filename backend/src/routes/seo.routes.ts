@@ -1,6 +1,14 @@
 import { Router } from 'express';
-import { describirPagina, generarRobots, generarSitemap, insertarEnPlantilla } from '../services/seo.service.js';
-import { vistaDe } from './autorizacion.js';
+import { SEGUNDOS_REINTENTO_MANTENIMIENTO } from '../gestionar-errores.js';
+import { enMantenimiento } from '../services/configuracion.service.js';
+import {
+  describirPagina,
+  generarRobots,
+  generarSitemap,
+  insertarEnPlantilla,
+  paginaEnMantenimiento,
+} from '../services/seo.service.js';
+import { esAdministrador, vistaDe } from './autorizacion.js';
 
 // Rutas para los buscadores y las vistas previas de los enlaces (ver services/seo.service.ts). En
 // Docker, nginx (frontend/nginx.conf) reenvía aquí /robots.txt, /sitemap.xml y cada página de la web
@@ -52,6 +60,16 @@ async function plantilla(): Promise<string> {
 
 export const seoRouter = Router();
 
+// En modo mantenimiento (ver services/configuracion.service.ts), robots.txt y sitemap.xml responden
+// 503 a quien no es el administrador: los buscadores lo entienden como algo pasajero y vuelven más tarde.
+seoRouter.get(['/robots.txt', '/sitemap.xml'], (req, res, next) => {
+  if (enMantenimiento() && !esAdministrador(req)) {
+    res.status(503).set('Retry-After', String(SEGUNDOS_REINTENTO_MANTENIMIENTO)).type('text/plain').send('En mantenimiento');
+    return;
+  }
+  next();
+});
+
 seoRouter.get('/robots.txt', (_req, res) => {
   res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(generarRobots());
 });
@@ -69,7 +87,12 @@ seoRouter.get(/^\/pagina(\/.*)?$/, (req, res, next) => {
   plantilla()
     .then(
       (html) => {
-        const pagina = describirPagina(ruta, vistaDe(req));
+        // En modo mantenimiento, para quien no es el administrador, cualquier página es el aviso (503).
+        const mantenimiento = enMantenimiento() && !esAdministrador(req);
+        const pagina = mantenimiento ? paginaEnMantenimiento() : describirPagina(ruta, vistaDe(req));
+        if (mantenimiento) {
+          res.set('Retry-After', String(SEGUNDOS_REINTENTO_MANTENIMIENTO));
+        }
         res
           .status(pagina.estado)
           .type('html')

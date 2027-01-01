@@ -1,3 +1,4 @@
+import { MENSAJE_MANTENIMIENTO } from '../errores.js';
 import {
   listarColecciones,
   listarFotos,
@@ -43,7 +44,7 @@ const LONGITUD_DESCRIPCION = 160;
 const MAXIMO_IMAGENES = 1000;
 
 export interface PaginaSeo {
-  estado: 200 | 403 | 404;
+  estado: 200 | 403 | 404 | 503;
   titulo: string;
   descripcion: string;
   // URL absoluta y canónica (con los nombres normalizados y sin ?limpia=true). Sin ella, la página
@@ -113,6 +114,19 @@ function restringida(titulo: string): PaginaSeo {
     estado: 403,
     titulo,
     descripcion: 'Acceso restringido.',
+    tipo: 'website',
+    indexable: false,
+    datosEstructurados: [],
+  };
+}
+
+// Cualquier página mientras la aplicación está en modo mantenimiento, para quien no es el
+// administrador: 503 y sin indexar (los buscadores vuelven más tarde y no la sustituyen por el aviso).
+export function paginaEnMantenimiento(): PaginaSeo {
+  return {
+    estado: 503,
+    titulo: `En mantenimiento · ${NOMBRE_SITIO}`,
+    descripcion: MENSAJE_MANTENIMIENTO,
     tipo: 'website',
     indexable: false,
     datosEstructurados: [],

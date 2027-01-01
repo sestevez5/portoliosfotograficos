@@ -1,12 +1,16 @@
 import type { ErrorRequestHandler } from 'express';
-import { AccesoRestringido, RecursoNoEncontrado, SinPermiso, SinSesion } from './errores.js';
+import { AccesoRestringido, EnMantenimiento, RecursoNoEncontrado, SinPermiso, SinSesion } from './errores.js';
 import { ReglaNegocioIncumplida } from './reglas/index.js';
 
 // Una regla de negocio incumplida (reglas/) se responde con 422: qué se intentaba hacer
 // (operacion), qué regla lo impide (regla) y el mensaje completo para mostrarlo tal cual.
-// Un recurso inexistente, con 404; sin sesión cuando hace falta, con 401; sin permiso, con 403.
+// Un recurso inexistente, con 404; sin sesión cuando hace falta, con 401; sin permiso, con 403; en
+// modo mantenimiento, con 503 (y Retry-After, para que los buscadores vuelvan más tarde).
 // Cualquier otro error es inesperado: se escribe en la consola y se responde 500 con un mensaje en
 // JSON, para que la web lo muestre (sin él, decía "No se ha podido conectar con el servidor").
+// Cuándo conviene volver a intentarlo en modo mantenimiento (cabecera Retry-After).
+export const SEGUNDOS_REINTENTO_MANTENIMIENTO = 3600;
+
 export const ERROR_INESPERADO =
   'Ha ocurrido un error inesperado en el servidor y no se ha guardado nada. Vuelve a intentarlo; si se repite, avisa al administrador.';
 
@@ -17,6 +21,10 @@ export const gestionarErrores: ErrorRequestHandler = (error, req, res, next) => 
   }
   if (error instanceof RecursoNoEncontrado) {
     res.status(404).json({ message: error.message });
+    return;
+  }
+  if (error instanceof EnMantenimiento) {
+    res.status(503).set('Retry-After', String(SEGUNDOS_REINTENTO_MANTENIMIENTO)).json({ tipo: 'mantenimiento', message: error.message });
     return;
   }
   if (error instanceof SinSesion) {
