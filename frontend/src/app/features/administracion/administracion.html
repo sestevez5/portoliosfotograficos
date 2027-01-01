@@ -1,0 +1,96 @@
+<section class="hero">
+  <app-enlace-volver ruta="/" texto="Volver a la lista de fotógrafos" />
+  <h1>Administración</h1>
+  <p>Opciones de la aplicación que solo puede cambiar el administrador.</p>
+</section>
+
+@if (error(); as e) {
+  <div class="aviso" role="alert">
+    <p>{{ e }}</p>
+  </div>
+}
+
+<div class="administracion">
+  <section class="bloque">
+    <h2 class="bloque__titulo">Modo mantenimiento</h2>
+    <p>
+      Mientras está activado, solo tú puedes usar la aplicación. Los demás, con o sin sesión, ven únicamente este
+      aviso:
+    </p>
+    <p class="cita">{{ mensajeMantenimiento }}</p>
+    <p class="estado">
+      Estado:
+      @if (mantenimiento.activo()) {
+        <strong class="estado__valor estado__valor--activo">activado</strong>
+      } @else {
+        <strong class="estado__valor">desactivado</strong>
+      }
+    </p>
+    <p class="ayuda">
+      Si cierras la sesión con el modo mantenimiento activado, vuelve a entrar escribiendo la dirección
+      <code>/admin</code>: te pedirá iniciar sesión.
+    </p>
+    <div class="bloque__acciones">
+      <button
+        type="button"
+        class="boton"
+        [class.boton--peligro]="!mantenimiento.activo()"
+        [class.boton--principal]="mantenimiento.activo()"
+        [disabled]="cambiandoMantenimiento() || mantenimiento.activo() === null"
+        (click)="pedirCambioMantenimiento()"
+      >
+        {{ mantenimiento.activo() ? 'Desactivar el modo mantenimiento' : 'Activar el modo mantenimiento' }}
+      </button>
+    </div>
+  </section>
+
+  <section class="bloque">
+    <h2 class="bloque__titulo">Recursos</h2>
+    <p>
+      Elige qué recursos se publican en «Recursos». Los ocultos no aparecen para nadie, tampoco para ti; con
+      «Ver» puedes abrir uno para revisarlo antes de publicarlo.
+    </p>
+    @if (recursos(); as lista) {
+      <ul class="recursos">
+        @for (r of lista; track r.id; let i = $index) {
+          <li class="recurso">
+            <label class="recurso__interruptor">
+              <input
+                type="checkbox"
+                role="switch"
+                [checked]="r.visible"
+                [disabled]="guardandoRecurso() === r.id"
+                (change)="cambiarVisibilidad(r, $any($event.target).checked)"
+              />
+              <span class="recurso__numero">{{ i + 1 }}</span>
+              <span class="recurso__titulo">{{ r.titulo }}</span>
+              <span class="recurso__estado" [class.recurso__estado--visible]="r.visible">{{ r.visible ? 'Visible' : 'Oculto' }}</span>
+            </label>
+            <a class="recurso__ver" [routerLink]="['/recursos', r.id]">Ver</a>
+          </li>
+        } @empty {
+          <li class="ayuda">Todavía no hay recursos.</li>
+        }
+      </ul>
+    } @else if (recursos() === null) {
+      <p class="ayuda">No se han podido cargar los recursos.</p>
+    }
+  </section>
+
+  <section class="bloque">
+    <h2 class="bloque__titulo">Otras opciones</h2>
+    <ul class="enlaces">
+      <li><a routerLink="/admin/fotografos/nuevo">Dar de alta un fotógrafo</a></li>
+      <li><a routerLink="/admin/contrasenya">Cambiar la contraseña del administrador</a></li>
+    </ul>
+  </section>
+</div>
+
+<app-confirmacion
+  [abierto]="confirmandoMantenimiento()"
+  titulo="¿Activar el modo mantenimiento?"
+  mensaje="Mientras esté activado, nadie salvo tú podrá usar la aplicación: los demás solo verán el aviso de mantenimiento."
+  textoAceptar="Sí, activar"
+  (aceptado)="cambiarMantenimiento(true)"
+  (cancelado)="confirmandoMantenimiento.set(false)"
+/>

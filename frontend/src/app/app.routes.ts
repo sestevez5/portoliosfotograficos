@@ -66,6 +66,22 @@ export const routes: Routes = [
       },
       // Rutas de administración: antes que las de parámetros. "admin" está reservado en el backend
       // (ningún fotógrafo puede tener esa dirección).
+      // «Administración»: modo mantenimiento, recursos visibles y demás opciones del administrador
+      // (menú del usuario).
+      {
+        path: 'admin',
+        pathMatch: 'full',
+        canActivate: [soloAdministrador],
+        loadComponent: () => import('./features/administracion/administracion').then((m) => m.Administracion),
+      },
+      // Entrada del administrador, sin enlace: la única página que se ve en modo mantenimiento
+      // (data.accesoEnMantenimiento; ver app.ts).
+      {
+        path: 'admin/entrar',
+        data: { accesoEnMantenimiento: true },
+        loadComponent: () =>
+          import('./features/acceso-administrador/acceso-administrador').then((m) => m.AccesoAdministrador),
+      },
       {
         path: 'admin/contrasenya',
         canActivate: [soloAdministrador],

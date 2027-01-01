@@ -29,6 +29,7 @@ export const REGLAS = {
 
   // ---------------- Administrador y primer uso ----------------
   PRIMER_USO_COMPLETADO: 'La aplicación ya está configurada: el primer uso ya se completó.',
+  RECURSO_NO_VALIDO: 'El recurso "{recurso}" no es válido: su identificador solo puede tener letras minúsculas sin tildes, números y guiones.',
 
   // ---------------- Fotógrafos ----------------
   FOTOGRAFO_NOMBRE_OBLIGATORIO: 'El nombre del fotógrafo es obligatorio.',
@@ -100,6 +101,8 @@ export const OPERACIONES = {
   REGISTRAR_USUARIO: 'Registrar al usuario "{usuario}"',
   COMPLETAR_PRIMER_USO: 'Completar la configuración inicial de la aplicación',
   CAMBIAR_CONTRASENYA_ADMINISTRADOR: 'Cambiar la contraseña del administrador',
+  CAMBIAR_MODO_MANTENIMIENTO: '{accion} el modo mantenimiento',
+  CAMBIAR_VISIBILIDAD_RECURSO: 'Cambiar la visibilidad del recurso "{recurso}"',
   EDITAR_CUENTA: 'Modificar la cuenta del usuario "{usuario}"',
   SOLICITAR_RECUPERACION: 'Pedir un enlace para recuperar la contraseña',
   RESTABLECER_CONTRASENYA: 'Cambiar la contraseña con el enlace de recuperación',

@@ -206,6 +206,14 @@ export interface CuentaEdicion {
 // Estado de la aplicación (GET /api/estado): primerUso mientras el administrador no haya entrado nunca.
 export interface EstadoAplicacion {
   primerUso: boolean;
+  // Modo mantenimiento («Administración»): solo el administrador puede usar la aplicación.
+  mantenimiento: boolean;
+}
+
+// Visibilidad de un recurso elegida por el administrador (GET /api/recursos/visibilidad).
+export interface VisibilidadRecurso {
+  recurso: string;
+  visible: boolean;
 }
 
 // Primer uso (POST /api/admin/primer-uso): credenciales del administrador y, si se quiere cambiar,

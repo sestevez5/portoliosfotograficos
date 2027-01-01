@@ -1,10 +1,19 @@
+<!-- Modo mantenimiento: quien no es el administrador solo ve el aviso (ver app.ts). -->
+@if (pendiente()) {
+} @else if (mostrarAviso()) {
+  <app-aviso-mantenimiento />
+} @else {
 <div class="site">
   <!-- Franja superior estrecha: la marca a la izquierda; el tema y la sesión del usuario a la derecha.
        No se muestra en la vista limpia. -->
-  @if (!vistaLimpia()) {
+  @if (!vistaLimpia() && !cerrada()) {
     <div class="barra-sesion" [class.barra-sesion--fija]="cabeceraFija()">
       <a class="brand" routerLink="/">Portfolios fotográficos<span>.</span></a>
       <div class="barra-sesion__derecha">
+        @if (avisoAdministrador()) {
+          <!-- Para el administrador: recuerda que los demás solo ven el aviso de mantenimiento. -->
+          <a class="barra-sesion__mantenimiento" routerLink="/admin" title="Solo tú puedes usar la aplicación">En mantenimiento</a>
+        }
         <!-- «Recursos» aún no está disponible: mientras recursosDisponibles sea false, en lugar del enlace hay
              un botón que lo avisa (las rutas y las páginas de /recursos siguen ahí). -->
         @if (recursosDisponibles) {
@@ -25,7 +34,7 @@
 
   <!-- Cabecera con el enlace de vuelta de la página (a la izquierda; core/services/volver.ts) y el
        logo de su fotógrafo (a la derecha, si lo hay). En la vista limpia el logo no enlaza con su página. -->
-  @if (fotografo() || volver.enlace()) {
+  @if (!cerrada() && (fotografo() || volver.enlace())) {
     <header class="site-header">
       @if (volver.enlace(); as enlace) {
         <a class="volver" [routerLink]="enlace.ruta" [queryParams]="enlace.queryParams ?? null">&larr; {{ textoEnlace(enlace.texto, fotografo()?.nombreInformal) }}</a>
@@ -55,3 +64,4 @@
     (cerrado)="avisoRecursos.set(false)"
   />
 </div>
+}

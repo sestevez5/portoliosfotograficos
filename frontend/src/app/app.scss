@@ -37,6 +37,18 @@
 }
 
 // Enlace a «Recursos», el primero de los controles de la derecha.
+// Modo mantenimiento activado (solo lo ve el administrador): lleva a «Administración».
+.barra-sesion__mantenimiento {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-peligro);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-peligro);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .barra-sesion__enlace {
   font-size: 0.8125rem;
   letter-spacing: 0.06em;

@@ -4,10 +4,11 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { SeoService } from '../../core/services/seo';
-import { RecursosService, Recurso } from './recursos';
+import { MarcaVisibilidad } from '../../shared/visibilidad/marca-visibilidad';
+import { RecursosService, RecursoVisible } from './recursos';
 
 interface Pagina {
-  recurso: Recurso;
+  recurso: RecursoVisible;
   contenido: SafeHtml;
 }
 
@@ -23,7 +24,7 @@ interface Pagina {
 // sección sin salir de la página (con <base href="/"> irían a la portada).
 @Component({
   encapsulation: ViewEncapsulation.None,
-  imports: [RouterLink],
+  imports: [RouterLink, MarcaVisibilidad],
   selector: 'app-recurso-detalle',
   styleUrl: './recurso-detalle.scss',
   templateUrl: './recurso-detalle.html',

@@ -26,12 +26,15 @@ export class SesionService {
 
   // null = sin sesión (también mientras no se ha consultado).
   readonly usuario = signal<UsuarioSesion | null>(null);
+  // Si ya se sabe quién tiene la sesión iniciada (tras la primera consulta).
+  readonly comprobada = signal(false);
 
   // Consulta de la sesión al arrancar, compartida: el guard conSesion espera a que termine.
   private consulta: Observable<UsuarioSesion | null> | null = null;
 
   private establecer(usuario: UsuarioSesion | null): void {
     this.usuario.set(usuario && conLogoAbsoluto(usuario));
+    this.comprobada.set(true);
     if (usuario?.temaPreferido) {
       this.tema.elegir(usuario.temaPreferido);
     }

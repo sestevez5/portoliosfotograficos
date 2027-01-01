@@ -66,6 +66,25 @@ const TABLA_RECUPERACIONES = `CREATE TABLE recuperacionesContrasenya (
   fechaExpiracion  TEXT NOT NULL
 );`;
 
+// Configuración de la aplicación que cambia el administrador desde «Administración» (ver
+// services/configuracion.service.ts):
+// - configuracion: una sola fila (idConfiguracion = 1). modoMantenimiento = 1: solo el administrador
+//   puede usar la aplicación; los demás ven un aviso de mantenimiento.
+// - visibilidadRecursos: si cada recurso de la sección «Recursos» lo ven todos (visible = 1) o solo el
+//   administrador (0). recurso es su id (el de public/recursos/indice.json); un recurso sin fila tiene
+//   la visibilidad que indique indice.json ("oculto").
+const TABLAS_CONFIGURACION = `CREATE TABLE configuracion (
+  idConfiguracion    INTEGER PRIMARY KEY CHECK (idConfiguracion = 1),
+  modoMantenimiento  INTEGER NOT NULL DEFAULT 0 CHECK (modoMantenimiento IN (0, 1)),
+  fechaModificacion  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+INSERT INTO configuracion (idConfiguracion) VALUES (1);
+CREATE TABLE visibilidadRecursos (
+  recurso            TEXT PRIMARY KEY,
+  visible            INTEGER NOT NULL CHECK (visible IN (0, 1)),
+  fechaModificacion  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);`;
+
 const ESQUEMA = `
 CREATE TABLE usuarios (
   idUsuario          INTEGER PRIMARY KEY,
@@ -94,6 +113,8 @@ CREATE TABLE sesiones (
 CREATE INDEX sesionesPorUsuario ON sesiones(idUsuario);
 
 ${TABLA_RECUPERACIONES}
+
+${TABLAS_CONFIGURACION}
 
 CREATE TABLE fotografos (
   idFotografo                INTEGER PRIMARY KEY,
@@ -176,8 +197,8 @@ ${triggerFechaModificacion('fotos', 'idFoto')}
 // Versión del esquema, guardada en PRAGMA user_version. Cada cambio de esquema sube esta versión (y
 // FECHA_ESQUEMA, el día en que se introdujo, que se muestra en "Acerca de") y añade en MIGRACIONES la
 // migración desde la anterior, que conserva los datos.
-export const VERSION_ESQUEMA = 20;
-export const FECHA_ESQUEMA = '2026-10-23';
+export const VERSION_ESQUEMA = 21;
+export const FECHA_ESQUEMA = '2026-12-31';
 
 // Migraciones: la de la clave N lleva una BD de la versión N a la N + 1. Las BD anteriores a la 15
 // (cuando la aplicación aún no se había publicado y el esquema se redefinía) no se pueden abrir.
@@ -200,6 +221,8 @@ const MIGRACIONES: Record<number, string> = {
        ALTER TABLE colecciones DROP COLUMN visible;`,
   // 20: enlaces para recuperar la contraseña por correo.
   19: TABLA_RECUPERACIONES,
+  // 21: modo mantenimiento y visibilidad de los recursos («Administración»).
+  20: TABLAS_CONFIGURACION,
 };
 
 // Credenciales iniciales del administrador (se pueden cambiar; ver services/administrador.service.ts).
