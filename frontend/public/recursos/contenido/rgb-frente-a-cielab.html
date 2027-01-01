@@ -1,0 +1,417 @@
+<!--
+  «RGB frente a CIELAB: el color tal como lo vemos».
+  Fragmento de la sección «Recursos», escrito para la web. Contrasta RGB (cuánta luz roja, verde y azul
+  emite o capta un aparato) con CIELAB (L*a*b*: claridad y dos ejes de color pensados para imitar la
+  vista), explica por qué se inventó CIELAB, sus ventajas (independencia del aparato, uniformidad
+  perceptual, la diferencia de color ΔE, separar la claridad del color) y sus límites, y cuándo conviene
+  cada uno en fotografía. El título y la entradilla los pone la página (indice.json). La estética común
+  está en /recursos/estilos.css; aquí solo los estilos de sus dibujos, muestras y simulación, limitados a
+  .lab. Los colores de las figuras y de las muestras son contenido (son los colores de los que habla el
+  texto), así que los pone el script como datos. Los cálculos usan sRGB y el blanco de referencia D50,
+  como Photoshop y los perfiles ICC.
+-->
+<style>
+  /* Solo lo exclusivo de este recurso: muestras de color, rótulos de los dibujos y simulación. */
+  .lab .muestra { display: inline-block; width: 2.6em; height: 1.3em; border: 1px solid var(--rule); vertical-align: middle; }
+  .lab .lbl { font: 15px var(--font-body); fill: var(--text2); text-anchor: middle; }
+  .lab .lbl-t { font-weight: 600; fill: var(--text); }
+  .lab .lbl-izq { text-anchor: start; }
+  .lab .lbl-der { text-anchor: end; }
+  .lab .borde { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .lab .eje { stroke: var(--text2); stroke-width: 1.2; }
+  .lab .guia { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+  .lab .resultado { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: 12px; padding: 14px 8px 0; }
+  .lab .resultado .color { min-height: 10rem; border: 1px solid var(--rule); }
+  .lab .resultado .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  .lab .resultado .datos div { padding: 0.5em 0.8em; background: var(--bg); border: 1px solid var(--rule); }
+  .lab .resultado small { display: block; font-size: 0.78rem; color: var(--text2); }
+  .lab .resultado b { font: 600 1.1rem var(--font-body); font-variant-numeric: tabular-nums; color: var(--accent); }
+  .lab .resultado .muestra { width: 1.6em; height: 1em; margin-right: 0.4em; }
+  @media (max-width: 600px) {
+    .lab .resultado { grid-template-columns: 1fr; }
+    .lab .resultado .color { min-height: 5rem; }
+    .lab .resultado .datos { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="lab">
+
+<nav class="toc">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#problema">Lo que RGB no sabe decir</a></li>
+    <li><a href="#origen">Por qué existe CIELAB</a></li>
+    <li><a href="#ejes">Los tres ejes: L*, a* y b*</a></li>
+    <li><a href="#lch">LCh: el mismo espacio en forma de círculo</a></li>
+    <li><a href="#conversion">De RGB a Lab</a></li>
+    <li><a href="#delta-e">Medir diferencias: ΔE</a></li>
+    <li><a href="#ventajas">Ventajas de CIELAB</a></li>
+    <li><a href="#limites">Sus límites</a></li>
+    <li><a href="#fotografia">Cuándo usar cada uno</a></li>
+    <li><a href="#simulacion">Pruébalo tú</a></li>
+    <li><a href="#resumen">En resumen</a></li>
+  </ol>
+</nav>
+
+<h2 id="antes">Antes de empezar</h2>
+<p>Una foto es, para el ordenador, una lista de números RGB. Pero esos números no dicen qué color vemos: dicen cuánta luz roja, verde y azul debe emitir una pantalla concreta. Si cambias de pantalla, de espacio de color o pasas al papel, los mismos números producen colores distintos. Y aunque no cambies nada, un mismo salto en los números puede ser un cambio enorme a la vista en un color y casi invisible en otro.</p>
+<p>CIELAB, o simplemente <strong>Lab</strong>, nació para resolver justo eso: describir el color <em>como lo ve una persona</em>, no como lo produce un aparato. Es el idioma que usan por debajo la gestión de color, los perfiles de las pantallas y las impresoras, los informes de calibración y las guías de color como Pantone. Entenderlo explica por qué una foto se ve igual (o no) en tu pantalla y en la copia impresa, qué significa ese «ΔE menor que 2» del informe de calibración y por qué algunos ajustes, como enfocar o dar contraste, se hacen mejor separando la claridad del color. Este tutorial es para quien ya conoce el modelo RGB y quiere entender qué hay detrás de la gestión del color.</p>
+
+<h2 id="problema"><span class="n">1</span>Lo que RGB no sabe decir</h2>
+<p>RGB es perfecto para lo que fue pensado: decirle a una pantalla cuánta luz de cada color debe emitir, o guardar lo que ha medido un sensor. Pero tiene dos limitaciones de fondo cuando lo que queremos es hablar del color que se ve.</p>
+<h3>Depende del aparato</h3>
+<p>Los números <code>(255, 128, 0)</code> no son un color, son una instrucción: «rojo al máximo, verde a la mitad, azul apagado». El naranja que resulta depende de qué rojo, qué verde y qué azul tenga la pantalla. En un monitor sRGB, en uno Display P3 o en una pantalla barata sin calibrar, la misma instrucción da tres naranjas distintos. Por eso RGB solo tiene un significado preciso cuando se acompaña de su <strong>espacio de color</strong> (sRGB, Adobe RGB, Display P3…), y por eso las fotos llevan incrustado su perfil.</p>
+<h3>Sus pasos no son pasos para el ojo</h3>
+<p>En RGB, sumar 30 a un canal siempre es «el mismo cambio» para la máquina, pero no para la vista. La figura lo muestra: el mismo +30 en el canal verde apenas se nota sobre un magenta y salta a la vista sobre un gris oscuro.</p>
+
+<figure>
+  <svg class="scene" id="fig-pasos" viewBox="0 0 760 250" role="img" aria-label="Tres parejas de colores que se diferencian en lo mismo en RGB, 30 unidades más de verde: sobre un magenta la diferencia apenas se ve, sobre un verde puro se ve y sobre un gris oscuro se ve mucho"></svg>
+  <figcaption><b>Figura 1.</b> Tres parejas que se diferencian exactamente en lo mismo para RGB: el color de la derecha tiene 30 unidades más de verde que el de la izquierda. Para el ojo son cambios muy distintos. Debajo, su diferencia de color ΔE, que mide lo que se ve (sección 6): sobre el magenta, unas 4 unidades, casi imperceptible; sobre el gris oscuro, unas 24, muy evidente.</figcaption>
+</figure>
+
+<div class="key"><b>RGB describe una receta para un aparato.</b> Sirve para fabricar el color, pero no para decir qué color es ni cuánto se parecen dos colores a la vista.</div>
+
+<h2 id="origen"><span class="n">2</span>Por qué existe CIELAB</h2>
+<p>La CIE (Comisión Internacional de la Iluminación) lleva casi un siglo intentando medir el color de forma objetiva. Su primer gran paso fue el espacio <strong>CIE XYZ</strong>, de 1931. A partir de experimentos en los que observadores igualaban colores mezclando luces, definió un «observador patrón»: tres números que describen cualquier color visible <em>con independencia del aparato</em>. Dos colores con los mismos XYZ se ven iguales, vengan de una pantalla, de una tinta o de una flor.</p>
+<p>Pero XYZ tenía un defecto: sus distancias no se parecen a lo que vemos. En los años cuarenta se midió cuánto había que alejarse de un color para notar la diferencia, y el resultado fue desigual: en la zona de los verdes hacía falta un salto enorme y en la de los azules, uno pequeño. Para comparar colores, que es lo que necesitan la industria textil, la de la pintura o la imprenta («¿esta tela es del mismo color que la muestra?»), hacía falta un espacio en el que <strong>la misma distancia significara la misma diferencia visible</strong>.</p>
+<p>En 1976 la CIE publicó <strong>CIELAB</strong>, oficialmente <em>CIE 1976 L*a*b*</em>. Se calcula a partir de XYZ con dos ideas tomadas de cómo funciona la vista:</p>
+<ul>
+  <li><strong>La claridad no es proporcional a la luz.</strong> El ojo es mucho más sensible a los cambios en las sombras que en las luces: el doble de luz no se ve el doble de claro. L* aplica una curva (una raíz cúbica) que reparte la claridad como la percibimos.</li>
+  <li><strong>Vemos el color por oposición.</strong> Nadie ha visto nunca un «rojo verdoso» ni un «amarillo azulado», pero sí un rojo amarillento o un verde azulado. La vista compara rojo con verde y amarillo con azul, y eso es exactamente lo que miden a* y b*.</li>
+</ul>
+<div class="key"><b>CIELAB existe para hablar del color percibido.</b> Sus números no dicen cómo fabricar un color, sino cómo se ve, y están pensados para que la distancia entre dos colores se parezca a lo distintos que nos parecen.</div>
+
+<h2 id="ejes"><span class="n">3</span>Los tres ejes: L*, a* y b*</h2>
+<ul>
+  <li><strong>L*</strong> es la <strong>claridad</strong>: 0 es el negro y 100, el blanco de referencia. Un gris medio a la vista tiene L* = 50.</li>
+  <li><strong>a*</strong> va del <strong>verde</strong> (negativo) al <strong>rojo</strong>, o más bien al magenta (positivo).</li>
+  <li><strong>b*</strong> va del <strong>azul</strong> (negativo) al <strong>amarillo</strong> (positivo).</li>
+</ul>
+<p>Cuando a* y b* valen cero, el color es un gris de la claridad que diga L*. Cuanto más se alejan del cero, más color tiene. Los asteriscos distinguen estos ejes de los de un espacio anterior parecido, el Lab de Hunter; en la práctica se escribe «Lab» y se entiende CIELAB.</p>
+
+<figure>
+  <svg class="scene" id="fig-plano" viewBox="0 0 760 520" role="img" aria-label="Plano de los ejes a y b de CIELAB con claridad 65: hacia la derecha los rojos y magentas, hacia la izquierda los verdes, hacia arriba los amarillos y hacia abajo los azules; en el centro, gris; fuera de la forma coloreada, colores que una pantalla sRGB no puede mostrar"></svg>
+  <figcaption><b>Figura 2.</b> Un corte de CIELAB a claridad L* = 65. Horizontalmente, a*: verdes a la izquierda y rojos y magentas a la derecha. Verticalmente, b*: azules abajo y amarillos arriba. En el centro, gris. Solo se pintan los colores que caben en sRGB: el espacio Lab sigue más allá, con colores que una pantalla normal no puede mostrar (y otros que no existen en la naturaleza).</figcaption>
+</figure>
+
+<p>Un ejemplo: el naranja <span class="muestra" data-color="255,128,0"></span> <code>#FF8000</code> es en Lab <code>L* 67.8, a* 45.5, b* 74.8</code>. Se lee casi como una frase: claro (68 de 100), bastante rojo y muy amarillo. Un tono de piel claro, <span class="muestra" data-color="224,172,140"></span> <code>(224, 172, 140)</code>, es <code>L* 74.7, a* 16.6, b* 24.2</code>: más claro, y con poco color, pero de la misma familia cálida que el naranja.</p>
+
+<h2 id="lch"><span class="n">4</span>LCh: el mismo espacio en forma de círculo</h2>
+<p>Los ejes a* y b* son precisos, pero poco intuitivos: es más natural hablar de qué color es y de cuánto color tiene. Para eso existe <strong>LCh</strong> (o CIELCh), que es exactamente el mismo espacio descrito con coordenadas polares, como un círculo:</p>
+<ul>
+  <li><strong>L</strong>: la misma claridad L*.</li>
+  <li><strong>C</strong>, el <strong>croma</strong>: la distancia al centro gris, es decir, cuánto color hay. Se parece a la saturación.</li>
+  <li><strong>h</strong>, el <strong>tono</strong>: el ángulo, de 0° a 360°, como en HSL. Pero los ángulos no coinciden: en LCh el rojo de sRGB está hacia los 41°, el amarillo hacia los 100°, el verde hacia los 134° y el azul hacia los 301°.</li>
+</ul>
+<p>LCh tiene lo bueno de HSL (se piensa con palabras) y lo bueno de Lab (la claridad es la que se ve). En la figura siguiente, todos los colores tienen la misma claridad L* = 60 y el mismo croma: a diferencia de los colores de HSL con la misma luminosidad, estos sí se ven igual de claros.</p>
+
+<figure>
+  <svg class="scene" id="fig-misma-l" viewBox="0 0 760 250" role="img" aria-label="Seis colores de distinto tono con la misma claridad L asterisco 60 y el mismo croma; debajo, sus grises equivalentes, todos iguales"></svg>
+  <figcaption><b>Figura 3.</b> Arriba, seis tonos con la misma claridad (L* = 60) y el mismo croma (C = 35) en LCh. Debajo, el gris que les corresponde: el mismo en todos. Compáralo con los colores puros de HSL, que tienen la misma «luminosidad» pero van del amarillo casi blanco al azul casi negro.</figcaption>
+</figure>
+
+<h2 id="conversion"><span class="n">5</span>De RGB a Lab</h2>
+<p>Para pasar de RGB a Lab hay que saber <strong>qué RGB es</strong>: sin el espacio de color, los números no tienen un color definido y no se pueden convertir. Con él, el camino tiene tres etapas:</p>
+<ol>
+  <li><strong>Quitar la curva del espacio de color.</strong> Los valores RGB de una foto no son proporcionales a la luz: llevan una curva (la «gamma») que reparte mejor los números. Se deshace para obtener la luz real de cada canal.</li>
+  <li><strong>Pasar a XYZ.</strong> Con los colores exactos de los primarios del espacio (su rojo, su verde y su azul), una multiplicación de matrices da las coordenadas XYZ, independientes del aparato. Aquí entra también el <strong>blanco de referencia</strong>: la gestión de color de los perfiles ICC y Photoshop usa el D50, una luz de día algo cálida.</li>
+  <li><strong>Pasar a Lab.</strong> Se compara cada coordenada con la del blanco, se aplica la raíz cúbica que imita la sensibilidad del ojo y se calculan L*, a* y b*.</li>
+</ol>
+<p>El camino de vuelta deshace los pasos. Pero no todo color Lab tiene vuelta: si cae fuera de lo que puede mostrar el espacio RGB, alguno de sus canales saldría por debajo de 0 o por encima de 255, y hay que recortarlo o adaptarlo. Es lo que deciden los «propósitos de conversión» (perceptual, colorimétrico relativo…) al imprimir o al convertir entre perfiles.</p>
+
+<details>
+  <summary>Para curiosos: las fórmulas</summary>
+  <p>Con los canales de sRGB entre 0 y 1, la luz de cada canal es <em>c</em> / 12,92 si <em>c</em> ≤ 0,04045 y ((<em>c</em> + 0,055) / 1,055)<sup>2,4</sup> si no. La matriz de sRGB (adaptada al blanco D50) da X, Y y Z. Después, con el blanco D50 (X<sub>n</sub> = 0,9642, Y<sub>n</sub> = 1, Z<sub>n</sub> = 0,8252) y <em>f</em>(<em>t</em>) = <em>t</em><sup>1/3</sup> (con un tramo recto para valores muy pequeños, que evita la pendiente infinita en el negro):</p>
+  <p>L* = 116 · <em>f</em>(Y/Y<sub>n</sub>) − 16 · a* = 500 · (<em>f</em>(X/X<sub>n</sub>) − <em>f</em>(Y/Y<sub>n</sub>)) · b* = 200 · (<em>f</em>(Y/Y<sub>n</sub>) − <em>f</em>(Z/Z<sub>n</sub>))</p>
+  <p>Y para LCh: C = √(a*² + b*²) y h = el ángulo de (a*, b*), en grados.</p>
+</details>
+
+<h2 id="delta-e"><span class="n">6</span>Medir diferencias: ΔE</h2>
+<p>Como en Lab la distancia se parece a la diferencia que vemos, la diferencia entre dos colores se puede medir con un solo número: <strong>ΔE</strong> («delta E»). En su forma original, de 1976, es la distancia en línea recta entre los dos puntos: √(ΔL*² + Δa*² + Δb*²).</p>
+<table>
+  <thead><tr><th>ΔE</th><th>Qué significa, aproximadamente</th></tr></thead>
+  <tbody>
+    <tr><td>Menos de 1</td><td>No se distingue, ni siquiera comparando lado a lado</td></tr>
+    <tr><td>De 1 a 2</td><td>Solo lo nota un ojo entrenado, con los colores juntos</td></tr>
+    <tr><td>De 2 a 10</td><td>Se nota al mirar con atención</td></tr>
+    <tr><td>Más de 10</td><td>Son colores claramente distintos</td></tr>
+  </tbody>
+</table>
+<p>Es el número que aparece en los <strong>informes de calibración</strong> de las pantallas («ΔE medio 0,8, máximo 2,1»): la distancia entre el color que debería mostrar la pantalla y el que el colorímetro ha medido. También lo usan las imprentas para aceptar o rechazar una tirada frente a una prueba de color.</p>
+<p class="note">Como CIELAB no es perfectamente uniforme, la CIE ha refinado la fórmula varias veces. La más usada hoy es ΔE 2000, que corrige sobre todo los azules y los colores muy saturados. Los informes de calibración suelen dar esa; los números de la tabla valen como guía para las dos.</p>
+
+<h2 id="ventajas"><span class="n">7</span>Ventajas de CIELAB</h2>
+<ul>
+  <li><strong>No depende del aparato.</strong> Un color Lab es el mismo color en cualquier sitio (con el mismo blanco de referencia). Por eso es el idioma intermedio de la gestión de color: el perfil ICC de tu cámara, el de tu pantalla y el de la impresora traducen sus RGB y sus tintas a Lab (o a XYZ), y de ahí al del siguiente aparato. Es el llamado <em>espacio de conexión de perfiles</em>.</li>
+  <li><strong>Abarca todos los colores visibles.</strong> Un espacio RGB solo describe los colores que pueden formar sus tres primarios. Lab describe cualquier color que el ojo pueda ver, dentro o fuera de lo que muestra una pantalla.</li>
+  <li><strong>Sus distancias se parecen a lo que vemos.</strong> Por eso se puede medir la diferencia de color (ΔE), comprobar una calibración o una prueba de imprenta, o decidir si dos fotos de una serie tienen el mismo tono de piel.</li>
+  <li><strong>Separa la claridad del color.</strong> L* lleva toda la información de luces y sombras; a* y b*, todo el color. Se puede enfocar o dar contraste solo a L* sin que aparezcan halos de color ni cambien los tonos, o subir el contraste de a* y b* para separar colores parecidos sin tocar la luz.</li>
+  <li><strong>Su claridad es la que percibimos.</strong> L* es la base de las buenas conversiones a blanco y negro y de las herramientas que igualan la claridad de varios colores, cosa que la luminosidad de HSL no consigue.</li>
+  <li><strong>Sus números se leen.</strong> Con un poco de práctica, <code>L* 75, a* 17, b* 24</code> dice «claro, cálido, poco saturado»: un tono de piel. Los números RGB equivalentes no dicen nada a simple vista.</li>
+</ul>
+
+<h2 id="limites"><span class="n">8</span>Sus límites</h2>
+<ul>
+  <li><strong>No es perfectamente uniforme.</strong> Fue un gran avance, pero no acierta del todo: en los azules, al quitar croma manteniendo el tono, el color se desvía hacia el violeta. Por eso existen ΔE 2000 y espacios más recientes como <strong>OKLab</strong> y <strong>OKLCH</strong> (2020), que corrigen esos defectos y ya usan los navegadores en CSS.</li>
+  <li><strong>Muchas combinaciones no existen.</strong> Lab es mucho más grande que cualquier pantalla: hay valores que ningún aparato puede mostrar y otros que ni siquiera corresponden a un color real. Editar en Lab obliga a vigilar que el resultado quepa en el espacio de destino.</li>
+  <li><strong>No es el idioma de la luz.</strong> Mezclar luces, fundir imágenes o reducir una foto se hace bien en RGB lineal, no en Lab. Y sensores y pantallas siguen trabajando en RGB: Lab es siempre una conversión.</li>
+  <li><strong>Depende del blanco de referencia.</strong> El mismo color tiene valores algo distintos con el blanco D50 que con el D65. Al comparar números Lab de programas distintos, conviene saber qué blanco usa cada uno.</li>
+  <li><strong>Cada conversión redondea.</strong> Ir y volver entre RGB y Lab con 8 bits por canal puede crear escalones en los degradados suaves, como un cielo. Si se trabaja en Lab, mejor con 16 bits.</li>
+</ul>
+
+<table>
+  <thead><tr><th></th><th>RGB</th><th>CIELAB</th></tr></thead>
+  <tbody>
+    <tr><td>Qué dicen sus números</td><td>Cuánta luz roja, verde y azul debe emitir o ha captado un aparato</td><td>Cómo se ve el color: claridad, verde–rojo y azul–amarillo</td></tr>
+    <tr><td>Depende del aparato</td><td>Sí: hace falta saber su espacio de color</td><td>No (con el mismo blanco de referencia)</td></tr>
+    <tr><td>Colores que describe</td><td>Los que forman sus tres primarios</td><td>Todos los visibles, y más</td></tr>
+    <tr><td>La misma distancia es…</td><td>El mismo cambio para la máquina</td><td>Aproximadamente el mismo cambio para el ojo</td></tr>
+    <tr><td>Uso natural</td><td>Captura, almacenamiento, pantalla, mezclas de luz</td><td>Gestión de color, medir y comparar colores, ajustes de claridad y color por separado</td></tr>
+    <tr><td>Punto débil</td><td>No dice qué color se ve ni cuánto se parecen dos colores</td><td>No es del todo uniforme; muchos valores no se pueden mostrar</td></tr>
+  </tbody>
+</table>
+
+<h2 id="fotografia"><span class="n">9</span>Cuándo usar cada uno</h2>
+<p>La mayor parte del trabajo diario se hace, y debe hacerse, en RGB. Lab aparece en momentos concretos, a menudo sin que lo veas:</p>
+<ul>
+  <li><strong>Revelar y editar</strong>: en RGB, con un espacio de trabajo amplio (Adobe RGB, ProPhoto RGB o Display P3) y, a ser posible, 16 bits. Es donde funcionan bien las curvas, el balance de blancos y las mezclas.</li>
+  <li><strong>Ver la foto igual en todas partes</strong>: Lab trabaja por debajo. Cada vez que una foto pasa de tu espacio de trabajo a la pantalla o a la impresora, la gestión de color la traduce a través de Lab o XYZ. Lo que tú haces es elegir bien los perfiles: los de tu pantalla calibrada, el de la impresora y el papel.</li>
+  <li><strong>Comprobar una calibración o una copia impresa</strong>: ΔE. Un informe de calibración con ΔE medio por debajo de 2 es bueno; si una copia y la prueba de color difieren en más de 3 o 4, se nota.</li>
+  <li><strong>Enfocar o dar contraste sin alterar el color</strong>: en Photoshop, en modo Lab (<em>Imagen › Modo › Color Lab</em>), aplicando el filtro solo al canal de claridad. Muchos programas ofrecen lo mismo con el modo de fusión «Luminosidad».</li>
+  <li><strong>Separar colores parecidos</strong>: aumentar el contraste de los canales a* y b* en modo Lab da viveza a colores apagados, como los verdes de un paisaje en un día gris, sin cambiar la luz. Es una técnica clásica de la corrección de color.</li>
+  <li><strong>Igualar un color con una referencia</strong> (un tono de piel en una serie, el color corporativo de un producto): medir en Lab con el cuentagotas y comparar los números o su ΔE, en lugar de fiarse de la pantalla.</li>
+</ul>
+<p class="note">Si editas en modo Lab, vuelve a RGB al terminar y trabaja con 16 bits: cada conversión redondea, y muchos ajustes y filtros no están disponibles en Lab.</p>
+
+<h2 id="simulacion"><span class="n">10</span>Pruébalo tú</h2>
+<p>Mueve L*, a* y b* y observa el color y sus números en RGB y en LCh. Fija un color como referencia y aléjate de él para ver cómo crece ΔE. Prueba a llevar a* y b* a los extremos: verás que muchos valores no caben en sRGB. Y prueba a dejar L* fija y a mover a* y b*: cambia el color, pero no su claridad.</p>
+
+<div class="sim" id="simulacion-lab">
+  <div class="controls">
+    <div class="row">
+      <span class="name">Claridad (L*)</span>
+      <input type="range" id="ctl-l" min="0" max="100" step="1" aria-label="Claridad L asterisco, de 0 a 100">
+      <output id="out-l"></output>
+    </div>
+    <div class="row">
+      <span class="name">Verde – rojo (a*)</span>
+      <input type="range" id="ctl-a" min="-128" max="127" step="1" aria-label="Eje a asterisco, de verde a rojo, de menos 128 a 127">
+      <output id="out-a"></output>
+    </div>
+    <div class="row">
+      <span class="name">Azul – amarillo (b*)</span>
+      <input type="range" id="ctl-b" min="-128" max="127" step="1" aria-label="Eje b asterisco, de azul a amarillo, de menos 128 a 127">
+      <output id="out-b"></output>
+    </div>
+    <div class="row">
+      <span class="name">Probar</span>
+      <button type="button" data-rgb="255,128,0">Naranja</button><button type="button" data-rgb="224,172,140">Piel clara</button><button type="button" data-rgb="70,130,180">Azul acero</button><button type="button" data-rgb="119,119,119">Gris medio</button><button type="button" id="btn-referencia">Fijar como referencia</button>
+    </div>
+  </div>
+  <div class="resultado">
+    <div class="color" id="color-lab" role="img" aria-label="Color resultante"></div>
+    <div class="datos">
+      <div><small>RGB (sRGB)</small><b id="v-rgb" aria-live="polite"></b></div>
+      <div><small>Hexadecimal</small><b id="v-hex"></b></div>
+      <div><small>LCh (claridad, croma, tono)</small><b id="v-lch"></b></div>
+      <div><small>ΔE con la referencia</small><b id="v-de"></b></div>
+    </div>
+  </div>
+  <div class="status" id="estado-lab" aria-live="polite"></div>
+</div>
+<p class="note">Los colores se ven según tu pantalla y su ajuste. Los números Lab son los mismos en cualquier pantalla; el color que ves es su versión en sRGB.</p>
+
+<h2 id="resumen"><span class="n">11</span>En resumen</h2>
+<ul>
+  <li><strong>RGB</strong> es una receta para un aparato: cuánta luz roja, verde y azul emitir. Sin su espacio de color no define un color, y sus pasos no se corresponden con lo que vemos.</li>
+  <li><strong>CIELAB</strong> (Lab, a veces llamado «color Lab») describe el color <strong>como lo percibimos</strong>: <strong>L*</strong>, la claridad de 0 a 100; <strong>a*</strong>, de verde a rojo; <strong>b*</strong>, de azul a amarillo. Lo creó la CIE en 1976 para poder medir y comparar colores.</li>
+  <li><strong>LCh</strong> es el mismo espacio con claridad, croma y tono: intuitivo como HSL, pero con una claridad que sí es la que se ve.</li>
+  <li>Sus grandes ventajas: <strong>no depende del aparato</strong> (es el idioma intermedio de la gestión de color), abarca <strong>todos los colores visibles</strong>, permite medir diferencias con <strong>ΔE</strong> y <strong>separa la claridad del color</strong>.</li>
+  <li>Sus límites: no es perfectamente uniforme (de ahí ΔE 2000 y OKLab), muchos valores no se pueden mostrar y no sirve para mezclar luz.</li>
+  <li>En la práctica: <strong>edita en RGB</strong>, deja que <strong>Lab</strong> traduzca entre aparatos y úsalo a propósito para medir, comparar y separar la claridad del color.</li>
+</ul>
+
+<p class="pie">Los dibujos son esquemas simplificados y los colores de las muestras dependen de la pantalla en la que se vean. Los cálculos de las figuras y de la simulación usan sRGB, el blanco de referencia D50 (como Photoshop y los perfiles ICC) y la diferencia de color ΔE de 1976.</p>
+</div>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function el(padre, tipo, atributos, texto){
+    const e = document.createElementNS(NS, tipo);
+    for (const k in atributos) e.setAttribute(k, atributos[k]);
+    if (texto !== undefined) e.textContent = texto;
+    padre.appendChild(e);
+    return e;
+  }
+
+  // sRGB <-> CIELAB con el blanco D50 (matrices de sRGB adaptadas a D50 con Bradford, como en ICC).
+  const A_XYZ = [[0.4360747, 0.3850649, 0.1430804], [0.2225045, 0.7168786, 0.0606169], [0.0139322, 0.0971045, 0.7141733]];
+  const A_RGB = [[3.1338561, -1.6168667, -0.4906146], [-0.9787684, 1.9161415, 0.0334540], [0.0719453, -0.2289914, 1.4052427]];
+  const BLANCO = [0.96422, 1, 0.82521];
+  const E = 216 / 24389, K = 24389 / 27;
+  const lineal = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const curva = v => v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+  const por = (m, v) => m.map(f => f[0] * v[0] + f[1] * v[1] + f[2] * v[2]);
+
+  function rgb2lab(rgb){
+    const xyz = por(A_XYZ, rgb.map(lineal)).map((v, i) => v / BLANCO[i]);
+    const [fx, fy, fz] = xyz.map(t => t > E ? Math.cbrt(t) : (K * t + 16) / 116);
+    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+  }
+  // Devuelve el color en sRGB (recortado si no cabe) y si cabía.
+  function lab2rgb([l, a, b]){
+    const fy = (l + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+    const inv = f => f ** 3 > E ? f ** 3 : (116 * f - 16) / K;
+    const xyz = [inv(fx), l > K * E ? fy ** 3 : l / K, inv(fz)].map((v, i) => v * BLANCO[i]);
+    const lin = por(A_RGB, xyz);
+    const cabe = lin.every(v => v >= -0.0005 && v <= 1.0005);
+    return {rgb: lin.map(v => Math.round(255 * curva(Math.min(1, Math.max(0, v))))), cabe};
+  }
+  const deltaE = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const lch = ([l, a, b]) => { const h = Math.atan2(b, a) * 180 / Math.PI; return [l, Math.hypot(a, b), (h + 360) % 360]; };
+  const desdeLch = (l, c, h) => [l, c * Math.cos(h * Math.PI / 180), c * Math.sin(h * Math.PI / 180)];
+
+  const css = rgb => 'rgb(' + rgb.join(', ') + ')';
+  const hex = rgb => '#' + rgb.map(n => n.toString(16).toUpperCase().padStart(2, '0')).join('');
+  const num = v => (Math.round(v * 10) / 10).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+
+  // Muestras del texto: el color es el dato del que habla la frase.
+  document.querySelectorAll('.lab .muestra[data-color]').forEach(m => {
+    const rgb = m.dataset.color.split(',').map(Number);
+    m.style.background = css(rgb);
+    m.title = hex(rgb);
+  });
+
+  // Figura 1: el mismo +30 en el verde, distinta diferencia a la vista.
+  (function(){
+    const svg = document.getElementById('fig-pasos');
+    if (!svg) return;
+    const parejas = [[[200, 0, 200], 'Sobre un magenta'], [[0, 225, 0], 'Sobre un verde puro'], [[60, 60, 60], 'Sobre un gris oscuro']];
+    const ancho = 230, lado = 100;
+    parejas.forEach(([base, titulo], i) => {
+      const otro = [base[0], base[1] + 30, base[2]];
+      const x = 30 + i * ancho + (ancho - 2 * lado) / 2 - 15;
+      el(svg, 'text', {x: x + lado, y: 22, class: 'lbl lbl-t'}, titulo);
+      el(svg, 'rect', {x, y: 36, width: lado, height: 110, fill: css(base)});
+      el(svg, 'rect', {x: x + lado, y: 36, width: lado, height: 110, fill: css(otro)});
+      el(svg, 'rect', {x, y: 36, width: 2 * lado, height: 110, class: 'borde'});
+      el(svg, 'text', {x: x + lado / 2, y: 168, class: 'lbl'}, base.join(', '));
+      el(svg, 'text', {x: x + lado * 1.5, y: 168, class: 'lbl'}, otro.join(', '));
+      el(svg, 'text', {x: x + lado, y: 204, class: 'lbl lbl-t'}, 'ΔE ≈ ' + Math.round(deltaE(rgb2lab(base), rgb2lab(otro))));
+    });
+    el(svg, 'text', {x: 380, y: 240, class: 'lbl'}, 'En las tres parejas, el color de la derecha tiene 30 unidades más de verde');
+  })();
+
+  // Figura 2: el plano a*b* a claridad 65, solo con los colores que caben en sRGB.
+  (function(){
+    const svg = document.getElementById('fig-plano');
+    if (!svg) return;
+    const L = 65, rango = 110, paso = 2, cx = 380, cy = 255, escala = 2;
+    for (let a = -rango; a < rango; a += paso) {
+      for (let b = -rango; b < rango; b += paso) {
+        const {rgb, cabe} = lab2rgb([L, a + paso / 2, b + paso / 2]);
+        if (!cabe) continue;
+        el(svg, 'rect', {x: cx + a * escala, y: cy - (b + paso) * escala, width: paso * escala + 0.6, height: paso * escala + 0.6, fill: css(rgb)});
+      }
+    }
+    const m = rango * escala;
+    el(svg, 'line', {x1: cx - m, y1: cy, x2: cx + m, y2: cy, class: 'eje'});
+    el(svg, 'line', {x1: cx, y1: cy - m, x2: cx, y2: cy + m, class: 'eje'});
+    el(svg, 'text', {x: cx + m + 8, y: cy - 6, class: 'lbl lbl-t lbl-izq'}, '+a*');
+    el(svg, 'text', {x: cx + m + 8, y: cy + 14, class: 'lbl lbl-izq'}, 'rojo');
+    el(svg, 'text', {x: cx - m - 8, y: cy - 6, class: 'lbl lbl-t lbl-der'}, '−a*');
+    el(svg, 'text', {x: cx - m - 8, y: cy + 14, class: 'lbl lbl-der'}, 'verde');
+    el(svg, 'text', {x: cx, y: cy - m - 12, class: 'lbl lbl-t'}, '+b* · amarillo');
+    el(svg, 'text', {x: cx, y: cy + m + 24, class: 'lbl lbl-t'}, '−b* · azul');
+    el(svg, 'circle', {cx, cy, r: 4, fill: 'none', class: 'eje'});
+    el(svg, 'text', {x: 14, y: 24, class: 'lbl lbl-izq'}, 'L* = 65');
+  })();
+
+  // Figura 3: misma claridad y croma en LCh, distinto tono; sus grises son iguales.
+  (function(){
+    const svg = document.getElementById('fig-misma-l');
+    if (!svg) return;
+    const tonos = [[30, 'Rojo'], [90, 'Amarillo'], [150, 'Verde'], [210, 'Cian'], [270, 'Azul'], [330, 'Magenta']];
+    const paso = 116, lado = 92, x0 = 40;
+    el(svg, 'text', {x: 10, y: 22, class: 'lbl lbl-izq'}, 'L* = 60, C = 35');
+    el(svg, 'text', {x: 10, y: 152, class: 'lbl lbl-izq'}, 'Su gris (a* = b* = 0)');
+    const gris = lab2rgb([60, 0, 0]).rgb;
+    tonos.forEach(([h, nombre], i) => {
+      const x = x0 + i * paso + (paso - lado) / 2;
+      el(svg, 'rect', {x, y: 34, width: lado, height: 64, fill: css(lab2rgb(desdeLch(60, 35, h)).rgb)});
+      el(svg, 'text', {x: x + lado / 2, y: 118, class: 'lbl lbl-t'}, nombre + ' · ' + h + '°');
+      el(svg, 'rect', {x, y: 164, width: lado, height: 50, fill: css(gris)});
+      el(svg, 'rect', {x, y: 164, width: lado, height: 50, class: 'borde'});
+      el(svg, 'text', {x: x + lado / 2, y: 236, class: 'lbl'}, 'L* 60');
+    });
+  })();
+
+  // Simulación: L*, a* y b*; el color en sRGB, LCh y su ΔE con una referencia.
+  const caja = document.getElementById('simulacion-lab');
+  if (!caja) return;
+  const ctl = ['l', 'a', 'b'].map(k => document.getElementById('ctl-' + k));
+  const out = ['l', 'a', 'b'].map(k => document.getElementById('out-' + k));
+  const muestra = document.getElementById('color-lab');
+  const vRgb = document.getElementById('v-rgb'), vHex = document.getElementById('v-hex');
+  const vLch = document.getElementById('v-lch'), vDe = document.getElementById('v-de');
+  const estado = document.getElementById('estado-lab');
+  let lab = rgb2lab([255, 128, 0]);
+  let referencia = lab.slice();
+
+  function chip(texto, tipo){
+    const c = document.createElement('span');
+    c.className = 'chip' + (tipo ? ' ' + tipo : '');
+    c.textContent = texto;
+    estado.appendChild(c);
+  }
+
+  function colocar(){
+    ctl.forEach((c, i) => { c.value = Math.round(lab[i]); });
+  }
+
+  function pintar(){
+    const {rgb, cabe} = lab2rgb(lab);
+    const [l, c, h] = lch(lab);
+    muestra.style.background = css(rgb);
+    vRgb.textContent = rgb.join(', ');
+    vHex.textContent = hex(rgb);
+    vLch.textContent = num(l) + ' · ' + num(c) + ' · ' + (c < 0.5 ? '—' : Math.round(h) + '°');
+    const de = deltaE(lab, referencia);
+    vDe.innerHTML = '';
+    const ref = document.createElement('span');
+    ref.className = 'muestra';
+    ref.style.background = css(lab2rgb(referencia).rgb);
+    vDe.append(ref, num(de));
+    out[0].textContent = Math.round(lab[0]);
+    out[1].textContent = Math.round(lab[1]);
+    out[2].textContent = Math.round(lab[2]);
+
+    estado.innerHTML = '';
+    if (!cabe) chip('No cabe en sRGB: se muestra el color más cercano que sí cabe', 'ko');
+    if (c < 0.5) chip('Es un gris: a* y b* valen cero');
+    if (de < 1) chip('Indistinguible de la referencia (ΔE < 1)', 'ok');
+    else if (de < 2) chip('Casi igual que la referencia (ΔE < 2)', 'ok');
+    else if (de > 10) chip('Claramente distinto de la referencia (ΔE > 10)');
+  }
+
+  ctl.forEach(c => c.addEventListener('input', () => {
+    lab = ctl.map(x => +x.value);
+    pintar();
+  }));
+  caja.querySelectorAll('[data-rgb]').forEach(b => b.addEventListener('click', () => {
+    lab = rgb2lab(b.dataset.rgb.split(',').map(Number));
+    colocar();
+    pintar();
+  }));
+  document.getElementById('btn-referencia').addEventListener('click', () => {
+    referencia = lab.slice();
+    pintar();
+  });
+
+  colocar();
+  pintar();
+})();
+</script>
