@@ -125,14 +125,14 @@
 <body>
 <header class="cabecera">
   <p class="cabecera__titulo"><a href="#inicio">Portfolio fotográfico · Documentación</a></p>
-  <p class="cabecera__datos">Versión de la aplicación <strong>2.11.0</strong> · Generado el 31 de diciembre de 2026 · 8 documentos</p>
+  <p class="cabecera__datos">Versión de la aplicación <strong>2.11.0</strong> · Generado el 31 de diciembre de 2026 · 9 documentos</p>
 </header>
 <div class="pagina">
   <nav class="menu" aria-label="Documentos">
     <a class="menu__inicio" href="#inicio" data-doc="inicio">Índice</a>
     <section class="menu__seccion">
       <h2>Documentación técnica</h2>
-      <ul><li><a href="#ciclo-de-vida-del-desarrollo" data-doc="ciclo-de-vida-del-desarrollo">Ciclo de vida del desarrollo y del despliegue</a></li><li><a href="#despliegue-nas-2.10.0" data-doc="despliegue-nas-2.10.0">Despliegue de la 2.10.0 en el NAS: pivote al `bis`</a></li><li><a href="#ghcr" data-doc="ghcr">GitHub Container Registry (ghcr.io)</a></li><li><a href="#instalacion-nas-ugreen" data-doc="instalacion-nas-ugreen">Instalación en un NAS UGREEN</a></li></ul>
+      <ul><li><a href="#ciclo-de-vida-del-desarrollo" data-doc="ciclo-de-vida-del-desarrollo">Ciclo de vida del desarrollo y del despliegue</a></li><li><a href="#despliegue-nas-2.10.0" data-doc="despliegue-nas-2.10.0">Despliegue de la 2.10.0 en el NAS: pivote al `bis`</a></li><li><a href="#despliegue-nas-2.11.0" data-doc="despliegue-nas-2.11.0">Despliegue de la 2.11.0 en el NAS: pivote a `portfolio-fotografico`</a></li><li><a href="#ghcr" data-doc="ghcr">GitHub Container Registry (ghcr.io)</a></li><li><a href="#instalacion-nas-ugreen" data-doc="instalacion-nas-ugreen">Instalación en un NAS UGREEN</a></li></ul>
     </section>
 <section class="menu__seccion">
       <h2>Documentación funcional</h2>
@@ -146,7 +146,7 @@
       <section class="indice__seccion">
       <h2>Documentación técnica</h2>
       <p>Cómo está hecha la aplicación y cómo se mantiene.</p>
-      <div class="indice__documentos"><a class="ficha" href="#ciclo-de-vida-del-desarrollo"><strong>Ciclo de vida del desarrollo y del despliegue</strong><span>Cómo se trabaja en el proyecto desde que se empieza un cambio hasta que está publicado en el NAS: qué piezas tiene el código, cómo se usan las ramas de git, cómo se publica una versión, cómo se construyen las imágenes Docker y cómo se pone en servicio una versión nueva en el NAS sin tocar nunca la que está publicada. Para quien desarrolla y despliega la aplicación: el autor y los colaboradores.</span></a><a class="ficha" href="#despliegue-nas-2.10.0"><strong>Despliegue de la 2.10.0 en el NAS: pivote al `bis`</strong><span>Guía concreta de un despliegue, para seguirla paso a paso. &amp;lt;ip-del-nas&amp;gt;, &amp;lt;usuario-del-nas&amp;gt; y &amp;lt;dominio-público&amp;gt; son la dirección del NAS en la red local, el usuario con el que se entra por SSH y el dominio público de la web.</span></a><a class="ficha" href="#ghcr"><strong>GitHub Container Registry (ghcr.io)</strong><span>Qué es ghcr.io, para qué lo usa el proyecto y cómo se trabaja con él desde la web de GitHub, desde Docker y desde la línea de comandos: de dónde salen las imágenes que descarga el NAS, cómo se fija una versión y cómo se vuelve a una anterior. Para el autor y los colaboradores que saben usar Docker a nivel básico pero no han trabajado con un registro de imágenes.</span></a><a class="ficha" href="#instalacion-nas-ugreen"><strong>Instalación en un NAS UGREEN</strong><span>Guía paso a paso para instalar, actualizar y mantener la aplicación en un NAS UGREEN con UGOS Pro y Docker. Para quien administra el NAS: no hace falta el código fuente ni saber programar. Se puede instalar de dos formas:</span></a></div>
+      <div class="indice__documentos"><a class="ficha" href="#ciclo-de-vida-del-desarrollo"><strong>Ciclo de vida del desarrollo y del despliegue</strong><span>Cómo se trabaja en el proyecto desde que se empieza un cambio hasta que está publicado en el NAS: qué piezas tiene el código, cómo se usan las ramas de git, cómo se publica una versión, cómo se construyen las imágenes Docker y cómo se pone en servicio una versión nueva en el NAS sin tocar nunca la que está publicada. Para quien desarrolla y despliega la aplicación: el autor y los colaboradores.</span></a><a class="ficha" href="#despliegue-nas-2.10.0"><strong>Despliegue de la 2.10.0 en el NAS: pivote al `bis`</strong><span>Guía concreta de un despliegue, para seguirla paso a paso. &amp;lt;ip-del-nas&amp;gt;, &amp;lt;usuario-del-nas&amp;gt; y &amp;lt;dominio-público&amp;gt; son la dirección del NAS en la red local, el usuario con el que se entra por SSH y el dominio público de la web.</span></a><a class="ficha" href="#despliegue-nas-2.11.0"><strong>Despliegue de la 2.11.0 en el NAS: pivote a `portfolio-fotografico`</strong><span>Guía concreta de un despliegue, para seguirla paso a paso. &amp;lt;ip-del-nas&amp;gt;, &amp;lt;usuario-del-nas&amp;gt; y &amp;lt;dominio-público&amp;gt; son la dirección del NAS en la red local, el usuario con el que se entra por SSH y el dominio público de la web.</span></a><a class="ficha" href="#ghcr"><strong>GitHub Container Registry (ghcr.io)</strong><span>Qué es ghcr.io, para qué lo usa el proyecto y cómo se trabaja con él desde la web de GitHub, desde Docker y desde la línea de comandos: de dónde salen las imágenes que descarga el NAS, cómo se fija una versión y cómo se vuelve a una anterior. Para el autor y los colaboradores que saben usar Docker a nivel básico pero no han trabajado con un registro de imágenes.</span></a><a class="ficha" href="#instalacion-nas-ugreen"><strong>Instalación en un NAS UGREEN</strong><span>Guía paso a paso para instalar, actualizar y mantener la aplicación en un NAS UGREEN con UGOS Pro y Docker. Para quien administra el NAS: no hace falta el código fuente ni saber programar. Se puede instalar de dos formas:</span></a></div>
     </section>
 <section class="indice__seccion">
       <h2>Documentación funcional</h2>
@@ -480,6 +480,139 @@ docker compose -f portfolio-fotografico/docker-compose.yaml stop</code></pre>
 <tr><td data-col="">Puerto</td><td data-col="`portfolio-fotografico-bis`">8085 (túnel de Cloudflare)</td><td data-col="`portfolio-fotografico`">8086</td></tr>
 </tbody></table></div>
 <p>La próxima versión se montará al revés: en <code>portfolio-fotografico</code> (8086), copiando los datos del <code>bis</code>.</p>
+    </article>
+<article class="documento" id="despliegue-nas-2.11.0" data-documento>
+      <p class="documento__seccion">Documentación técnica</p>
+      <h1>Despliegue de la 2.11.0 en el NAS: pivote a <code>portfolio-fotografico</code></h1>
+      <nav class="apartados" aria-label="Apartados de Despliegue de la 2.11.0 en el NAS: pivote a `portfolio-fotografico`"><a href="#despliegue-nas-2.11.0--situacion-de-partida-comprobada-el-31-12-2026">Situación de partida (comprobada el 31-12-2026)</a><a href="#despliegue-nas-2.11.0--variables-de-la-sesion">Variables de la sesión</a><a href="#despliegue-nas-2.11.0--antes-de-empezar-corregir-public-url-en-lo-publicado-opcional">Antes de empezar: corregir `PUBLIC_URL` en lo publicado (opcional)</a><a href="#despliegue-nas-2.11.0--a-copia-de-seguridad">a. Copia de seguridad</a><a href="#despliegue-nas-2.11.0--b-apartar-el-contenido-antiguo-de-portfolio-fotografico">b. Apartar el contenido antiguo de `portfolio-fotografico`</a><a href="#despliegue-nas-2.11.0--c-copiar-los-datos-del-publicado-a-portfolio-fotografico">c. Copiar los datos del publicado a `portfolio-fotografico`</a><a href="#despliegue-nas-2.11.0--d-preparar-el-compose-de-portfolio-fotografico">d. Preparar el Compose de `portfolio-fotografico`</a><a href="#despliegue-nas-2.11.0--e-arrancar-portfolio-fotografico-con-la-2-11-0">e. Arrancar `portfolio-fotografico` con la 2.11.0</a><a href="#despliegue-nas-2.11.0--f-probar-en-la-red-local">f. Probar en la red local</a><a href="#despliegue-nas-2.11.0--g-corte">g. Corte</a><a href="#despliegue-nas-2.11.0--h-despublicar-la-2-10-0">h. Despublicar la 2.10.0</a><a href="#despliegue-nas-2.11.0--vuelta-atras-si-hiciera-falta">Vuelta atrás (si hiciera falta)</a><a href="#despliegue-nas-2.11.0--despues-situacion-final">Después: situación final</a></nav>
+      <p>Guía concreta de un despliegue, para seguirla paso a paso. <code>&lt;ip-del-nas&gt;</code>, <code>&lt;usuario-del-nas&gt;</code> y <code>&lt;dominio-público&gt;</code> son la dirección del NAS en la red local, el usuario con el que se entra por SSH y el dominio público de la web.</p>
+<p>Procedimiento: el pivote entre los dos proyectos (<code>docs/tecnica/ciclo-de-vida-del-desarrollo.md</code>, «Despliegue en el NAS»). <strong>Nunca se toca lo publicado</strong>: la 2.11.0 se monta en el proyecto en reserva con una copia de los datos, se prueba desde la red local y, cuando está bien, Cloudflare pasa a apuntar a ella y el anterior se para y se conserva como vuelta atrás. Esta vez va al revés que en la 2.10.0: lo publicado es el <code>bis</code> y la reserva, <code>portfolio-fotografico</code>.</p>
+<h2 id="despliegue-nas-2.11.0--situacion-de-partida-comprobada-el-31-12-2026">Situación de partida (comprobada el 31-12-2026)</h2>
+<div class="tabla"><table><thead><tr><th></th><th><code>portfolio-fotografico-bis</code></th><th><code>portfolio-fotografico</code></th></tr></thead><tbody>
+<tr><td data-col="">Papel</td><td data-col="`portfolio-fotografico-bis`"><strong>Publicado</strong> (<code>https://&lt;dominio-público&gt;</code>)</td><td data-col="`portfolio-fotografico`"><strong>Reserva</strong> (vuelta atrás)</td></tr>
+<tr><td data-col="">Versión</td><td data-col="`portfolio-fotografico-bis`">2.10.0 (imagen fijada <code>:8d2681a6…</code>)</td><td data-col="`portfolio-fotografico`">2.9.0 (imágenes <code>:latest</code>)</td></tr>
+<tr><td data-col="">Estado</td><td data-col="`portfolio-fotografico-bis`">En marcha desde hace 7 días, backend <code>healthy</code></td><td data-col="`portfolio-fotografico`">Parado</td></tr>
+<tr><td data-col="">Puerto</td><td data-col="`portfolio-fotografico-bis`"><strong>8085</strong> (al que apunta hoy el túnel de Cloudflare)</td><td data-col="`portfolio-fotografico`"><strong>8086</strong></td></tr>
+<tr><td data-col="">Datos</td><td data-col="`portfolio-fotografico-bis`">Los actuales: 294 fotos, 308 MB</td><td data-col="`portfolio-fotografico`">Los del corte de la 2.10.0: se apartan</td></tr>
+<tr><td data-col="">Versión de la BD</td><td data-col="`portfolio-fotografico-bis`">20</td><td data-col="`portfolio-fotografico`">20</td></tr>
+</tbody></table></div>
+<ul><li>**Hay que corregir <code>PUBLIC_URL</code>.** En el Compose del <code>bis</code> quedó <code>PUBLIC_URL: "http://&lt;ip-del-nas&gt;:8085"</code> escrito tal cual, con el marcador de la guía anterior. Por eso <code>robots.txt</code>, <code>sitemap.xml</code>, las canónicas y los enlaces de los correos de recuperación de contraseña llevan hoy esa dirección, que no existe. Esta guía lo deja bien en el corte (paso g). Si el despliegue no va a ser enseguida, se puede corregir ya en lo publicado con el apartado «Antes de empezar».</li><li>La 2.11.0 <strong>no cambia el esquema</strong> de la base de datos (sigue en la 20): no hay migración.</li><li><strong>No hay cambios en el Compose ni en las variables.</strong></li><li>Los logos de los fotógrafos se redibujan: los guardados se regeneran solos la primera vez que se piden.</li><li>Espacio: el volumen tiene 8,4 TB libres; la copia ocupa unos 310 MB.</li></ul>
+<p>Al terminar, los papeles se invierten: <code>portfolio-fotografico</code> (8086) será el publicado con la 2.11.0 y el <code>bis</code> (8085) quedará parado con la 2.10.0 como vuelta atrás.</p>
+<p>Tu usuario del NAS está en el grupo <code>docker</code>, así que los comandos <code>docker</code> van sin <code>sudo</code>; los que mueven o crean ficheros llevan <code>sudo</code>, porque algunos son de <code>root</code>.</p>
+<p>---</p>
+<h2 id="despliegue-nas-2.11.0--variables-de-la-sesion">Variables de la sesión</h2>
+<p>Lo primero, nada más entrar por SSH, y <strong>en la misma sesión</strong> que todos los pasos siguientes (si la cierras, vuelve a definirlas):</p>
+<pre><code>ssh &lt;usuario-del-nas&gt;@&lt;ip-del-nas&gt;
+IP_NAS=&lt;ip-del-nas&gt;
+DOMINIO=&lt;dominio-público&gt;
+echo "$IP_NAS $DOMINIO"</code></pre>
+<p>Sustituye los marcadores por los valores reales <strong>antes</strong> de pegar las dos líneas. Si se pegan tal cual, la terminal responde <code>syntax error</code> y no hay que seguir: los marcadores <code>&lt;…&gt;</code> no son válidos en una asignación. El <code>echo</code> debe mostrar la IP y el dominio reales (el dominio sin <code>https://</code> ni barra final).</p>
+<h2 id="despliegue-nas-2.11.0--antes-de-empezar-corregir-public-url-en-lo-publicado-opcional">Antes de empezar: corregir <code>PUBLIC_URL</code> en lo publicado (opcional)</h2>
+<p>Solo si el despliegue de la 2.11.0 no se va a hacer enseguida. Deja la web parada unos segundos:</p>
+<pre><code>cd /volume1/docker/portfolio-fotografico-bis
+sudo sed -i "s#PUBLIC_URL: .*#PUBLIC_URL: https://$DOMINIO#" docker-compose.yaml
+grep PUBLIC_URL docker-compose.yaml
+docker compose up -d</code></pre>
+<p>El <code>grep</code> debe mostrar <code>PUBLIC_URL: https://</code> seguido del dominio real. Después, <code>https://&lt;dominio-público&gt;/robots.txt</code> debe terminar con <code>Sitemap: https://&lt;dominio-público&gt;/sitemap.xml</code>.</p>
+<h2 id="despliegue-nas-2.11.0--a-copia-de-seguridad">a. Copia de seguridad</h2>
+<ol><li>En UGOS Pro, haz una **instantánea de la carpeta compartida <code>docker</code>**: guarda a la vez los dos proyectos, con sus bases de datos y sus fotos.</li><li>Sitúate:</li></ol>
+<pre><code>cd /volume1/docker</code></pre>
+<h2 id="despliegue-nas-2.11.0--b-apartar-el-contenido-antiguo-de-portfolio-fotografico">b. Apartar el contenido antiguo de <code>portfolio-fotografico</code></h2>
+<p>No se borra, se renombra:</p>
+<pre><code>sudo mv portfolio-fotografico/contenido portfolio-fotografico/contenido.anterior-2026-12-31
+sudo mkdir -p portfolio-fotografico/contenido/datos/BD</code></pre>
+<p><strong>Comprueba:</strong> <code>ls portfolio-fotografico</code> muestra <code>contenido</code>, <code>contenido.anterior-2026-12-31</code>, <code>contenido.antiguo-2026-10</code> y los dos <code>docker-compose.yaml…</code>.</p>
+<h2 id="despliegue-nas-2.11.0--c-copiar-los-datos-del-publicado-a-portfolio-fotografico">c. Copiar los datos del publicado a <code>portfolio-fotografico</code></h2>
+<p>Fotos y demás datos, sin la base de datos (las barras finales de las dos rutas importan):</p>
+<pre><code>sudo rsync -a --exclude '/datos/BD/' portfolio-fotografico-bis/contenido/ portfolio-fotografico/contenido/</code></pre>
+<p><strong>Comprueba</strong> que las dos dan el mismo número de fotos (294 hoy):</p>
+<pre><code>find portfolio-fotografico-bis/contenido/fotos -type f | wc -l
+find portfolio-fotografico/contenido/fotos -type f | wc -l</code></pre>
+<p>La base de datos, <strong>en caliente</strong>, con la copia de seguridad de SQLite hecha por el backend del publicado (que sigue dando servicio). Debe responder <code>ok</code>:</p>
+<pre><code>docker exec portfolio-fotografico-bis-backend-1 node -e "require('better-sqlite3')('datos/BD/portfolio.db').backup('datos/BD/traslado.db').then(() =&gt; console.log('ok'))"
+sudo mv portfolio-fotografico-bis/contenido/datos/BD/traslado.db portfolio-fotografico/contenido/datos/BD/portfolio.db
+ls -l portfolio-fotografico/contenido/datos/BD/</code></pre>
+<p>Debe aparecer **solo <code>portfolio.db</code>**, sin <code>-wal</code> ni <code>-shm</code>.</p>
+<h2 id="despliegue-nas-2.11.0--d-preparar-el-compose-de-portfolio-fotografico">d. Preparar el Compose de <code>portfolio-fotografico</code></h2>
+<p>Se rehace a partir del del publicado (así lleva la misma configuración, correo incluido) cambiando solo cuatro cosas. Primero guarda el actual:</p>
+<pre><code>sudo cp portfolio-fotografico/docker-compose.yaml portfolio-fotografico/docker-compose.yaml.anterior-2.9.0</code></pre>
+<p>Genera el nuevo:</p>
+<pre><code>sed -e 's#/portfolio-fotografico-bis/contenido#/portfolio-fotografico/contenido#g' \
+    -e 's#"8085:80"#"8086:80"#' \
+    -e 's#\(portoliosfotograficos-[a-z]*\):8d2681a64df0768e614d8d4ca92be5ea24d4d679#\1:c43010bd8d4e851b79262bea8123569c6b066415#g' \
+    -e "s#PUBLIC_URL: .*#PUBLIC_URL: \"http://$IP_NAS:8086\"#" \
+    portfolio-fotografico-bis/docker-compose.yaml | sudo tee portfolio-fotografico/docker-compose.yaml &gt; /dev/null
+diff portfolio-fotografico-bis/docker-compose.yaml portfolio-fotografico/docker-compose.yaml</code></pre>
+<div class="tabla"><table><thead><tr><th>Cambio</th><th>Por qué</th></tr></thead><tbody>
+<tr><td data-col="Cambio">Imágenes <code>:8d2681a6…</code> → <code>:c43010bd8d4e851b79262bea8123569c6b066415</code></td><td data-col="Por qué">La 2.11.0 fijada por su commit: si mañana se publica otra versión, este proyecto no cambia</td></tr>
+<tr><td data-col="Cambio">Rutas <code>/portfolio-fotografico-bis/contenido</code> → <code>/portfolio-fotografico/contenido</code></td><td data-col="Por qué">Que use su propia copia de los datos (pasos b y c)</td></tr>
+<tr><td data-col="Cambio">Puerto <code>8085</code> → <code>8086</code></td><td data-col="Por qué">Para que no choque con el publicado</td></tr>
+<tr><td data-col="Cambio"><code>PUBLIC_URL</code> → <code>http://&lt;ip-del-nas&gt;:8086</code></td><td data-col="Por qué">Mientras pruebas, que los enlaces que genera (correos, sitemap, canónicas) apunten a esta copia</td></tr>
+</tbody></table></div>
+<p>El <code>diff</code> debe mostrar <strong>solo</strong> las dos imágenes, las dos rutas de <code>volumes</code>, el puerto y <code>PUBLIC_URL</code>, cada una con su versión anterior (<code>&lt;</code>) y la nueva (<code>&gt;</code>). En la nueva <code>PUBLIC_URL</code> debe aparecer la IP real, nunca <code>&lt;ip-del-nas&gt;</code>. Si sale otra cosa, o falta alguna, corrígelo a mano y repite el <code>diff</code>.</p>
+<h2 id="despliegue-nas-2.11.0--e-arrancar-portfolio-fotografico-con-la-2-11-0">e. Arrancar <code>portfolio-fotografico</code> con la 2.11.0</h2>
+<pre><code>cd /volume1/docker/portfolio-fotografico
+docker compose pull
+docker compose up -d --force-recreate
+docker compose ps</code></pre>
+<p>El backend debe quedar <code>Up … (healthy)</code> y el frontend <code>Up</code>, con <code>0.0.0.0:8086-&gt;80/tcp</code>.</p>
+<p><strong>Ojo:</strong> «Iniciar» en la aplicación Docker de UGOS Pro <strong>no aplica</strong> el Compose modificado (arranca los contenedores viejos, con la 2.9.0). Hay que usar <code>docker compose up -d</code> (o «Implementar»/«Reconstruir» en UGOS).</p>
+<h2 id="despliegue-nas-2.11.0--f-probar-en-la-red-local">f. Probar en la red local</h2>
+<p>Con el publicado dando servicio como siempre:</p>
+<pre><code># Versión: 8086 debe decir 2.11.0 y el publicado (8085) 2.10.0 (base de datos 20 en los dos)
+curl -s http://localhost:8086/api/acerca-de; echo
+curl -s http://localhost:8085/api/acerca-de; echo
+
+# Registro del backend nuevo: sin errores ni avisos de fotógrafos sin carpeta
+docker compose logs --tail=30 backend</code></pre>
+<p>En el navegador, <code>http://&lt;ip-del-nas&gt;:8086</code>:</p>
+<ol><li>«?» → «Acerca de»: versión 2.11.0, del 31-12-2026.</li><li><strong>Logos</strong>: las firmas de los fotógrafos se ven con trazo continuo. Amplía el navegador (Ctrl + rueda) sobre tu página: las líneas no se cortan ni se pixelan.</li><li>Entra en una colección: las fotos y las miniaturas se ven y el visor las abre. Bajo las fotos sin título no aparece nada (ya no sale «Sin título»).</li><li><strong>Marco</strong>: en la franja superior de la colección, «Sin marco» y tres rectángulos (fino, medio y grueso). Cada uno cambia el grosor del borde de las miniaturas y del visor; al recargar se mantiene el elegido.</li><li>«Recursos»: aparecen el de nitidez y «RGB frente a HSL y HSV»; en este último, el simulador de «Pruébalo tú» responde a los deslizadores, en el tema oscuro y en el claro.</li><li><strong>Compartir</strong>: el enlace de tu página de fotógrafo se abre sin franja superior ni botones de mantenimiento, también al entrar en un portfolio y en una colección.</li><li>Inicia y cierra sesión.</li></ol>
+<p>Mientras tanto, <code>https://&lt;dominio-público&gt;</code> sigue igual, con la 2.10.0.</p>
+<p>Si algo falla, el publicado no se ha tocado: me lo dices, lo corregimos y se repite desde el paso que haga falta.</p>
+<h2 id="despliegue-nas-2.11.0--g-corte">g. Corte</h2>
+<ol><li><strong>Congelar el publicado</strong> (nadie llega a la aplicación, pero su backend sigue en marcha para copiar la BD):</li></ol>
+<pre><code>cd /volume1/docker
+docker compose -f portfolio-fotografico-bis/docker-compose.yaml stop frontend</code></pre>
+<ol><li><strong>Rehacer la copia de los datos</strong> con lo último del publicado (si entre la prueba y el corte se ha usado la web, la copia del paso c ya no está al día; y lo que hayas probado en la 2.11.0 se descarta):</li></ol>
+<pre><code>docker compose -f portfolio-fotografico/docker-compose.yaml stop
+sudo rsync -a --delete --exclude '/datos/BD/' portfolio-fotografico-bis/contenido/ portfolio-fotografico/contenido/
+sudo rm -f portfolio-fotografico/contenido/datos/BD/portfolio.db*
+docker exec portfolio-fotografico-bis-backend-1 node -e "require('better-sqlite3')('datos/BD/portfolio.db').backup('datos/BD/traslado.db').then(() =&gt; console.log('ok'))"
+sudo mv portfolio-fotografico-bis/contenido/datos/BD/traslado.db portfolio-fotografico/contenido/datos/BD/portfolio.db
+ls -l portfolio-fotografico/contenido/datos/BD/</code></pre>
+<p><code>--delete</code> quita de la copia lo que no esté en el publicado (por ejemplo, una foto subida durante las pruebas).</p>
+<ol><li>**<code>PUBLIC_URL</code> a la dirección pública** y arrancar la 2.11.0:</li></ol>
+<pre><code>cd /volume1/docker/portfolio-fotografico
+sudo sed -i "s#PUBLIC_URL: .*#PUBLIC_URL: https://$DOMINIO#" docker-compose.yaml
+grep PUBLIC_URL docker-compose.yaml
+docker compose up -d
+docker compose ps</code></pre>
+<p>El <code>grep</code> debe mostrar <code>PUBLIC_URL: https://</code> seguido del dominio real. <strong>No sigas</strong> si muestra <code>&lt;dominio-público&gt;</code>, una IP o queda vacío: es lo que pasó en la 2.10.0.</p>
+<ol><li><strong>Cloudflare</strong>: Zero Trust → Networks → Tunnels → el túnel → Public Hostname → <code>&lt;dominio-público&gt;</code> → Edit, y en el servicio cambia el puerto <strong>8085</strong> por <strong>8086</strong> (<code>http://&lt;ip-del-nas&gt;:8086</code>). Guarda.</li></ol>
+<ol><li><strong>Comprobar</strong> en <code>https://&lt;dominio-público&gt;</code>: «Acerca de» dice 2.11.0, se ven las fotos y puedes iniciar sesión.</li></ol>
+<p><strong>Comprobaciones de SEO</strong> (<code>PUBLIC_URL</code> debe ser exactamente la dirección pública). Desde el NAS:</p>
+<pre><code>curl -s https://$DOMINIO/robots.txt | tail -1
+curl -s https://$DOMINIO/sitemap.xml | grep -m 3 '&lt;loc&gt;'
+curl -s https://$DOMINIO/ | grep -o '&lt;link rel="canonical"[^&gt;]*&gt;'</code></pre>
+<ol><li>La primera línea debe ser <code>Sitemap: https://&lt;dominio-público&gt;/sitemap.xml</code>.</li><li>Las <code>&lt;loc&gt;</code> del sitemap, <code>https://&lt;dominio-público&gt;/…</code>, nunca con la IP, el puerto ni <code>&amp;lt;ip-del-nas&amp;gt;</code>.</li><li>La canónica, <code>https://&lt;dominio-público&gt;/</code>.</li></ol>
+<p>Si sale otra cosa, <code>PUBLIC_URL</code> no se ha cambiado o no se ha aplicado con <code>up -d</code>.</p>
+<p>Como el sitemap ha tenido direcciones erróneas desde el 23-12, cuando esté bien vuelve a enviarlo en Google Search Console (Sitemaps → <code>sitemap.xml</code> → Enviar) para que lo lea cuanto antes.</p>
+<h2 id="despliegue-nas-2.11.0--h-despublicar-la-2-10-0">h. Despublicar la 2.10.0</h2>
+<pre><code>cd /volume1/docker
+docker compose -f portfolio-fotografico-bis/docker-compose.yaml stop</code></pre>
+<p>El <code>bis</code> queda parado entero, <strong>sin borrarlo</strong>: es la vuelta atrás. No le des a «Iniciar»: sus datos dejan de estar al día desde este momento.</p>
+<p>Cuando la 2.11.0 lleve un tiempo funcionando sin problemas, puedes recuperar espacio borrando los contenidos apartados que ya no sirven como vuelta atrás: <code>portfolio-fotografico/contenido.anterior-2026-12-31</code> (los datos de la 2.9.0), <code>portfolio-fotografico/contenido.antiguo-2026-10</code> y <code>portfolio-fotografico-bis/contenido.anterior-2026-12-23</code> (los de la 2.7.0).</p>
+<h2 id="despliegue-nas-2.11.0--vuelta-atras-si-hiciera-falta">Vuelta atrás (si hiciera falta)</h2>
+<ol><li>Cloudflare: el servicio de <code>&lt;dominio-público&gt;</code>, otra vez al puerto <strong>8085</strong>.</li><li>Si no se corrigió <code>PUBLIC_URL</code> en el <code>bis</code> («Antes de empezar»), corrígelo ahora con esos mismos comandos.</li><li><code>docker compose -f portfolio-fotografico-bis/docker-compose.yaml up -d</code> (vuelve la 2.10.0 con los datos del corte).</li><li><code>docker compose -f portfolio-fotografico/docker-compose.yaml stop</code>.</li></ol>
+<p>Lo que se haya hecho en la 2.11.0 desde el corte no estará en la 2.10.0.</p>
+<h2 id="despliegue-nas-2.11.0--despues-situacion-final">Después: situación final</h2>
+<div class="tabla"><table><thead><tr><th></th><th><code>portfolio-fotografico</code></th><th><code>portfolio-fotografico-bis</code></th></tr></thead><tbody>
+<tr><td data-col="">Papel</td><td data-col="`portfolio-fotografico`"><strong>Publicado</strong></td><td data-col="`portfolio-fotografico-bis`"><strong>Reserva</strong> (vuelta atrás)</td></tr>
+<tr><td data-col="">Versión</td><td data-col="`portfolio-fotografico`">2.11.0 (imagen fijada por su commit)</td><td data-col="`portfolio-fotografico-bis`">2.10.0</td></tr>
+<tr><td data-col="">Estado</td><td data-col="`portfolio-fotografico`">En marcha</td><td data-col="`portfolio-fotografico-bis`">Parado</td></tr>
+<tr><td data-col="">Puerto</td><td data-col="`portfolio-fotografico`">8086 (túnel de Cloudflare)</td><td data-col="`portfolio-fotografico-bis`">8085</td></tr>
+</tbody></table></div>
+<p>La próxima versión se montará al revés: en <code>portfolio-fotografico-bis</code> (8085), copiando los datos de <code>portfolio-fotografico</code>.</p>
     </article>
 <article class="documento" id="ghcr" data-documento>
       <p class="documento__seccion">Documentación técnica</p>
